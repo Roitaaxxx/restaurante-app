@@ -20,14 +20,14 @@ public class Factura implements Serializable
 {
     //Atributos 
     private int numero;
-    private LocalDateTime fechaHora;
+    private LocalDateTime fecha;
     private Pedido pedido;
     
     //Constructor
     public Factura(int numero, Pedido pedido) 
     {
         this.numero = numero;
-        this.fechaHora = LocalDateTime.now();
+        this.fecha = LocalDateTime.now();
         this.pedido = pedido;
     }
     
@@ -50,8 +50,8 @@ public class Factura implements Serializable
         return numero;
     }
 
-    public LocalDateTime getFechaHora() {
-        return fechaHora;
+    public LocalDateTime getFecha() {
+        return fecha;
     }
 
     public Pedido getPedido() {
@@ -64,7 +64,7 @@ public class Factura implements Serializable
     {
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
         return "Factura \nNumero: " + numero +
-               "\nFecha y hora: " + fechaHora.format(formato) +
+               "\nFecha y hora: " + fecha.format(formato) +
                "\nPedido: " + (pedido != null ? pedido.toString() : "Sin pedido");
     }
     

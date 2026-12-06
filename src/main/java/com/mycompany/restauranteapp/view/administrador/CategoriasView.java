@@ -6,7 +6,7 @@ package com.mycompany.restauranteapp.view.administrador;
 
 /**
  *
- * @author roita
+ * @author johan
  */
 public class CategoriasView {
     
