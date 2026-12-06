@@ -169,3 +169,82 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
 .admin-boton-secundario:hover {
     -fx-background-color: #F2BC45;
 }
+
+/* FORMULARIOS Y CAMPOS */
+.text-field, .combo-box, .date-picker {
+    -fx-background-color: #FBF8F3;
+    -fx-border-color: #D8C7B4;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 8px 12px;
+    -fx-text-fill: #3D1817;
+    -fx-font-size: 12px;
+}
+
+.text-field:focused, .combo-box:focused, .date-picker:focused {
+    -fx-border-color: #CA3732;
+    -fx-background-color: #FFFFFF;
+}
+
+.form-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #651A19;
+}
+
+/* TABLAS */
+.table-view {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E8DCCB;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-padding: 5px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #651A19;
+    -fx-background-radius: 8px 8px 0 0;
+}
+
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-size: 36px;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #F2BC45;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.table-row-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #F2EAE0 transparent;
+    -fx-cell-size: 34px;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #FBF8F3;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: rgba(242, 188, 69, 0.30);
+}
+
+.table-row-cell:selected .text {
+    -fx-fill: #651A19;
+    -fx-font-weight: bold;
+}
+
+/* TARJETAS KPI DEL DASHBOARD */
+.admin-kpi-numero {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #651A19;
+}
+
+.admin-kpi-titulo {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #765E53;
+}

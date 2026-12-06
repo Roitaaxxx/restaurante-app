@@ -96,6 +96,10 @@ public class Producto implements Serializable {
         descripcion = nuevaDescripcion;
     }
     
+    public void setRutaImagen(String rutaImagen) {
+        this.rutaImagen = rutaImagen;
+    }
+    
     @Override
     public String toString(){
         return "Producto: "+ nombre + "\nId: "+ id + "\nDescripcion: " + descripcion + "\nPrecio: " + precio + "\nDisponible: " + disponible;

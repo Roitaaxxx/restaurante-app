@@ -61,6 +61,10 @@ public abstract class Pedido implements Serializable {
         this.estado = estado;
     }
     
+    public LocalDate getFecha() { 
+        return fecha; 
+    }
+    
     public void agregarProducto(Producto producto, int cantidad){
         // Verificar que el pedido esté abierto
         if (this.estado == EstadoPedido.CERRADO)
