@@ -3,12 +3,12 @@ package com.mycompany.restauranteapp;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 import javafx.scene.text.Font;
 
 import com.mycompany.restauranteapp.view.inicio.PortadaView;
 import com.mycompany.restauranteapp.view.inicio.LoginView;
+import com.mycompany.restauranteapp.view.inicio.RegistroView;
 
 public class App extends Application {
 
@@ -19,12 +19,14 @@ public class App extends Application {
 
         this.escenario = escenario;
 
+        // Cargar fuente de la aplicación
         Font.loadFont(
             getClass().getResourceAsStream(
                 "/com/mycompany/restauranteapp/fonts/spicy_sauce.ttf"
             ), 14
         );
 
+        // Mostrar portada inicial
         mostrarPortada();
 
         escenario.setTitle("ANTOJADOS - ALGO MAS QUE UN ANTOJO");
@@ -33,12 +35,15 @@ public class App extends Application {
         escenario.show();
     }
 
-    // Mostrar portada
+    // =====================================
+    // MOSTRAR PORTADA
+    // =====================================
+
     private void mostrarPortada() {
 
         PortadaView portada = new PortadaView(
             () -> mostrarLogin(),
-            () -> mostrarMensaje("Registro", "Aquí construiremos el registro.")
+            () -> mostrarRegistro()
         );
 
         Scene escena = new Scene(portada, 1200, 750);
@@ -48,11 +53,14 @@ public class App extends Application {
         escenario.setScene(escena);
     }
 
-    // Mostrar login
+    // =====================================
+    // MOSTRAR LOGIN
+    // =====================================
+
     private void mostrarLogin() {
 
         LoginView login = new LoginView(
-            () -> mostrarMensaje("Registro", "Aquí construiremos el registro."),
+            () -> mostrarRegistro(),
             () -> mostrarPortada()
         );
 
@@ -63,7 +71,28 @@ public class App extends Application {
         escenario.setScene(escena);
     }
 
-    // Cargar estilos CSS
+    // =====================================
+    // MOSTRAR REGISTRO
+    // =====================================
+
+    private void mostrarRegistro() {
+
+        RegistroView registro = new RegistroView(
+            () -> mostrarLogin(),
+            () -> mostrarPortada()
+        );
+
+        Scene escena = new Scene(registro, 1200, 750);
+
+        cargarEstilos(escena);
+
+        escenario.setScene(escena);
+    }
+
+    // =====================================
+    // CARGAR ESTILOS CSS
+    // =====================================
+
     private void cargarEstilos(Scene escena) {
 
         var estiloGlobal = App.class.getResource("global.css");
@@ -85,17 +114,6 @@ public class App extends Application {
         escena.getStylesheets().add(estiloGlobal.toExternalForm());
         escena.getStylesheets().add(estiloInicio.toExternalForm());
         escena.getStylesheets().add(estiloAutenticacion.toExternalForm());
-    }
-
-    private void mostrarMensaje(String titulo, String mensaje) {
-
-        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
-
-        alerta.setTitle(titulo);
-        alerta.setHeaderText(null);
-        alerta.setContentText(mensaje);
-
-        alerta.showAndWait();
     }
 
     public static void main(String[] args) {
