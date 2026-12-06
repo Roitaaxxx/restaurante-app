@@ -1,15 +1,20 @@
-
 /* =========================================
-   ANTOJADOS - LOGIN CON FONDO COMPLETO
+   ANTOJADOS - AUTENTICACIÓN (JAVA + CSS)
 ========================================= */
 
+.login-root {
+    -fx-background-color: #260908;
+    -fx-font-family: "Segoe UI", "System", sans-serif;
+}
+
+/* Degradado cálido oscuro sobre el fondo de papas */
 .capa-login {
     -fx-background-color:
         linear-gradient(
-            to right,
-            rgba(40, 5, 5, 0.10) 0%,
-            rgba(40, 5, 5, 0.25) 45%,
-            rgba(40, 5, 5, 0.65) 100%
+            to bottom,
+            rgba(38, 9, 8, 0.55) 0%,
+            rgba(101, 26, 25, 0.42) 50%,
+            rgba(25, 6, 6, 0.72) 100%
         );
 }
 
@@ -18,139 +23,9 @@
 ========================================= */
 
 .panel-autenticacion {
-    -fx-background-color: rgba(38, 9, 8, 0.91);
+    -fx-background-color: rgba(46, 9, 8, 0.92);
     -fx-background-radius: 22px;
-    -fx-border-color: rgba(242, 188, 69, 0.45);
-    -fx-border-radius: 22px;
-    -fx-border-width: 1px;
-    -fx-effect: dropshadow(
-        gaussian,
-        rgba(0, 0, 0, 0.45),
-        25,
-        0.2,
-        0,
-        8
-    );
-}
-
-/* =========================================
-   ENCABEZADO
-========================================= */
-
-.etiqueta-login {
-    -fx-font-family: "Ragick";
-    -fx-font-size: 13px;
-    -fx-text-fill: #F2BC45;
-}
-
-.titulo-login {
-    -fx-font-family: "Spicy Sauce";
-    -fx-font-size: 35px;
-    -fx-text-fill: #F6F0E6;
-}
-
-.descripcion-login {
-    -fx-font-family: "Ragick";
-    -fx-font-size: 13px;
-    -fx-text-fill: #F2BC45;
-}
-
-/* =========================================
-   CAMPOS
-========================================= */
-
-.etiqueta-campo {
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #F6F0E6;
-}
-
-.campo-autenticacion {
-    -fx-background-color: rgba(20, 5, 5, 0.85);
-    -fx-background-radius: 9px;
-    -fx-border-color: rgba(246, 240, 230, 0.20);
-    -fx-border-radius: 9px;
-    -fx-text-fill: #F6F0E6;
-    -fx-prompt-text-fill: #927D79;
-    -fx-padding: 13px;
-    -fx-font-size: 13px;
-}
-
-.campo-autenticacion:focused {
-    -fx-border-color: #F2BC45;
-}
-
-/* =========================================
-   BOTONES
-========================================= */
-
-.boton-principal {
-    -fx-background-color: #CA3732;
-    -fx-background-radius: 25px;
-    -fx-text-fill: #F6F0E6;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-padding: 14px;
-    -fx-cursor: hand;
-}
-
-.boton-principal:hover {
-    -fx-background-color: #E5883C;
-    -fx-text-fill: #651A19;
-}
-
-.boton-secundario {
-    -fx-background-color: transparent;
-    -fx-background-radius: 25px;
-    -fx-border-color: #F2BC45;
-    -fx-border-radius: 25px;
-    -fx-border-width: 1px;
-    -fx-text-fill: #F2BC45;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-padding: 13px;
-    -fx-cursor: hand;
-}
-
-.boton-secundario:hover {
-    -fx-background-color: #F2BC45;
-    -fx-text-fill: #651A19;
-}
-
-.boton-enlace {
-    -fx-background-color: transparent;
-    -fx-text-fill: #F2BC45;
-    -fx-font-size: 11px;
-    -fx-cursor: hand;
-}
-
-.boton-enlace:hover {
-    -fx-text-fill: #E5883C;
-}
-
-
-/* =========================================
-   FONDO
-========================================= */
-
-.capa-login {
-    -fx-background-color:
-        linear-gradient(
-            to right,
-            rgba(40, 5, 5, 0.02) 0%,
-            rgba(40, 5, 5, 0.08) 48%,
-            rgba(40, 5, 5, 0.42) 100%
-        );
-}
-
-/* =========================================
-   TARJETA LOGIN
-========================================= */
-
-.panel-autenticacion {
-    -fx-background-color: rgba(55, 9, 8, 0.91);
-    -fx-background-radius: 22px;
-    -fx-border-color: rgba(242, 188, 69, 0.70);
+    -fx-border-color: rgba(242, 188, 69, 0.65);
     -fx-border-radius: 22px;
     -fx-border-width: 1.3px;
     -fx-effect: dropshadow(
@@ -167,18 +42,60 @@
    ENCABEZADO
 ========================================= */
 
-.bienvenida-login {
-    -fx-font-size: 14px;
+.etiqueta-login {
+    -fx-font-family: "Ragick", "System";
+    -fx-font-size: 13px;
     -fx-text-fill: #F2BC45;
+    -fx-letter-spacing: 1px;
 }
 
 .titulo-login {
-    -fx-font-size: 34px;
+    -fx-font-family: "Spicy Sauce", "System";
+    -fx-font-size: 35px;
     -fx-text-fill: #F6F0E6;
 }
 
+.descripcion-login {
+    -fx-font-family: "Ragick", "System";
+    -fx-font-size: 13px;
+    -fx-text-fill: #E5883C;
+}
+
 /* =========================================
-   CAMPOS
+   SELECTOR DE PERFIL: ADMINISTRADOR, MESERO, CLIENTE
+========================================= */
+
+.selector-perfil {
+    -fx-background-color: rgba(25, 6, 6, 0.75);
+    -fx-background-radius: 12px;
+    -fx-padding: 4px;
+    -fx-border-color: rgba(242, 188, 69, 0.35);
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+}
+
+.boton-perfil {
+    -fx-background-color: transparent;
+    -fx-background-radius: 9px;
+    -fx-text-fill: #D8C5B8;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 10px;
+    -fx-cursor: hand;
+}
+
+.boton-perfil:hover {
+    -fx-background-color: rgba(229, 136, 60, 0.18);
+    -fx-text-fill: #F6F0E6;
+}
+
+.boton-perfil:selected {
+    -fx-background-color: #E5883C;
+    -fx-text-fill: #260908;
+}
+
+/* =========================================
+   CAMPOS DE ENTRADA
 ========================================= */
 
 .etiqueta-campo {
@@ -190,37 +107,35 @@
 .campo-autenticacion {
     -fx-background-color: rgba(25, 6, 6, 0.85);
     -fx-background-radius: 10px;
-    -fx-border-color: rgba(242, 188, 69, 0.65);
+    -fx-border-color: rgba(242, 188, 69, 0.55);
     -fx-border-radius: 10px;
     -fx-border-width: 1px;
     -fx-text-fill: #F6F0E6;
     -fx-prompt-text-fill: #A58D83;
-    -fx-padding: 14px;
+    -fx-padding: 13px 14px;
     -fx-font-size: 13px;
 }
 
 .campo-autenticacion:focused {
+    -fx-background-color: rgba(32, 7, 7, 0.95);
     -fx-border-color: #F2BC45;
     -fx-border-width: 1.5px;
 }
 
 /* =========================================
-   RECORDARME
+   MENSAJE DE ERROR
 ========================================= */
 
-.recordar-login {
+.error-login {
+    -fx-background-color: rgba(202, 55, 50, 0.22);
     -fx-text-fill: #F6F0E6;
-    -fx-font-size: 11px;
-}
-
-.recordar-login .box {
-    -fx-background-color: transparent;
-    -fx-border-color: #F2BC45;
-    -fx-border-radius: 3px;
-}
-
-.recordar-login:selected .mark {
-    -fx-background-color: #F2BC45;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 9px 12px;
+    -fx-background-radius: 8px;
+    -fx-border-color: #CA3732;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
 }
 
 /* =========================================
@@ -229,58 +144,91 @@
 
 .boton-principal {
     -fx-background-color: #CA3732;
-    -fx-background-radius: 30px;
+    -fx-background-radius: 28px;
     -fx-text-fill: #F6F0E6;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-padding: 15px;
+    -fx-padding: 14px 16px;
     -fx-cursor: hand;
 }
 
 .boton-principal:hover {
     -fx-background-color: #E5883C;
-    -fx-text-fill: #651A19;
+    -fx-text-fill: #260908;
+}
+
+.boton-principal:pressed {
+    -fx-background-color: #651A19;
+    -fx-text-fill: #F6F0E6;
 }
 
 .boton-secundario {
     -fx-background-color: transparent;
-    -fx-background-radius: 30px;
+    -fx-background-radius: 28px;
     -fx-border-color: #F2BC45;
-    -fx-border-radius: 30px;
-    -fx-border-width: 1.5px;
+    -fx-border-radius: 28px;
+    -fx-border-width: 1.3px;
     -fx-text-fill: #F2BC45;
-    -fx-font-size: 13px;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-padding: 14px;
+    -fx-padding: 12px 16px;
     -fx-cursor: hand;
 }
 
 .boton-secundario:hover {
     -fx-background-color: #F2BC45;
-    -fx-text-fill: #651A19;
+    -fx-text-fill: #260908;
 }
 
-.boton-enlace {
+.panel-autenticacion .boton-enlace {
     -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 6px 10px;
     -fx-text-fill: #F2BC45;
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
     -fx-cursor: hand;
 }
 
-.boton-enlace:hover {
+.panel-autenticacion .boton-enlace:hover {
     -fx-text-fill: #E5883C;
+    -fx-underline: true;
 }
 
 /* =========================================
-   SEPARADOR
+   REGISTRO - ANTOJADOS
 ========================================= */
 
-.linea-separador {
-    -fx-background-color: rgba(242, 188, 69, 0.55);
-    -fx-pref-height: 1px;
+.bienvenida-registro {
+    -fx-font-family: "Ragick", "Segoe UI", "System";
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F2BC45;
+    -fx-letter-spacing: 0.8px;
 }
 
-.texto-separador {
+.titulo-registro {
+    -fx-font-family: "Spicy Sauce", "Segoe UI", "System";
+    -fx-font-size: 32px;
     -fx-text-fill: #F6F0E6;
+}
+
+.descripcion-registro {
+    -fx-font-family: "Segoe UI", "System";
+    -fx-font-size: 12px;
+    -fx-text-fill: rgba(246, 240, 230, 0.85);
+    -fx-line-spacing: 3px;
+}
+
+.etiqueta-registro {
+    -fx-font-family: "Segoe UI", "System";
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
+    -fx-text-fill: #F6F0E6;
+}
+
+.texto-registro {
+    -fx-font-family: "Segoe UI", "System";
+    -fx-font-size: 11px;
+    -fx-text-fill: #F6F0E6;
 }

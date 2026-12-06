@@ -1,185 +1,288 @@
-
 package com.mycompany.restauranteapp.view.inicio;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
+import javafx.scene.shape.Rectangle;
+
+import java.io.InputStream;
 
 public class LoginView extends StackPane {
 
-    public LoginView(Runnable accionRegistro, Runnable accionVolver) {
+    public enum Perfil {
+        ADMINISTRADOR("Administrador"),
+        MESERO("Mesero"),
+        CLIENTE("Cliente");
 
-        // =====================================
-        // IMAGEN DE FONDO
-        // =====================================
+        private final String etiqueta;
 
-        Image imagen = new Image(
-            getClass().getResourceAsStream(
-                "/com/mycompany/restauranteapp/images/hamburguesa-principal.png"
-            )
-        );
+        Perfil(String etiqueta) {
+            this.etiqueta = etiqueta;
+        }
 
-        ImageView fondo = new ImageView(imagen);
-        fondo.setPreserveRatio(false);
-        fondo.fitWidthProperty().bind(widthProperty());
-        fondo.fitHeightProperty().bind(heightProperty());
+        public String getEtiqueta() {
+            return etiqueta;
+        }
+    }
 
-        // Capa para oscurecer ligeramente el fondo
+    @FunctionalInterface
+    public interface LoginHandler {
+        void onLogin(Perfil perfilSeleccionado, String correo, String contrasena);
+    }
+
+    private static final String RUTA_FONDO = "/com/mycompany/restauranteapp/images/papas_fondo.jpg";
+
+    private Perfil perfilActual = Perfil.CLIENTE;
+    private final LoginHandler loginHandler;
+
+    private TextField txtCorreo;
+    private PasswordField pfContrasena;
+    private Label lblDescripcion;
+    private Label lblError;
+
+    public LoginView(Runnable onIrRegistro, Runnable onVolverPortada) {
+        this(onIrRegistro, onVolverPortada, null);
+    }
+
+    public LoginView(Runnable onIrRegistro, Runnable onVolverPortada, LoginHandler loginHandler) {
+        this.loginHandler = loginHandler;
+        construirVista(onIrRegistro, onVolverPortada);
+    }
+
+    private void construirVista(Runnable onIrRegistro, Runnable onVolverPortada) {
+        getStyleClass().add("login-root");
+
+        Rectangle recortePantalla = new Rectangle();
+        recortePantalla.widthProperty().bind(widthProperty());
+        recortePantalla.heightProperty().bind(heightProperty());
+        setClip(recortePantalla);
+
+        ImageView fondoView = crearFondoImagen();
+
         Region capaOscura = new Region();
         capaOscura.getStyleClass().add("capa-login");
+        capaOscura.prefWidthProperty().bind(widthProperty());
+        capaOscura.prefHeightProperty().bind(heightProperty());
 
-        // =====================================
-        // ENCABEZADO DEL FORMULARIO
-        // =====================================
+        VBox panel = new VBox(14);
+        panel.getStyleClass().add("panel-autenticacion");
+        panel.setMaxWidth(440);
+        panel.setPadding(new Insets(30));
 
-        Label bienvenida = new Label("BIENVENIDO DE NUEVO");
-        bienvenida.getStyleClass().add("bienvenida-login");
-
-        Label titulo = new Label("INICIAR SESIÓN");
-        titulo.getStyleClass().add("titulo-login");
-
-        VBox encabezado = new VBox(8, bienvenida, titulo);
-        encabezado.setAlignment(Pos.CENTER_LEFT);
-
-        // =====================================
-        // CAMPO CORREO
-        // =====================================
-
-        Label textoCorreo = new Label("Correo electrónico");
-        textoCorreo.getStyleClass().add("etiqueta-campo");
-
-        TextField campoCorreo = new TextField();
-        campoCorreo.setPromptText("admin@antojados.com");
-        campoCorreo.getStyleClass().add("campo-autenticacion");
-
-        // =====================================
-        // CAMPO CONTRASEÑA
-        // =====================================
-
-        Label textoContrasena = new Label("Contraseña");
-        textoContrasena.getStyleClass().add("etiqueta-campo");
-
-        PasswordField campoContrasena = new PasswordField();
-        campoContrasena.setPromptText("Ingresa tu contraseña");
-        campoContrasena.getStyleClass().add("campo-autenticacion");
-
-        // =====================================
-        // RECORDARME Y RECUPERAR CONTRASEÑA
-        // =====================================
-
-        CheckBox recordar = new CheckBox("Recordarme");
-        recordar.getStyleClass().add("recordar-login");
-
-        Button olvidar = new Button("¿Olvidaste tu clave?");
-        olvidar.getStyleClass().add("boton-enlace");
-
-        HBox opciones = new HBox(recordar, olvidar);
-        opciones.setAlignment(Pos.CENTER_LEFT);
-        opciones.setSpacing(10);
-        HBox.setHgrow(olvidar, javafx.scene.layout.Priority.ALWAYS);
-        olvidar.setAlignment(Pos.CENTER_RIGHT);
-
-        // =====================================
-        // BOTÓN INICIAR SESIÓN
-        // =====================================
-
-        Button botonLogin = new Button("INICIAR SESIÓN  →");
-        botonLogin.getStyleClass().add("boton-principal");
-        botonLogin.setMaxWidth(Double.MAX_VALUE);
-
-        // =====================================
-        // SEPARADOR
-        // =====================================
-
-        Region lineaIzquierda = new Region();
-        lineaIzquierda.getStyleClass().add("linea-separador");
-
-        Label textoO = new Label("O");
-        textoO.getStyleClass().add("texto-separador");
-
-        Region lineaDerecha = new Region();
-        lineaDerecha.getStyleClass().add("linea-separador");
-
-        HBox separador = new HBox(
-            12,
-            lineaIzquierda,
-            textoO,
-            lineaDerecha
+        panel.getChildren().addAll(
+                crearEncabezado(),
+                crearSelectorPerfil(),
+                crearFormulario(onIrRegistro, onVolverPortada)
         );
 
-        separador.setAlignment(Pos.CENTER);
-        HBox.setHgrow(lineaIzquierda, javafx.scene.layout.Priority.ALWAYS);
-        HBox.setHgrow(lineaDerecha, javafx.scene.layout.Priority.ALWAYS);
+        StackPane.setAlignment(panel, Pos.CENTER);
+        StackPane.setMargin(panel, new Insets(24));
 
-        // =====================================
-        // BOTÓN CREAR CUENTA
-        // =====================================
+        if (fondoView != null) {
+            getChildren().addAll(fondoView, capaOscura, panel);
+        } else {
+            getChildren().addAll(capaOscura, panel);
+        }
+    }
 
-        Button botonRegistro = new Button("CREAR CUENTA  →");
-        botonRegistro.getStyleClass().add("boton-secundario");
-        botonRegistro.setMaxWidth(Double.MAX_VALUE);
-        botonRegistro.setOnAction(e -> accionRegistro.run());
+    private ImageView crearFondoImagen() {
+        try (InputStream stream = getClass().getResourceAsStream(RUTA_FONDO)) {
+            if (stream == null) {
+                System.err.println("Aviso: No se encontró el recurso de fondo en " + RUTA_FONDO);
+                return null;
+            }
 
-        // =====================================
-        // VOLVER A LA PORTADA
-        // =====================================
+            Image imagenFondo = new Image(stream);
+            ImageView fondoView = new ImageView(imagenFondo);
+            fondoView.setPreserveRatio(true);
+            fondoView.setSmooth(true);
+            StackPane.setAlignment(fondoView, Pos.CENTER);
 
-        Button botonVolver = new Button("← Volver a la portada");
-        botonVolver.getStyleClass().add("boton-enlace");
-        botonVolver.setOnAction(e -> accionVolver.run());
+            widthProperty().addListener((obs, oldVal, newVal) -> ajustarFondo(fondoView, imagenFondo));
+            heightProperty().addListener((obs, oldVal, newVal) -> ajustarFondo(fondoView, imagenFondo));
+            ajustarFondo(fondoView, imagenFondo);
 
-        // =====================================
-        // TARJETA DE AUTENTICACIÓN
-        // =====================================
+            return fondoView;
+        } catch (Exception ex) {
+            System.err.println("Error al cargar imagen de fondo: " + ex.getMessage());
+            return null;
+        }
+    }
 
-        VBox formulario = new VBox(
-            13,
-            encabezado,
-            textoCorreo,
-            campoCorreo,
-            textoContrasena,
-            campoContrasena,
-            opciones,
-            botonLogin,
-            separador,
-            botonRegistro,
-            botonVolver
+    private void ajustarFondo(ImageView fondoView, Image imagen) {
+        double anchoPantalla = getWidth() > 0 ? getWidth() : 1200;
+        double altoPantalla = getHeight() > 0 ? getHeight() : 750;
+        double anchoImg = imagen.getWidth() > 0 ? imagen.getWidth() : anchoPantalla;
+        double altoImg = imagen.getHeight() > 0 ? imagen.getHeight() : altoPantalla;
+
+        double escala = Math.max(anchoPantalla / anchoImg, altoPantalla / altoImg);
+        fondoView.setFitWidth(anchoImg * escala);
+        fondoView.setFitHeight(altoImg * escala);
+    }
+
+    private VBox crearEncabezado() {
+        Label lblMarca = new Label("ANTOJADOS");
+        lblMarca.getStyleClass().add("etiqueta-login");
+
+        Label lblTitulo = new Label("Iniciar sesion");
+        lblTitulo.getStyleClass().add("titulo-login");
+
+        lblDescripcion = new Label("Perfil seleccionado: Cliente");
+        lblDescripcion.getStyleClass().add("descripcion-login");
+
+        VBox box = new VBox(4, lblMarca, lblTitulo, lblDescripcion);
+        box.setAlignment(Pos.CENTER_LEFT);
+        return box;
+    }
+
+    private VBox crearSelectorPerfil() {
+        Label lblEtiqueta = new Label("Selecciona tu perfil");
+        lblEtiqueta.getStyleClass().add("etiqueta-campo");
+
+        ToggleGroup grupoPerfiles = new ToggleGroup();
+        HBox filaPerfiles = new HBox(8);
+        filaPerfiles.getStyleClass().add("selector-perfil");
+        filaPerfiles.setAlignment(Pos.CENTER);
+
+        for (Perfil perfil : Perfil.values()) {
+            ToggleButton btnPerfil = new ToggleButton(perfil.getEtiqueta());
+            btnPerfil.setToggleGroup(grupoPerfiles);
+            btnPerfil.getStyleClass().add("boton-perfil");
+            btnPerfil.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(btnPerfil, Priority.ALWAYS);
+
+            if (perfil == Perfil.CLIENTE) {
+                btnPerfil.setSelected(true);
+            }
+
+            btnPerfil.setOnAction(e -> {
+                if (btnPerfil.isSelected()) {
+                    perfilActual = perfil;
+                    lblDescripcion.setText("Perfil seleccionado: " + perfil.getEtiqueta());
+                    ocultarError();
+                } else {
+                    btnPerfil.setSelected(true);
+                }
+            });
+
+            filaPerfiles.getChildren().add(btnPerfil);
+        }
+
+        return new VBox(8, lblEtiqueta, filaPerfiles);
+    }
+
+    private VBox crearFormulario(Runnable onIrRegistro, Runnable onVolverPortada) {
+        Label lblCorreo = new Label("Correo electrónico");
+        lblCorreo.getStyleClass().add("etiqueta-campo");
+
+        txtCorreo = new TextField();
+        txtCorreo.setPromptText("correo@antojados.com");
+        txtCorreo.getStyleClass().add("campo-autenticacion");
+
+        Label lblContrasena = new Label("Contraseña");
+        lblContrasena.getStyleClass().add("etiqueta-campo");
+
+        pfContrasena = new PasswordField();
+        pfContrasena.setPromptText("Ingresa tu contraseña");
+        pfContrasena.getStyleClass().add("campo-autenticacion");
+
+        lblError = new Label();
+        lblError.getStyleClass().add("error-login");
+        lblError.setWrapText(true);
+        lblError.setVisible(false);
+        lblError.setManaged(false);
+
+        Button btnIngresar = new Button("Ingresar");
+        btnIngresar.getStyleClass().add("boton-principal");
+        btnIngresar.setMaxWidth(Double.MAX_VALUE);
+        btnIngresar.setDefaultButton(true);
+        btnIngresar.setOnAction(e -> validarYEnviar());
+
+        Button btnRegistro = new Button("Crear cuenta");
+        btnRegistro.getStyleClass().add("boton-secundario");
+        btnRegistro.setMaxWidth(Double.MAX_VALUE);
+        btnRegistro.setOnAction(e -> {
+            if (onIrRegistro != null) {
+                onIrRegistro.run();
+            }
+        });
+
+        Button btnVolver = new Button("Volver a portada");
+        btnVolver.getStyleClass().add("boton-enlace");
+        btnVolver.setOnAction(e -> {
+            if (onVolverPortada != null) {
+                onVolverPortada.run();
+            }
+        });
+
+        HBox filaVolver = new HBox(btnVolver);
+        filaVolver.setAlignment(Pos.CENTER);
+
+        txtCorreo.setOnAction(e -> pfContrasena.requestFocus());
+        pfContrasena.setOnAction(e -> validarYEnviar());
+
+        Region espacio = new Region();
+        espacio.setPrefHeight(4);
+
+        return new VBox(10,
+                lblCorreo,
+                txtCorreo,
+                lblContrasena,
+                pfContrasena,
+                lblError,
+                espacio,
+                btnIngresar,
+                btnRegistro,
+                filaVolver
         );
+    }
 
-        formulario.setAlignment(Pos.CENTER_LEFT);
-        formulario.setMaxWidth(390);
-        formulario.setPadding(new Insets(35));
-        formulario.getStyleClass().add("panel-autenticacion");
+    private void validarYEnviar() {
+        String correo = txtCorreo.getText() != null ? txtCorreo.getText().trim() : "";
+        String contrasena = pfContrasena.getText() != null ? pfContrasena.getText() : "";
 
-        // =====================================
-        // POSICIONAR TARJETA A LA DERECHA
-        // =====================================
+        if (correo.isEmpty() || contrasena.isEmpty()) {
+            mostrarError("Debes ingresar tu correo y contraseña.");
+            return;
+        }
 
-        StackPane.setAlignment(formulario, Pos.CENTER_RIGHT);
+        if (!correo.contains("@") || !correo.contains(".")) {
+            mostrarError("Ingresa un correo electrónico válido.");
+            return;
+        }
 
-        StackPane.setMargin(
-            formulario,
-            new Insets(25, 55, 25, 25)
-        );
+        ocultarError();
 
-        // =====================================
-        // UNIR ELEMENTOS
-        // =====================================
+        if (loginHandler != null) {
+            loginHandler.onLogin(perfilActual, correo, contrasena);
+        }
+    }
 
-        getChildren().addAll(
-            fondo,
-            capaOscura,
-            formulario
-        );
+    public void mostrarError(String mensaje) {
+        lblError.setText(mensaje);
+        lblError.setVisible(true);
+        lblError.setManaged(true);
+    }
+
+    public void ocultarError() {
+        lblError.setText("");
+        lblError.setVisible(false);
+        lblError.setManaged(false);
+    }
+
+    public Perfil getPerfilActual() {
+        return perfilActual;
     }
 }

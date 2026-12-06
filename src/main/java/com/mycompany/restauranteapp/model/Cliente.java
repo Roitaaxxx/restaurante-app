@@ -16,7 +16,8 @@ public class Cliente implements Serializable {
     private Usuario usuario;
     private ArrayList<Direccion> direccion;
 
-    public Cliente() { //Constructor vacío/por defecto en caso de potencial posterior carga de datos mas tarde
+    public Cliente() {
+        this.direccion = new ArrayList<>();
     }
 
     public Cliente(int id, String nombre, String telefono, Usuario usuario, ArrayList<Direccion> direccion) { //Constructor con parametros
@@ -24,7 +25,8 @@ public class Cliente implements Serializable {
         this.nombre = nombre;
         this.telefono = telefono;
         this.usuario = usuario;
-        this.direccion = direccion;
+        this.direccion = (direccion != null)
+        ? direccion : new ArrayList<>();
     }
 
     public int getId() {

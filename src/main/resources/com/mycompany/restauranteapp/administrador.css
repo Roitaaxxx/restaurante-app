@@ -7,3 +7,165 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
     Author     : roita
 */
 
+
+/* =========================================
+   ANTOJADOS - PANEL DEL ADMINISTRADOR
+========================================= */
+
+.admin-root {
+    -fx-background-color: #F6F0E6;
+    -fx-font-family: "Segoe UI", "System";
+}
+
+/* MENU LATERAL */
+
+.admin-sidebar {
+    -fx-background-color: #651A19;
+}
+
+.admin-logo {
+    -fx-font-family: "Ragick", "Segoe UI";
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F2BC45;
+}
+
+.admin-eslogan {
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F6F0E6;
+}
+
+.admin-titulo-menu {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #E5883C;
+    -fx-padding: 10px 5px;
+}
+
+.admin-menu-boton {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10px;
+    -fx-text-fill: #F6F0E6;
+    -fx-font-size: 13px;
+    -fx-padding: 12px 14px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-cursor: hand;
+}
+
+.admin-menu-boton:hover {
+    -fx-background-color: rgba(229, 136, 60, 0.20);
+    -fx-text-fill: #F2BC45;
+}
+
+.admin-menu-activo {
+    -fx-background-color: #CA3732;
+    -fx-text-fill: #F6F0E6;
+    -fx-font-weight: bold;
+}
+
+.admin-boton-cerrar {
+    -fx-background-color: rgba(202, 55, 50, 0.25);
+    -fx-background-radius: 10px;
+    -fx-text-fill: #F6F0E6;
+    -fx-font-size: 12px;
+    -fx-padding: 12px;
+    -fx-cursor: hand;
+}
+
+.admin-boton-cerrar:hover {
+    -fx-background-color: #CA3732;
+}
+
+/* ENCABEZADO */
+
+.admin-encabezado {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #E8DCCB transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.admin-nombre-usuario {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #651A19;
+}
+
+/* CONTENIDO */
+
+.admin-contenido {
+    -fx-background-color: #F6F0E6;
+}
+
+.admin-bienvenida {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #CA3732;
+}
+
+.admin-titulo-principal {
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #651A19;
+}
+
+.admin-descripcion {
+    -fx-font-size: 13px;
+    -fx-text-fill: #765E53;
+}
+
+/* TARJETAS */
+
+.admin-tarjeta {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 15px;
+    -fx-border-color: #E8DCCB;
+    -fx-border-radius: 15px;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(
+        gaussian,
+        rgba(101, 26, 25, 0.07),
+        10,
+        0.1,
+        0,
+        3
+    );
+}
+
+.admin-subtitulo {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #651A19;
+}
+
+/* BOTONES */
+
+.admin-boton-principal {
+    -fx-background-color: #CA3732;
+    -fx-background-radius: 20px;
+    -fx-text-fill: #F6F0E6;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 11px 20px;
+    -fx-cursor: hand;
+}
+
+.admin-boton-principal:hover {
+    -fx-background-color: #E5883C;
+    -fx-text-fill: #651A19;
+}
+
+.admin-boton-secundario {
+    -fx-background-color: transparent;
+    -fx-border-color: #F2BC45;
+    -fx-border-radius: 20px;
+    -fx-background-radius: 20px;
+    -fx-text-fill: #651A19;
+    -fx-font-size: 12px;
+    -fx-padding: 10px 18px;
+    -fx-cursor: hand;
+}
+
+.admin-boton-secundario:hover {
+    -fx-background-color: #F2BC45;
+}

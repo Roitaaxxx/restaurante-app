@@ -1,9 +1,261 @@
-/*
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to edit this template
-*/
-/* 
-    Created on : 16/11/2026, 9:58:36 p. m.
-    Author     : roita
-*/
 
+/* =========================================
+   ANTOJADOS - PANEL DEL CLIENTE
+========================================= */
+
+.cliente-root {
+    -fx-background-color: #F6F0E6;
+    -fx-font-family: "Segoe UI", "System";
+}
+
+/* MENU LATERAL */
+
+.cliente-sidebar {
+    -fx-background-color: #651A19;
+}
+
+.cliente-logo {
+    -fx-font-family: "Ragick", "Segoe UI";
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F2BC45;
+}
+
+.cliente-eslogan {
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F6F0E6;
+}
+
+.cliente-titulo-menu {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #E5883C;
+    -fx-padding: 10px 5px;
+}
+
+.cliente-menu-boton {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10px;
+    -fx-text-fill: #F6F0E6;
+    -fx-font-size: 13px;
+    -fx-padding: 13px 14px;
+    -fx-cursor: hand;
+}
+
+.cliente-menu-boton:hover {
+    -fx-background-color: rgba(229, 136, 60, 0.20);
+    -fx-text-fill: #F2BC45;
+}
+
+.cliente-menu-activo {
+    -fx-background-color: #CA3732;
+    -fx-text-fill: #F6F0E6;
+    -fx-font-weight: bold;
+}
+
+.cliente-boton-cerrar {
+    -fx-background-color: rgba(202, 55, 50, 0.25);
+    -fx-background-radius: 10px;
+    -fx-text-fill: #F6F0E6;
+    -fx-font-size: 12px;
+    -fx-padding: 12px;
+    -fx-cursor: hand;
+}
+
+.cliente-boton-cerrar:hover {
+    -fx-background-color: #CA3732;
+}
+
+/* ENCABEZADO */
+
+.cliente-encabezado {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #E8DCCB transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.cliente-nombre-usuario {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #651A19;
+}
+
+/* CONTENIDO */
+
+.cliente-contenido {
+    -fx-background-color: #F6F0E6;
+}
+
+.cliente-bienvenida {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #CA3732;
+}
+
+.cliente-titulo-principal {
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #651A19;
+}
+
+.cliente-descripcion {
+    -fx-font-size: 13px;
+    -fx-text-fill: #765E53;
+}
+
+/* BANNER */
+
+.cliente-banner {
+    -fx-background-color: #651A19;
+    -fx-background-radius: 18px;
+}
+
+.cliente-titulo-banner {
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F2BC45;
+}
+
+.cliente-texto-banner {
+    -fx-font-size: 13px;
+    -fx-text-fill: #F6F0E6;
+}
+
+.cliente-boton-principal {
+    -fx-background-color: #CA3732;
+    -fx-background-radius: 25px;
+    -fx-text-fill: #F6F0E6;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 12px 20px;
+    -fx-cursor: hand;
+}
+
+.cliente-boton-principal:hover {
+    -fx-background-color: #E5883C;
+    -fx-text-fill: #651A19;
+}
+
+/* CATEGORIAS */
+
+.cliente-subtitulo {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #651A19;
+}
+
+.cliente-tarjeta {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14px;
+    -fx-border-color: #E8DCCB;
+    -fx-border-radius: 14px;
+    -fx-border-width: 1px;
+    -fx-cursor: hand;
+}
+
+.cliente-tarjeta:hover {
+    -fx-border-color: #F2BC45;
+    -fx-effect: dropshadow(
+        gaussian,
+        rgba(101, 26, 25, 0.12),
+        12,
+        0.1,
+        0,
+        3
+    );
+}
+
+.cliente-emoji {
+    -fx-font-size: 35px;
+}
+
+.cliente-nombre-categoria {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #651A19;
+}
+
+
+/* BOTONES DE CATEGORIAS */
+
+.cliente-boton-categoria {
+    -fx-background-color: #F6F0E6;
+    -fx-text-fill: #651A19;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20px;
+    -fx-padding: 10px 20px;
+    -fx-cursor: hand;
+}
+
+.cliente-boton-categoria:hover {
+    -fx-background-color: #F2BC45;
+}
+
+/* TARJETAS DE PRODUCTOS */
+
+.cliente-tarjeta-producto {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 15px;
+    -fx-border-color: rgba(101, 26, 25, 0.12);
+    -fx-border-radius: 15px;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.07), 10, 0, 0, 3);
+}
+
+.cliente-imagen-producto {
+    -fx-font-size: 55px;
+    -fx-alignment: center;
+    -fx-min-height: 90px;
+    -fx-max-width: infinity;
+}
+
+.cliente-nombre-producto {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #651A19;
+}
+
+.cliente-descripcion-producto {
+    -fx-font-size: 12px;
+    -fx-text-fill: #777777;
+}
+
+.cliente-precio-producto {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #CA3732;
+}
+
+.cliente-disponible {
+    -fx-text-fill: #27834A;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.cliente-agotado {
+    -fx-text-fill: #CA3732;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.cliente-boton-agregar {
+    -fx-background-color: #CA3732;
+    -fx-text-fill: #F6F0E6;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20px;
+    -fx-padding: 11px;
+    -fx-cursor: hand;
+}
+
+.cliente-boton-agregar:hover {
+    -fx-background-color: #E5883C;
+    -fx-text-fill: #651A19;
+}
+
+.cliente-boton-agregar:disabled {
+    -fx-background-color: #BBBBBB;
+    -fx-text-fill: white;
+}
