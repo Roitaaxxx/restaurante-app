@@ -2,7 +2,7 @@
 package com.mycompany.restauranteapp.model;
 
 import java.util.ArrayList;
-
+import java.util.List;
 public class Autenticacion {
 
     private final ArrayList<Usuario> usuarios;
@@ -22,13 +22,43 @@ public class Autenticacion {
         usuarios.add(administrador);
     }
 
+    // CARGAR LOS USUARIOS DE LOS CLIENTES GUARDADOS
+    public void cargarClientes(List<Cliente> clientes) {
+
+        if (clientes == null) {
+            return;
+        }
+
+        for (Cliente cliente : clientes) {
+
+            if (cliente != null && cliente.getUsuario() != null) {
+
+                Usuario usuarioGuardado = cliente.getUsuario();
+
+                if (buscarUsuario(usuarioGuardado.getCorreo()) == null) {
+                    usuarios.add(usuarioGuardado);
+                }
+            }
+        }
+    }
+
     public Usuario registrarCliente(String correo, String contrasena) {
 
         if (buscarUsuario(correo) != null) {
             return null;
         }
 
-        int id = usuarios.size() + 1;
+        // Buscar el ID mayor para generar el siguiente
+        int idMayor = 1;
+
+        for (Usuario usuario : usuarios) {
+
+            if (usuario.getId() > idMayor) {
+                idMayor = usuario.getId();
+            }
+        }
+
+        int id = idMayor + 1;
 
         Usuario nuevoCliente = new Usuario(
             id,

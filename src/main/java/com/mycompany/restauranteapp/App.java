@@ -29,7 +29,7 @@ public class App extends Application {
     private Stage escenario;
 
     // Instancia única de autenticación
-    private final Autenticacion autenticacion = new Autenticacion();
+    private Autenticacion autenticacion;
     
     private Restaurante restaurante;
     private ArchivoPersistencia persistencia;
@@ -40,7 +40,9 @@ public class App extends Application {
         this.escenario = escenario;
 
         inicializarRestaurante();
-
+        autenticacion = new Autenticacion();
+        autenticacion.cargarClientes(restaurante.getClientes());
+        
         // Cargar fuente de la aplicación
         Font.loadFont(
             getClass().getResourceAsStream(
