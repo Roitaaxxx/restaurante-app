@@ -4,7 +4,7 @@
  */
 package com.mycompany.restauranteapp.model;
 import java.util.ArrayList;
-import java.io.Serializable; 
+import java.io.Serializable;
 /**
  *
  * @author LaMar

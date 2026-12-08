@@ -8,9 +8,16 @@ import com.mycompany.restauranteapp.model.DetallePedido;
 import com.mycompany.restauranteapp.model.Cliente;
 import com.mycompany.restauranteapp.model.Restaurante;
 import com.mycompany.restauranteapp.model.ArchivoPersistencia;
+import com.mycompany.restauranteapp.model.Direccion;
+import com.mycompany.restauranteapp.model.Pedido;
+import com.mycompany.restauranteapp.model.PedidoDomicilio;
+import com.mycompany.restauranteapp.model.EstadoPedido;
 
+import javafx.scene.control.ComboBox;
+import javafx.util.StringConverter;
+import javafx.scene.control.ButtonType;
 import java.util.ArrayList;
-
+import javafx.scene.control.TextField;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 
@@ -191,23 +198,30 @@ public class PanelClienteView extends BorderPane {
             case "Mi carrito":
                 mostrarCarrito();
                 break;
-
+                
             case "Mis pedidos":
-                mostrarPagina(
-                    "Mis pedidos",
-                    "Aquí podrás consultar tus pedidos y sus estados."
-                );
+                mostrarMisPedidos();
                 break;
 
             case "Mi perfil":
-                mostrarPagina(
-                    "Mi perfil",
-                    "Aquí podrás consultar y actualizar tu información."
-                );
+                mostrarPerfil();
                 break;
         }
     }
+    
+    private void mostrarDirecciones() {
 
+        areaContenido.setTop(crearEncabezado());
+
+        areaContenido.setCenter(
+            new DireccionesView(
+                cliente,
+                restaurante,
+                persistencia
+            )
+        );
+    }
+    
     private void seleccionarBoton(Button boton) {
 
         if (botonActivo != null) {
@@ -542,123 +556,479 @@ public class PanelClienteView extends BorderPane {
     // CARRITO
     private void mostrarCarrito() {
 
-    VBox contenido = new VBox(18);
-    contenido.getStyleClass().add("cliente-contenido");
-    contenido.setPadding(new Insets(30));
+        VBox contenido = new VBox(18);
+        contenido.getStyleClass().add("cliente-contenido");
+        contenido.setPadding(new Insets(30));
 
-    Label titulo = new Label("Mi carrito");
-    titulo.getStyleClass().add("cliente-titulo-principal");
+        Label titulo = new Label("Mi carrito");
+        titulo.getStyleClass().add("cliente-titulo-principal");
 
-    if (carrito.isEmpty()) {
+        if (carrito.isEmpty()) {
 
-        Label mensaje = new Label(
-            "Tu carrito está vacío. ¡Agrega algo delicioso!"
-        );
-
-        mensaje.getStyleClass().add("cliente-descripcion");
-
-        contenido.getChildren().addAll(titulo, mensaje);
-
-    } else {
-
-        double total = 0;
-
-        for (DetallePedido detalle : carrito) {
-
-            HBox fila = new HBox(15);
-            fila.setAlignment(Pos.CENTER_LEFT);
-
-            Label nombre = new Label(
-                detalle.getProducto().getNombre()
+            Label mensaje = new Label(
+                "Tu carrito está vacío. ¡Agrega algo delicioso!"
             );
 
-            Label precio = new Label(
-                "$" + String.format(
+            mensaje.getStyleClass().add("cliente-descripcion");
+
+            contenido.getChildren().addAll(titulo, mensaje);
+
+        } else {
+
+            double total = 0;
+
+            for (DetallePedido detalle : carrito) {
+
+                HBox fila = new HBox(15);
+                fila.setAlignment(Pos.CENTER_LEFT);
+
+                Label nombre = new Label(
+                    detalle.getProducto().getNombre()
+                );
+
+                Label precio = new Label(
+                    "$" + String.format(
+                        "%,.0f",
+                        detalle.calcularSubtotal()
+                    )
+                );
+
+                Label cantidad = new Label(
+                    String.valueOf(detalle.getCantidad())
+                );
+
+                Button disminuir = new Button("-");
+                Button aumentar = new Button("+");
+
+                disminuir.setOnAction(e -> {
+
+                    if (detalle.getCantidad() > 1) {
+                        detalle.setCantidad(detalle.getCantidad() - 1);
+                    } else {
+                        carrito.remove(detalle);
+                    }
+
+                    actualizarContadorCarrito();
+                    mostrarCarrito();
+                });
+
+                aumentar.setOnAction(e -> {
+
+                    detalle.setCantidad(detalle.getCantidad() + 1);
+
+                    actualizarContadorCarrito();
+                    mostrarCarrito();
+                });
+
+                Label textoCantidad = new Label("Cantidad:");
+
+                VBox informacion = new VBox(5);
+                informacion.getChildren().addAll(nombre, precio);
+
+                HBox controles = new HBox(
+                    8,
+                    textoCantidad,
+                    disminuir,
+                    cantidad,
+                    aumentar
+                );
+
+                controles.setAlignment(Pos.CENTER);
+
+                Region espacio = new Region();
+                HBox.setHgrow(espacio, Priority.ALWAYS);
+
+                Button eliminar = new Button("Eliminar");
+
+                eliminar.setOnAction(e -> {
+
+                    carrito.remove(detalle);
+
+                    actualizarContadorCarrito();
+                    mostrarCarrito();
+                });
+
+                fila.getChildren().addAll(
+                    informacion,
+                    espacio,
+                    controles,
+                    eliminar
+                );
+
+                contenido.getChildren().add(fila);
+
+                total += detalle.calcularSubtotal();
+            }
+
+            Label totalLabel = new Label(
+                "Subtotal: $" + String.format("%,.0f", total)
+            );
+
+            totalLabel.getStyleClass().add("cliente-precio-producto");
+
+            contenido.getChildren().add(totalLabel);
+            Label textoDireccion = new Label("Selecciona tu dirección de entrega:");
+
+            ComboBox<Direccion> comboDirecciones = new ComboBox<>();
+
+            comboDirecciones.getItems().addAll(cliente.getDireccion());
+
+            comboDirecciones.setPromptText("Selecciona una dirección");
+            comboDirecciones.setMaxWidth(350);
+
+            comboDirecciones.setConverter(new StringConverter<Direccion>() {
+
+                @Override
+                public String toString(Direccion direccion) {
+
+                    if (direccion == null) {
+                        return "";
+                    }
+
+                    return direccion.getDescripcion() + " - "
+                            + direccion.getLocalidad().getNombre();
+                }
+
+                @Override
+                public Direccion fromString(String texto) {
+                    return null;
+                }
+            });
+
+            Button botonConfirmar = new Button("CONFIRMAR PEDIDO");
+
+            botonConfirmar.getStyleClass().add("cliente-boton-principal");
+
+            botonConfirmar.setOnAction(e -> {
+                confirmarPedido(comboDirecciones.getValue());
+            });
+
+            contenido.getChildren().addAll(
+                textoDireccion,
+                comboDirecciones,
+                botonConfirmar
+            );
+        }
+
+        areaContenido.setTop(crearEncabezado());
+        areaContenido.setCenter(contenido);
+    }
+    // MIS PEDIDOS
+    private void mostrarMisPedidos() {
+
+        VBox contenido = new VBox(20);
+        contenido.getStyleClass().add("cliente-contenido");
+        contenido.setPadding(new Insets(30));
+
+        Label titulo = new Label("Mis pedidos");
+        titulo.getStyleClass().add("cliente-titulo-principal");
+
+        Label descripcion = new Label(
+            "Aquí puedes consultar tus pedidos y su información."
+        );
+        descripcion.getStyleClass().add("cliente-descripcion");
+
+        VBox listaPedidos = new VBox(18);
+
+        int cantidadPedidos = 0;
+
+        for (Pedido pedido : restaurante.getPedidos()) {
+
+            if (pedido instanceof PedidoDomicilio) {
+
+                PedidoDomicilio pedidoDomicilio =
+                    (PedidoDomicilio) pedido;
+
+                if (pedidoDomicilio.getCliente().getId() == cliente.getId()) {
+
+                    listaPedidos.getChildren().add(
+                        crearTarjetaPedido(pedidoDomicilio)
+                    );
+
+                    cantidadPedidos++;
+                }
+            }
+        }
+
+        if (cantidadPedidos == 0) {
+
+            Label mensaje = new Label(
+                "Todavía no tienes pedidos registrados."
+            );
+
+            mensaje.getStyleClass().add("cliente-descripcion");
+
+            contenido.getChildren().addAll(
+                titulo,
+                descripcion,
+                mensaje
+            );
+
+        } else {
+
+            Label cantidad = new Label(
+                "Pedidos registrados: " + cantidadPedidos
+            );
+
+            contenido.getChildren().addAll(
+                titulo,
+                descripcion,
+                cantidad,
+                listaPedidos
+            );
+        }
+
+        ScrollPane desplazamiento = new ScrollPane(contenido);
+        desplazamiento.setFitToWidth(true);
+        desplazamiento.setHbarPolicy(
+            ScrollPane.ScrollBarPolicy.NEVER
+        );
+
+        areaContenido.setTop(crearEncabezado());
+        areaContenido.setCenter(desplazamiento);
+    }
+    
+    // PERFIL DEL CLIENTE
+    private void mostrarPerfil() {
+
+        VBox contenido = new VBox(18);
+        contenido.getStyleClass().add("cliente-contenido");
+        contenido.setPadding(new Insets(30));
+
+        Label titulo = new Label("Mi perfil");
+        titulo.getStyleClass().add("cliente-titulo-principal");
+
+        Label descripcion = new Label(
+            "Consulta y actualiza tu información personal."
+        );
+        descripcion.getStyleClass().add("cliente-descripcion");
+
+        // Campo del nombre
+        Label textoNombre = new Label("Nombre completo:");
+
+        TextField campoNombre = new TextField(cliente.getNombre());
+        campoNombre.setPromptText("Escribe tu nombre");
+        campoNombre.setMaxWidth(400);
+
+        // Campo del teléfono
+        Label textoTelefono = new Label("Teléfono:");
+
+        TextField campoTelefono = new TextField(cliente.getTelefono());
+        campoTelefono.setPromptText("Escribe tu teléfono");
+        campoTelefono.setMaxWidth(400);
+
+        // Botón para guardar
+        Button botonGuardar = new Button("GUARDAR CAMBIOS");
+        botonGuardar.getStyleClass().add("cliente-boton-principal");
+
+        botonGuardar.setOnAction(e -> {
+
+            String nombre = campoNombre.getText().trim();
+            String telefono = campoTelefono.getText().trim();
+
+            if (nombre.isEmpty() || telefono.isEmpty()) {
+
+                mostrarMensaje(
+                    "Datos incompletos",
+                    "Debes ingresar tu nombre y teléfono."
+                );
+
+                return;
+            }
+
+            cliente.actualizarDatos(nombre, telefono);
+
+            persistencia.guardarDatos(restaurante);
+
+            mostrarMensaje(
+                "Perfil actualizado",
+                "Tus datos se guardaron correctamente."
+            );
+        });
+
+        // Acceso a las direcciones
+        Button botonDirecciones = new Button("ADMINISTRAR MIS DIRECCIONES");
+
+        botonDirecciones.getStyleClass().add("cliente-boton-agregar");
+
+        botonDirecciones.setOnAction(e -> mostrarDirecciones());
+
+        contenido.getChildren().addAll(
+            titulo,
+            descripcion,
+            textoNombre,
+            campoNombre,
+            textoTelefono,
+            campoTelefono,
+            botonGuardar,
+            botonDirecciones
+        );
+
+        ScrollPane desplazamiento = new ScrollPane(contenido);
+        desplazamiento.setFitToWidth(true);
+        desplazamiento.setHbarPolicy(
+            ScrollPane.ScrollBarPolicy.NEVER
+        );
+
+        areaContenido.setTop(crearEncabezado());
+        areaContenido.setCenter(desplazamiento);
+    }
+    private VBox crearTarjetaPedido(PedidoDomicilio pedido) {
+
+        VBox tarjeta = new VBox(12);
+
+        tarjeta.getStyleClass().add("cliente-tarjeta-producto");
+        tarjeta.setPadding(new Insets(20));
+
+        Label codigo = new Label(
+            "PEDIDO #" + pedido.getCodigo()
+        );
+
+        codigo.getStyleClass().add("cliente-subtitulo");
+
+        Label estado = new Label(
+            "Estado: " + pedido.getEstado()
+        );
+
+        Label facturacion = new Label(
+            pedido.isFacturado()
+            ? "Facturación: Facturado"
+            : "Facturación: Pendiente"
+        );
+
+        Label direccion = new Label(
+            "Dirección: "
+            + pedido.getDireccion().getDescripcion()
+            + " - "
+            + pedido.getDireccion().getLocalidad().getNombre()
+        );
+
+        Label tituloProductos = new Label("Productos:");
+
+        VBox listaProductos = new VBox(7);
+
+        for (DetallePedido detalle : pedido.getDetalles()) {
+
+            Label producto = new Label(
+                detalle.getCantidad()
+                + " x "
+                + detalle.getProducto().getNombre()
+                + " - $"
+                + String.format(
                     "%,.0f",
                     detalle.calcularSubtotal()
                 )
             );
 
-            Label cantidad = new Label(
-                String.valueOf(detalle.getCantidad())
-            );
-
-            Button disminuir = new Button("-");
-            Button aumentar = new Button("+");
-
-            disminuir.setOnAction(e -> {
-
-                if (detalle.getCantidad() > 1) {
-                    detalle.setCantidad(detalle.getCantidad() - 1);
-                } else {
-                    carrito.remove(detalle);
-                }
-
-                actualizarContadorCarrito();
-                mostrarCarrito();
-            });
-
-            aumentar.setOnAction(e -> {
-
-                detalle.setCantidad(detalle.getCantidad() + 1);
-
-                actualizarContadorCarrito();
-                mostrarCarrito();
-            });
-
-            Label textoCantidad = new Label("Cantidad:");
-
-            VBox informacion = new VBox(5);
-            informacion.getChildren().addAll(nombre, precio);
-
-            HBox controles = new HBox(
-                8,
-                textoCantidad,
-                disminuir,
-                cantidad,
-                aumentar
-            );
-
-            controles.setAlignment(Pos.CENTER);
-
-            Region espacio = new Region();
-            HBox.setHgrow(espacio, Priority.ALWAYS);
-
-            Button eliminar = new Button("Eliminar");
-
-            eliminar.setOnAction(e -> {
-
-                carrito.remove(detalle);
-
-                actualizarContadorCarrito();
-                mostrarCarrito();
-            });
-
-            fila.getChildren().addAll(
-                informacion,
-                espacio,
-                controles,
-                eliminar
-            );
-
-            contenido.getChildren().add(fila);
-
-            total += detalle.calcularSubtotal();
+            listaProductos.getChildren().add(producto);
         }
 
-        Label totalLabel = new Label(
-            "Subtotal: $" + String.format("%,.0f", total)
+        double total = pedido.calcularTotal(
+            restaurante.getGestionDescuentos()
         );
 
-        totalLabel.getStyleClass().add("cliente-precio-producto");
+        Label totalPedido = new Label(
+            "TOTAL: $" + String.format("%,.0f", total)
+        );
 
-        contenido.getChildren().add(totalLabel);
+        totalPedido.getStyleClass().add("cliente-precio-producto");
+
+        tarjeta.getChildren().addAll(
+            codigo,
+            estado,
+            facturacion,
+            direccion,
+            tituloProductos,
+            listaProductos,
+            totalPedido
+        );
+
+        return tarjeta;
     }
+    private void confirmarPedido(Direccion direccionSeleccionada) {
 
-    areaContenido.setTop(crearEncabezado());
-    areaContenido.setCenter(contenido);
-}
+        if (carrito.isEmpty()) {
+            mostrarMensaje("Carrito vacío", "Agrega productos antes de confirmar.");
+            return;
+        }
 
+        if (direccionSeleccionada == null) {
+            mostrarMensaje("Dirección requerida", "Selecciona una dirección de entrega.");
+            return;
+        }
+
+        if (direccionSeleccionada.getLocalidad() == null) {
+            mostrarMensaje("Dirección inválida", "La dirección no tiene una localidad asignada.");
+            return;
+        }
+
+        // Verificar que los productos sigan disponibles
+        for (DetallePedido detalle : carrito) {
+
+            if (!detalle.getProducto().isDisponible()) {
+                mostrarMensaje(
+                    "Producto no disponible",
+                    detalle.getProducto().getNombre() + " ya no está disponible."
+                );
+                return;
+            }
+        }
+
+        // Confirmar la operación
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+
+        confirmacion.setTitle("Confirmar pedido");
+        confirmacion.setHeaderText("¿Deseas confirmar tu pedido?");
+        confirmacion.setContentText("Se enviará a la dirección seleccionada.");
+
+        if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+
+        // Buscar el siguiente código disponible
+        int codigo = 1;
+
+        for (Pedido pedidoExistente : restaurante.getPedidos()) {
+
+            if (pedidoExistente.getCodigo() >= codigo) {
+                codigo = pedidoExistente.getCodigo() + 1;
+            }
+        }
+
+        // Crear el pedido a domicilio
+        PedidoDomicilio nuevoPedido = new PedidoDomicilio(
+            codigo,
+            EstadoPedido.ABIERTO,
+            cliente,
+            direccionSeleccionada
+        );
+
+        // Agregar los productos del carrito
+        nuevoPedido.getDetalles().addAll(carrito);
+
+        // Calcular el total
+        double total = nuevoPedido.calcularTotal(
+            restaurante.getGestionDescuentos()
+        );
+
+        // Registrar y guardar el pedido
+        restaurante.agregarPedido(nuevoPedido);
+
+        persistencia.guardarDatos(restaurante);
+
+        // Vaciar el carrito
+        carrito.clear();
+        actualizarContadorCarrito();
+
+        mostrarMensaje(
+            "Pedido confirmado",
+            "Tu pedido #" + codigo
+            + " fue registrado correctamente.\n"
+            + "Total: $" + String.format("%,.0f", total)
+        );
+
+        mostrarCarrito();
+    }
     private void actualizarContadorCarrito() {
 
         int cantidadTotal = 0;
