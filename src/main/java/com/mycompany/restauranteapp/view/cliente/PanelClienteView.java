@@ -4,6 +4,10 @@ package com.mycompany.restauranteapp.view.cliente;
 import com.mycompany.restauranteapp.model.Menu;
 import com.mycompany.restauranteapp.model.Categoria;
 import com.mycompany.restauranteapp.model.Producto;
+import com.mycompany.restauranteapp.model.DetallePedido;
+import com.mycompany.restauranteapp.model.Cliente;
+import com.mycompany.restauranteapp.model.Restaurante;
+import com.mycompany.restauranteapp.model.ArchivoPersistencia;
 
 import java.util.ArrayList;
 
@@ -22,6 +26,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+
 public class PanelClienteView extends BorderPane {
 
     private BorderPane areaContenido;
@@ -29,23 +34,35 @@ public class PanelClienteView extends BorderPane {
     private Button botonActivo;
     private Button botonMenu;
     private Button botonCarrito;
-
+    private Cliente cliente;
+    private Restaurante restaurante;
+    private ArchivoPersistencia persistencia;
     private Runnable accionCerrarSesion;
 
     private Menu menu;
-    private ArrayList<Producto> carrito;
+    private ArrayList<DetallePedido> carrito;
 
     public PanelClienteView() {
-        this(null, null);
+        this(null, null, null, null, null);
     }
 
     public PanelClienteView(Runnable accionCerrarSesion) {
-        this(null, accionCerrarSesion);
+        this(null, null, null, null, accionCerrarSesion);
     }
 
-    public PanelClienteView(Menu menu, Runnable accionCerrarSesion) {
+    public PanelClienteView(
+            Menu menu,
+            Cliente cliente,
+            Restaurante restaurante,
+            ArchivoPersistencia persistencia,
+            Runnable accionCerrarSesion) {
+
         this.menu = menu;
+        this.cliente = cliente;
+        this.restaurante = restaurante;
+        this.persistencia = persistencia;
         this.accionCerrarSesion = accionCerrarSesion;
+
         this.carrito = new ArrayList<>();
 
         construirVista();
@@ -395,7 +412,7 @@ public class PanelClienteView extends BorderPane {
 
         for (Categoria categoria : menu.consultarCategorias()) {
 
-            for (Producto producto : categoria.consultarProductos()) {
+            for (Producto producto : categoria.consultarProductosDisponibles()) {
 
                 contenedor.getChildren().add(
                     crearTarjetaProducto(producto)
@@ -411,7 +428,7 @@ public class PanelClienteView extends BorderPane {
 
         contenedor.getChildren().clear();
 
-        for (Producto producto : categoria.consultarProductos()) {
+        for (Producto producto : categoria.consultarProductosDisponibles()) {
 
             contenedor.getChildren().add(
                 crearTarjetaProducto(producto)
@@ -466,7 +483,7 @@ public class PanelClienteView extends BorderPane {
 
         agregar.setOnAction(e -> {
 
-            carrito.add(producto);
+            agregarProductoAlCarrito(producto);
 
             actualizarContadorCarrito();
 
@@ -487,6 +504,26 @@ public class PanelClienteView extends BorderPane {
 
         return tarjeta;
     }
+    
+    private void agregarProductoAlCarrito(Producto producto) {
+
+        for (DetallePedido detalle : carrito) {
+
+            if (detalle.getProducto().getId() == producto.getId()) {
+
+                detalle.setCantidad(detalle.getCantidad() + 1);
+                return;
+            }
+        }
+
+        DetallePedido nuevoDetalle = new DetallePedido(
+            producto,
+            1,
+            producto.getPrecio()
+        );
+
+        carrito.add(nuevoDetalle);
+    }
 
     private String obtenerEmoji(Producto producto) {
 
@@ -505,78 +542,133 @@ public class PanelClienteView extends BorderPane {
     // CARRITO
     private void mostrarCarrito() {
 
-        VBox contenido = new VBox(18);
-        contenido.getStyleClass().add("cliente-contenido");
-        contenido.setPadding(new Insets(30));
+    VBox contenido = new VBox(18);
+    contenido.getStyleClass().add("cliente-contenido");
+    contenido.setPadding(new Insets(30));
 
-        Label titulo = new Label("Mi carrito");
-        titulo.getStyleClass().add("cliente-titulo-principal");
+    Label titulo = new Label("Mi carrito");
+    titulo.getStyleClass().add("cliente-titulo-principal");
 
-        if (carrito.isEmpty()) {
+    if (carrito.isEmpty()) {
 
-            Label mensaje = new Label(
-                "Tu carrito está vacío. ¡Agrega algo delicioso!"
+        Label mensaje = new Label(
+            "Tu carrito está vacío. ¡Agrega algo delicioso!"
+        );
+
+        mensaje.getStyleClass().add("cliente-descripcion");
+
+        contenido.getChildren().addAll(titulo, mensaje);
+
+    } else {
+
+        double total = 0;
+
+        for (DetallePedido detalle : carrito) {
+
+            HBox fila = new HBox(15);
+            fila.setAlignment(Pos.CENTER_LEFT);
+
+            Label nombre = new Label(
+                detalle.getProducto().getNombre()
             );
 
-            mensaje.getStyleClass().add("cliente-descripcion");
-
-            contenido.getChildren().addAll(titulo, mensaje);
-
-        } else {
-
-            double total = 0;
-
-            for (Producto producto : carrito) {
-
-                HBox fila = new HBox(15);
-                fila.setAlignment(Pos.CENTER_LEFT);
-
-                Label nombre = new Label(producto.getNombre());
-
-                Label precio = new Label(
-                    "$" + String.format("%,.0f", producto.getPrecio())
-                );
-
-                Region espacio = new Region();
-                HBox.setHgrow(espacio, Priority.ALWAYS);
-
-                Button eliminar = new Button("Eliminar");
-
-                eliminar.setOnAction(e -> {
-                    carrito.remove(producto);
-                    actualizarContadorCarrito();
-                    mostrarCarrito();
-                });
-
-                fila.getChildren().addAll(
-                    nombre,
-                    espacio,
-                    precio,
-                    eliminar
-                );
-
-                contenido.getChildren().add(fila);
-
-                total += producto.getPrecio();
-            }
-
-            Label totalLabel = new Label(
-                "Total: $" + String.format("%,.0f", total)
+            Label precio = new Label(
+                "$" + String.format(
+                    "%,.0f",
+                    detalle.calcularSubtotal()
+                )
             );
 
-            totalLabel.getStyleClass().add("cliente-precio-producto");
+            Label cantidad = new Label(
+                String.valueOf(detalle.getCantidad())
+            );
 
-            contenido.getChildren().add(totalLabel);
+            Button disminuir = new Button("-");
+            Button aumentar = new Button("+");
+
+            disminuir.setOnAction(e -> {
+
+                if (detalle.getCantidad() > 1) {
+                    detalle.setCantidad(detalle.getCantidad() - 1);
+                } else {
+                    carrito.remove(detalle);
+                }
+
+                actualizarContadorCarrito();
+                mostrarCarrito();
+            });
+
+            aumentar.setOnAction(e -> {
+
+                detalle.setCantidad(detalle.getCantidad() + 1);
+
+                actualizarContadorCarrito();
+                mostrarCarrito();
+            });
+
+            Label textoCantidad = new Label("Cantidad:");
+
+            VBox informacion = new VBox(5);
+            informacion.getChildren().addAll(nombre, precio);
+
+            HBox controles = new HBox(
+                8,
+                textoCantidad,
+                disminuir,
+                cantidad,
+                aumentar
+            );
+
+            controles.setAlignment(Pos.CENTER);
+
+            Region espacio = new Region();
+            HBox.setHgrow(espacio, Priority.ALWAYS);
+
+            Button eliminar = new Button("Eliminar");
+
+            eliminar.setOnAction(e -> {
+
+                carrito.remove(detalle);
+
+                actualizarContadorCarrito();
+                mostrarCarrito();
+            });
+
+            fila.getChildren().addAll(
+                informacion,
+                espacio,
+                controles,
+                eliminar
+            );
+
+            contenido.getChildren().add(fila);
+
+            total += detalle.calcularSubtotal();
         }
 
-        areaContenido.setTop(crearEncabezado());
-        areaContenido.setCenter(contenido);
+        Label totalLabel = new Label(
+            "Subtotal: $" + String.format("%,.0f", total)
+        );
+
+        totalLabel.getStyleClass().add("cliente-precio-producto");
+
+        contenido.getChildren().add(totalLabel);
     }
+
+    areaContenido.setTop(crearEncabezado());
+    areaContenido.setCenter(contenido);
+}
 
     private void actualizarContadorCarrito() {
 
+        int cantidadTotal = 0;
+
+        for (DetallePedido detalle : carrito) {
+            cantidadTotal += detalle.getCantidad();
+        }
+
         botonCarrito.setText(
-            "🛒   Mi carrito (" + carrito.size() + ")"
+            "🛒   Mi carrito (" + cantidadTotal + ")"
         );
     }
 

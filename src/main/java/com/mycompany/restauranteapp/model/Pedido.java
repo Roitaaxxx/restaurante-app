@@ -20,10 +20,12 @@ public abstract class Pedido implements Serializable {
     protected EstadoPedido estado;
     protected static final double IMPUESTO_IVA = 0.19;
     protected LocalDate fecha;
+    protected boolean facturado;
     
     //constructor por defecto
     public Pedido(){
         this.detalles = new ArrayList<>();
+        this.facturado = false;
     }
     
     //constructor por parametros
@@ -32,6 +34,7 @@ public abstract class Pedido implements Serializable {
         this.estado = estado;
         this.detalles = new ArrayList<>();
         this.fecha = LocalDate.now();
+        this.facturado = false;
     }
     
     public int getCodigo(){
@@ -65,6 +68,25 @@ public abstract class Pedido implements Serializable {
         return fecha; 
     }
     
+    public boolean isFacturado() {
+        return facturado;
+    }
+
+    public void marcarFacturado() {
+        if (this.estado != EstadoPedido.CERRADO) {
+            throw new IllegalStateException(
+                "No se puede facturar un pedido que no está cerrado"
+            );
+        }
+
+        if (this.facturado) {
+            throw new IllegalStateException(
+                "El pedido ya está facturado"
+            );
+        }
+
+        this.facturado = true;
+    }
     public void agregarProducto(Producto producto, int cantidad){
         // Verificar que el pedido esté abierto
         if (this.estado == EstadoPedido.CERRADO)

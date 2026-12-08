@@ -20,30 +20,32 @@ public class PanelAdministradorView extends BorderPane {
     private BorderPane contenido;
     private Button botonActivo;
     private Runnable accionCerrarSesion;
-    private ArrayList<Localidad> localidades = new ArrayList<>();
-
+    private ArrayList<Localidad> localidades;
     private Restaurante restaurante;
     private ArchivoPersistencia persistencia;
 
-    public PanelAdministradorView(Runnable accionCerrarSesion) {
+    public PanelAdministradorView(Restaurante restaurante,ArchivoPersistencia persistencia, Runnable accionCerrarSesion) {
+
+        this.restaurante = restaurante;
+        this.persistencia = persistencia;
         this.accionCerrarSesion = accionCerrarSesion;
-
-        this.persistencia = new ArchivoPersistencia("datos_restaurante.dat");
-        if (this.persistencia.existeArchivo()) {
-            this.restaurante = this.persistencia.cargarDatos();
-        }
-        if (this.restaurante == null) {
-            this.restaurante = new Restaurante("Antojados", "/com/mycompany/restauranteapp/images/logo-antojados.png");
-        }
-
+        this.localidades = new ArrayList<>();
         getStyleClass().add("admin-root");
 
         construirMenuLateral();
         construirContenido();
-
         mostrarInicio();
     }
+    
+    public ArrayList<Localidad> getLocalidades() {
 
+        if (localidades == null) {
+            localidades = new ArrayList<>();
+        }
+
+        return localidades;
+    }
+    
     private void construirMenuLateral() {
         VBox menu = new VBox(8);
         menu.setPadding(new Insets(25, 15, 20, 15));
@@ -140,7 +142,10 @@ public class PanelAdministradorView extends BorderPane {
     }
 
     private void mostrarLocalidades() {
-        contenido.setCenter(new LocalidadesView(localidades));
+
+        contenido.setCenter(
+            new LocalidadesView(restaurante, persistencia)
+        );
     }
 
     private void mostrarDescuentos() {

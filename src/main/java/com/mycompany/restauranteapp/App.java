@@ -10,6 +10,8 @@ import javafx.scene.text.Font;
 import com.mycompany.restauranteapp.model.Autenticacion;
 import com.mycompany.restauranteapp.model.Usuario;
 import com.mycompany.restauranteapp.model.Rol;
+import com.mycompany.restauranteapp.model.Cliente;
+import java.util.ArrayList;
 
 import com.mycompany.restauranteapp.view.inicio.PortadaView;
 import com.mycompany.restauranteapp.view.inicio.LoginView;
@@ -19,8 +21,8 @@ import com.mycompany.restauranteapp.view.administrador.PanelAdministradorView;
 import com.mycompany.restauranteapp.view.mesero.PanelMeseroView;
 import com.mycompany.restauranteapp.view.cliente.PanelClienteView;
 
-import com.mycompany.restauranteapp.model.Menu;
-import com.mycompany.restauranteapp.service.MenuInicializador;
+import com.mycompany.restauranteapp.model.Restaurante;
+import com.mycompany.restauranteapp.model.ArchivoPersistencia;
 
 public class App extends Application {
 
@@ -29,12 +31,15 @@ public class App extends Application {
     // Instancia única de autenticación
     private final Autenticacion autenticacion = new Autenticacion();
     
-    private final Menu menu = MenuInicializador.crearMenu();
+    private Restaurante restaurante;
+    private ArchivoPersistencia persistencia;
 
     @Override
     public void start(Stage escenario) {
 
         this.escenario = escenario;
+
+        inicializarRestaurante();
 
         // Cargar fuente de la aplicación
         Font.loadFont(
@@ -129,6 +134,17 @@ public class App extends Application {
 
         } else {
 
+            Cliente cliente = new Cliente(
+                nuevoCliente.getId(),
+                "",
+                "",
+                nuevoCliente,
+                new ArrayList<>()
+            );
+
+            restaurante.agregarCliente(cliente);
+            persistencia.guardarDatos(restaurante);
+
             mostrarMensaje(
                 "Registro exitoso",
                 "Tu cuenta ha sido creada correctamente."
@@ -203,22 +219,29 @@ public class App extends Application {
         switch (usuario.getRol()) {
 
             case ADMINISTRADOR:
-
                 mostrarPanelAdministrador();
                 break;
 
             case MESERO:
-
                 mostrarPanelMesero();
                 break;
 
             case CLIENTE:
 
-                mostrarPanelCliente();
+                Cliente cliente = buscarCliente(usuario);
+
+                if (cliente == null) {
+                    mostrarMensaje(
+                        "Error",
+                        "No se encontró la información del cliente."
+                    );
+                    return;
+                }
+
+                mostrarPanelCliente(cliente);
                 break;
 
             default:
-
                 mostrarMensaje(
                     "Error",
                     "El usuario no tiene un rol válido."
@@ -234,6 +257,8 @@ public class App extends Application {
     private void mostrarPanelAdministrador() {
 
         PanelAdministradorView panel = new PanelAdministradorView(
+            restaurante,
+            persistencia,
             () -> mostrarLogin()
         );
 
@@ -241,7 +266,6 @@ public class App extends Application {
         cargarEstilos(escena);
         escenario.setScene(escena);
     }
-
     // =====================================
     // PANEL MESERO
     // =====================================
@@ -261,20 +285,21 @@ public class App extends Application {
     // PANEL CLIENTE
     // =====================================
 
-    private void mostrarPanelCliente() {
+    private void mostrarPanelCliente(Cliente cliente) {
 
         PanelClienteView panel = new PanelClienteView(
-            menu,
+            restaurante.getMenu(),
+            cliente,
+            restaurante,
+            persistencia,
             () -> mostrarLogin()
         );
 
         Scene escena = new Scene(panel, 1200, 750);
-
         cargarEstilos(escena);
-
         escenario.setScene(escena);
     }
-    
+
     // =====================================
     // CARGAR ESTILOS CSS
     // =====================================
@@ -328,6 +353,39 @@ public class App extends Application {
 
         alerta.showAndWait();
     }
+    
+    private void inicializarRestaurante() {
+
+        persistencia = new ArchivoPersistencia("datos_restaurante.dat");
+
+        if (persistencia.existeArchivo()) {
+            restaurante = persistencia.cargarDatos();
+        }
+
+        if (restaurante == null) {
+            restaurante = new Restaurante(
+                "Antojados",
+                "/com/mycompany/restauranteapp/images/logo-antojados.png"
+            );
+
+            persistencia.guardarDatos(restaurante);
+        }
+    }
+    
+    private Cliente buscarCliente(Usuario usuario) {
+
+        for (Cliente cliente : restaurante.getClientes()) {
+
+            if (cliente.getUsuario() != null &&
+                cliente.getUsuario().getId() == usuario.getId()) {
+
+                return cliente;
+            }
+        }
+
+        return null;
+    }
+    
 
     public static void main(String[] args) {
         launch(args);

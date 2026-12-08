@@ -2,6 +2,8 @@
 package com.mycompany.restauranteapp.view.administrador;
 
 import com.mycompany.restauranteapp.model.Localidad;
+import com.mycompany.restauranteapp.model.Restaurante;
+import com.mycompany.restauranteapp.model.ArchivoPersistencia;
 
 import java.util.ArrayList;
 
@@ -21,7 +23,9 @@ public class LocalidadesView extends VBox {
 
     private ArrayList<Localidad> localidades;
     private ObservableList<Localidad> datosTabla;
-
+    private Restaurante restaurante;
+    private ArchivoPersistencia persistencia;
+    
     private TableView<Localidad> tablaLocalidades;
 
     private TextField campoNombre;
@@ -29,9 +33,13 @@ public class LocalidadesView extends VBox {
 
     private Localidad localidadSeleccionada;
 
-    public LocalidadesView(ArrayList<Localidad> localidades) {
+    public LocalidadesView(Restaurante restaurante, ArchivoPersistencia persistencia) {
 
-        this.localidades = localidades;
+        this.restaurante = restaurante;
+        this.persistencia = persistencia;
+
+        this.localidades = restaurante.getLocalidades();
+
         this.datosTabla = FXCollections.observableArrayList(localidades);
 
         setSpacing(20);
@@ -40,6 +48,11 @@ public class LocalidadesView extends VBox {
         construirEncabezado();
         construirFormulario();
         construirTabla();
+    }
+    
+    private void guardarCambios() {
+
+        persistencia.guardarDatos(restaurante);
     }
 
     private void construirEncabezado() {
@@ -187,7 +200,7 @@ public class LocalidadesView extends VBox {
 
         localidades.add(nueva);
         datosTabla.add(nueva);
-
+        guardarCambios();
         limpiarCampos();
     }
 
@@ -230,6 +243,7 @@ public class LocalidadesView extends VBox {
         localidadSeleccionada.modificarValor(valor);
 
         tablaLocalidades.refresh();
+        guardarCambios();
         limpiarCampos();
     }
 
@@ -242,7 +256,7 @@ public class LocalidadesView extends VBox {
 
         localidades.remove(localidadSeleccionada);
         datosTabla.remove(localidadSeleccionada);
-
+        guardarCambios();
         limpiarCampos();
     }
 
