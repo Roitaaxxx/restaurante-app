@@ -7,6 +7,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+
 /**
  *
  * @author johan
@@ -23,6 +24,7 @@ public class Restaurante implements Serializable
     private List<Reserva> reservas;
     private GestionDescuento gestionDescuentos;
     private String rutaLogo;
+    private ArrayList<Localidad> localidades;
     
     //Constructor 
     public Restaurante(String nombre, String rutaLogo) 
@@ -36,6 +38,7 @@ public class Restaurante implements Serializable
         this.meseros = new ArrayList<>();
         this.reservas = new ArrayList<>();
         this.gestionDescuentos = new GestionDescuento();
+        this.localidades = new ArrayList<>();
     }
     
     //Método #1 (AGREGAR MESA)
@@ -149,5 +152,13 @@ public class Restaurante implements Serializable
     public void setRutaLogo(String rutaLogo) {
         this.rutaLogo = rutaLogo;
     }
+    
+    public ArrayList<Localidad> getLocalidades() {
 
+    if (localidades == null) {
+        localidades = new ArrayList<>();
+    }
+
+    return localidades;
+}
 }
