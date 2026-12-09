@@ -8,14 +8,20 @@ package com.mycompany.restauranteapp.view.administrador;
 import com.mycompany.restauranteapp.model.ArchivoPersistencia;
 import com.mycompany.restauranteapp.model.Categoria;
 import com.mycompany.restauranteapp.model.Restaurante;
+import java.io.InputStream;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 public class CategoriasView extends VBox {
@@ -27,7 +33,7 @@ public class CategoriasView extends VBox {
     private TableView<Categoria> tablaCategorias;
     private TextField campoNombre;
     private TextField campoDescripcion;
-    private TextField campoRutaImagen;
+    private SelectorImagen selectorImagen;
     private Categoria categoriaSeleccionada;
 
     public CategoriasView(Restaurante restaurante, ArchivoPersistencia persistencia) {
@@ -36,7 +42,8 @@ public class CategoriasView extends VBox {
         this.datosTabla = FXCollections.observableArrayList(restaurante.getMenu().consultarCategorias());
 
         setSpacing(20);
-        setPadding(new Insets(40));
+        setPadding(new Insets(28, 36, 36, 36));
+        setStyle("-fx-background-color: #FAF6F0;");
 
         construirEncabezado();
         construirFormulario();
@@ -44,13 +51,30 @@ public class CategoriasView extends VBox {
     }
 
     private void construirEncabezado() {
+        VBox textos = new VBox(4);
         Label titulo = new Label("Gestión de categorías");
         titulo.getStyleClass().add("admin-titulo-principal");
 
         Label descripcion = new Label("Organiza las secciones principales de la carta de Antojados.");
         descripcion.getStyleClass().add("admin-descripcion");
+        textos.getChildren().addAll(titulo, descripcion);
 
-        getChildren().addAll(titulo, descripcion);
+        Region espaciador = new Region();
+        HBox.setHgrow(espaciador, Priority.ALWAYS);
+
+        HBox cabecera = new HBox(12, textos, espaciador);
+        cabecera.setAlignment(Pos.CENTER_LEFT);
+
+        InputStream flujoLogo = getClass().getResourceAsStream("/com/mycompany/restauranteapp/images/logo-antojados.png");
+        if (flujoLogo != null) {
+            ImageView logoMini = new ImageView(new Image(flujoLogo));
+            logoMini.setFitWidth(56);
+            logoMini.setFitHeight(42);
+            logoMini.setPreserveRatio(true);
+            cabecera.getChildren().add(logoMini);
+        }
+
+        getChildren().add(cabecera);
     }
 
     private void construirFormulario() {
@@ -65,9 +89,46 @@ public class CategoriasView extends VBox {
         campoDescripcion.setPromptText("Breve descripción de la categoría");
         campoDescripcion.setPrefWidth(320);
 
-        campoRutaImagen = new TextField();
-        campoRutaImagen.setPromptText("/com/mycompany/restauranteapp/images/hamburguesa-1.png");
-        campoRutaImagen.setPrefWidth(320);
+        selectorImagen = new SelectorImagen("categorias");
+        selectorImagen.setPrefWidth(620);
+        selectorImagen.setStyle("-fx-background-color: #FAF6F0; -fx-border-color: #C99B42; -fx-border-style: dashed; -fx-border-radius: 10; -fx-background-radius: 10;");
+
+        // Botones de sugerencias rápidas para rellenar categoría y descripción
+        HBox filaSugerencias = new HBox(8);
+        filaSugerencias.setAlignment(Pos.CENTER_LEFT);
+        String[][] sugerencias = {
+            {"Hamburguesas", "Hamburguesas artesanales a la parrilla"},
+            {"Pizzas", "Pizzas horneadas con ingredientes frescos"},
+            {"Comidas Rápidas", "Perros, salchipapas y snacks del local"},
+            {"Bebidas", "Jugos naturales, gaseosas y malteadas"}
+        };
+        for (String[] sug : sugerencias) {
+            Button btnSug = new Button(sug[0]);
+            btnSug.setStyle(
+                "-fx-background-color: #FFFFFF; "
+                + "-fx-border-color: #C99B42; "
+                + "-fx-border-radius: 6; "
+                + "-fx-background-radius: 6; "
+                + "-fx-text-fill: #651A19; "
+                + "-fx-font-size: 11px; "
+                + "-fx-font-weight: bold; "
+                + "-fx-cursor: hand;"
+            );
+            btnSug.setOnAction(ev -> {
+                campoNombre.setText(sug[0]);
+                if (campoDescripcion.getText().trim().isEmpty()) {
+                    campoDescripcion.setText(sug[1]);
+                }
+                selectorImagen.filtrarSugerencias(sug[0]);
+            });
+            filaSugerencias.getChildren().add(btnSug);
+        }
+
+        VBox bloqueImagen = new VBox(8, selectorImagen, filaSugerencias);
+
+        campoNombre.textProperty().addListener((obs, ant, nuevoTexto) -> {
+            selectorImagen.filtrarSugerencias(nuevoTexto);
+        });
 
         GridPane grid = new GridPane();
         grid.setHgap(16);
@@ -77,7 +138,7 @@ public class CategoriasView extends VBox {
         lblNombre.getStyleClass().add("form-label");
         Label lblDesc = new Label("Descripción:");
         lblDesc.getStyleClass().add("form-label");
-        Label lblImg = new Label("Ruta imagen:");
+        Label lblImg = new Label("Imagen:");
         lblImg.getStyleClass().add("form-label");
 
         grid.add(lblNombre, 0, 0);
@@ -85,7 +146,7 @@ public class CategoriasView extends VBox {
         grid.add(lblDesc, 2, 0);
         grid.add(campoDescripcion, 3, 0);
         grid.add(lblImg, 0, 1);
-        grid.add(campoRutaImagen, 1, 1, 3, 1);
+        grid.add(bloqueImagen, 1, 1, 3, 1);
 
         Button btnAgregar = new Button("Agregar categoría");
         btnAgregar.getStyleClass().add("admin-boton-principal");
@@ -138,7 +199,7 @@ public class CategoriasView extends VBox {
                 categoriaSeleccionada = sel;
                 campoNombre.setText(sel.getNombre());
                 campoDescripcion.setText(sel.getDescripcion());
-                campoRutaImagen.setText(sel.getRutaImagen());
+                selectorImagen.setRutaImagen(sel.getRutaImagen());
             }
         });
 
@@ -152,7 +213,7 @@ public class CategoriasView extends VBox {
     private void agregarCategoria() {
         String nombre = campoNombre.getText().trim();
         String desc = campoDescripcion.getText().trim();
-        String ruta = campoRutaImagen.getText().trim();
+        String ruta = selectorImagen.getRutaImagen().trim();
 
         if (nombre.isEmpty() || desc.isEmpty()) {
             mostrarMensaje("Completa al menos el nombre y la descripción.");
@@ -177,7 +238,7 @@ public class CategoriasView extends VBox {
         }
         String nombre = campoNombre.getText().trim();
         String desc = campoDescripcion.getText().trim();
-        String ruta = campoRutaImagen.getText().trim();
+        String ruta = selectorImagen.getRutaImagen().trim();
 
         if (nombre.isEmpty() || desc.isEmpty()) {
             mostrarMensaje("Completa el nombre y la descripción.");
@@ -219,7 +280,7 @@ public class CategoriasView extends VBox {
     private void limpiarCampos() {
         campoNombre.clear();
         campoDescripcion.clear();
-        campoRutaImagen.clear();
+        selectorImagen.setRutaImagen("");
         tablaCategorias.getSelectionModel().clearSelection();
         categoriaSeleccionada = null;
     }

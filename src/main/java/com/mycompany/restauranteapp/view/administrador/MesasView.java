@@ -9,14 +9,20 @@ import com.mycompany.restauranteapp.model.ArchivoPersistencia;
 import com.mycompany.restauranteapp.model.EstadoMesa;
 import com.mycompany.restauranteapp.model.Mesa;
 import com.mycompany.restauranteapp.model.Restaurante;
+import java.io.InputStream;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 public class MesasView extends VBox {
@@ -37,8 +43,11 @@ public class MesasView extends VBox {
         this.persistencia = persistencia;
         this.datosTabla = FXCollections.observableArrayList(restaurante.getMesas());
 
-        setSpacing(20);
-        setPadding(new Insets(40));
+        setSpacing(18);
+        setPadding(new Insets(24, 32, 32, 32));
+        setMinWidth(0);
+        setMaxWidth(Double.MAX_VALUE);
+        setStyle("-fx-background-color: #FAF6F0;");
 
         construirEncabezado();
         construirFormulario();
@@ -46,13 +55,55 @@ public class MesasView extends VBox {
     }
 
     private void construirEncabezado() {
+        VBox textos = new VBox(3);
         Label titulo = new Label("Gestión de mesas");
         titulo.getStyleClass().add("admin-titulo-principal");
 
         Label descripcion = new Label("Administra la capacidad y disponibilidad de las mesas del salón.");
         descripcion.getStyleClass().add("admin-descripcion");
+        textos.getChildren().addAll(titulo, descripcion);
 
-        getChildren().addAll(titulo, descripcion);
+        Region espaciador = new Region();
+        HBox.setHgrow(espaciador, Priority.ALWAYS);
+
+        HBox cabecera = new HBox(14, textos, espaciador, crearInsigniaLogo());
+        cabecera.setAlignment(Pos.CENTER_LEFT);
+        cabecera.setPadding(new Insets(14, 18, 14, 18));
+        cabecera.setStyle(
+            "-fx-background-color: #F3ECE1; "
+            + "-fx-border-color: #E6DDD0; "
+            + "-fx-border-radius: 12; "
+            + "-fx-background-radius: 12;"
+        );
+
+        getChildren().add(cabecera);
+    }
+
+    private HBox crearInsigniaLogo() {
+        HBox badge = new HBox(8);
+        badge.setAlignment(Pos.CENTER);
+        badge.setPadding(new Insets(6, 12, 6, 12));
+        badge.setStyle(
+            "-fx-background-color: #FFFFFF; "
+            + "-fx-border-color: #C99B42; "
+            + "-fx-border-width: 1.2; "
+            + "-fx-border-radius: 10; "
+            + "-fx-background-radius: 10;"
+        );
+
+        InputStream flujo = getClass().getResourceAsStream("/com/mycompany/restauranteapp/images/logo-antojados.png");
+        if (flujo != null) {
+            ImageView visor = new ImageView(new Image(flujo));
+            visor.setFitWidth(34);
+            visor.setFitHeight(34);
+            visor.setPreserveRatio(true);
+            badge.getChildren().add(visor);
+        }
+
+        Label lbl = new Label("ANTOJADOS");
+        lbl.setStyle("-fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #8C130D;");
+        badge.getChildren().add(lbl);
+        return badge;
     }
 
     private void construirFormulario() {
@@ -61,16 +112,16 @@ public class MesasView extends VBox {
 
         campoCodigo = new TextField();
         campoCodigo.setPromptText("Automático si se deja vacío");
-        campoCodigo.setPrefWidth(180);
+        campoCodigo.setPrefWidth(190);
 
         campoCapacidad = new TextField();
-        campoCapacidad.setPromptText("Ej: 4 personas");
-        campoCapacidad.setPrefWidth(180);
+        campoCapacidad.setPromptText("Ej: 4");
+        campoCapacidad.setPrefWidth(190);
 
         comboEstado = new ComboBox<>();
         comboEstado.getItems().setAll(EstadoMesa.values());
         comboEstado.setValue(EstadoMesa.Libre);
-        comboEstado.setPrefWidth(180);
+        comboEstado.setPrefWidth(190);
 
         GridPane grid = new GridPane();
         grid.setHgap(16);
@@ -88,11 +139,11 @@ public class MesasView extends VBox {
         btnAgregar.setOnAction(e -> agregarMesa());
 
         Button btnModificar = new Button("Guardar cambios");
-        btnModificar.getStyleClass().add("admin-boton-secundario");
+        btnModificar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 10 18; -fx-cursor: hand;");
         btnModificar.setOnAction(e -> modificarMesa());
 
         Button btnEliminar = new Button("Eliminar");
-        btnEliminar.getStyleClass().add("admin-boton-secundario");
+        btnEliminar.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #8C130D; -fx-border-width: 1.2; -fx-text-fill: #8C130D; -fx-font-weight: bold; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 9 16; -fx-cursor: hand;");
         btnEliminar.setOnAction(e -> eliminarMesa());
 
         Button btnLimpiar = new Button("Limpiar");
@@ -100,10 +151,11 @@ public class MesasView extends VBox {
         btnLimpiar.setOnAction(e -> limpiarCampos());
 
         HBox botones = new HBox(10, btnAgregar, btnModificar, btnEliminar, btnLimpiar);
+        botones.setPadding(new Insets(6, 0, 0, 0));
 
-        VBox tarjetaForm = new VBox(15, tituloFormulario, grid, botones);
+        VBox tarjetaForm = new VBox(14, tituloFormulario, grid, botones);
         tarjetaForm.getStyleClass().add("admin-tarjeta");
-        tarjetaForm.setPadding(new Insets(22));
+        tarjetaForm.setPadding(new Insets(20, 24, 20, 24));
 
         getChildren().add(tarjetaForm);
     }
@@ -113,25 +165,22 @@ public class MesasView extends VBox {
         tituloTabla.getStyleClass().add("admin-subtitulo");
 
         tablaMesas = new TableView<>(datosTabla);
-        tablaMesas.setPrefHeight(280);
+        tablaMesas.setPrefHeight(270);
+        tablaMesas.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         TableColumn<Mesa, Integer> colCodigo = new TableColumn<>("Mesa #");
         colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
-        colCodigo.setPrefWidth(120);
 
         TableColumn<Mesa, Integer> colCapacidad = new TableColumn<>("Capacidad (personas)");
         colCapacidad.setCellValueFactory(new PropertyValueFactory<>("capacidad"));
-        colCapacidad.setPrefWidth(180);
 
         TableColumn<Mesa, EstadoMesa> colEstado = new TableColumn<>("Estado actual");
         colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
-        colEstado.setPrefWidth(160);
 
         TableColumn<Mesa, String> colDisp = new TableColumn<>("Disponibilidad");
         colDisp.setCellValueFactory(cell -> new SimpleStringProperty(
                 cell.getValue().estaDisponible() ? "Disponible" : "No disponible"
         ));
-        colDisp.setPrefWidth(160);
 
         tablaMesas.getColumns().addAll(colCodigo, colCapacidad, colEstado, colDisp);
 
@@ -146,7 +195,7 @@ public class MesasView extends VBox {
 
         VBox tarjetaTabla = new VBox(12, tituloTabla, tablaMesas);
         tarjetaTabla.getStyleClass().add("admin-tarjeta");
-        tarjetaTabla.setPadding(new Insets(22));
+        tarjetaTabla.setPadding(new Insets(20, 24, 20, 24));
 
         getChildren().add(tarjetaTabla);
     }

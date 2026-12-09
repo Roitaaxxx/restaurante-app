@@ -1,4 +1,3 @@
-
 package com.mycompany.restauranteapp.view.cliente;
 
 import com.mycompany.restauranteapp.model.Menu;
@@ -12,6 +11,7 @@ import com.mycompany.restauranteapp.model.Direccion;
 import com.mycompany.restauranteapp.model.Pedido;
 import com.mycompany.restauranteapp.model.PedidoDomicilio;
 import com.mycompany.restauranteapp.model.EstadoPedido;
+import com.mycompany.restauranteapp.view.administrador.SelectorImagen;
 
 import javafx.scene.control.ComboBox;
 import javafx.util.StringConverter;
@@ -25,13 +25,17 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 
 
 public class PanelClienteView extends BorderPane {
@@ -283,14 +287,20 @@ public class PanelClienteView extends BorderPane {
         Label tituloCategorias = new Label("EXPLORA NUESTRO MENÚ");
         tituloCategorias.getStyleClass().add("cliente-subtitulo");
 
-        HBox categorias = new HBox(15);
+        FlowPane categorias = new FlowPane(15, 15);
 
-        categorias.getChildren().addAll(
-            crearTarjetaCategoria("🍔", "Hamburguesas"),
-            crearTarjetaCategoria("🍕", "Pizzas"),
-            crearTarjetaCategoria("🍟", "Acompañamientos"),
-            crearTarjetaCategoria("🥤", "Bebidas")
-        );
+        if (menu != null && !menu.consultarCategorias().isEmpty()) {
+            for (Categoria cat : menu.consultarCategorias()) {
+                categorias.getChildren().add(crearTarjetaCategoriaReal(cat));
+            }
+        } else {
+            categorias.getChildren().addAll(
+                crearTarjetaCategoria("🍔", "Hamburguesas"),
+                crearTarjetaCategoria("🍕", "Pizzas"),
+                crearTarjetaCategoria("🍟", "Acompañamientos"),
+                crearTarjetaCategoria("🥤", "Bebidas")
+            );
+        }
 
         contenido.getChildren().addAll(
             bienvenida,
@@ -301,8 +311,54 @@ public class PanelClienteView extends BorderPane {
             categorias
         );
 
+        ScrollPane desplazamiento = new ScrollPane(contenido);
+        desplazamiento.setFitToWidth(true);
+        desplazamiento.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        desplazamiento.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
+
         areaContenido.setTop(crearEncabezado());
-        areaContenido.setCenter(contenido);
+        areaContenido.setCenter(desplazamiento);
+    }
+
+    private VBox crearTarjetaCategoriaReal(Categoria categoria) {
+
+        VBox tarjeta = new VBox(10);
+
+        tarjeta.getStyleClass().add("cliente-tarjeta");
+        tarjeta.setAlignment(Pos.CENTER);
+        tarjeta.setPadding(new Insets(14));
+        tarjeta.setPrefWidth(195);
+        tarjeta.setStyle("-fx-cursor: hand;");
+
+        Image img = SelectorImagen.cargarImagenCompatible(categoria.getRutaImagen());
+        if (img != null) {
+            ImageView visor = new ImageView(img);
+            visor.setFitWidth(165);
+            visor.setFitHeight(105);
+            visor.setPreserveRatio(false);
+
+            Rectangle recorte = new Rectangle(165, 105);
+            recorte.setArcWidth(14);
+            recorte.setArcHeight(14);
+            visor.setClip(recorte);
+
+            tarjeta.getChildren().add(visor);
+        } else {
+            Label emoji = new Label(obtenerEmojiTexto(categoria.getNombre()));
+            emoji.getStyleClass().add("cliente-emoji");
+            tarjeta.getChildren().add(emoji);
+        }
+
+        Label texto = new Label(categoria.getNombre());
+        texto.getStyleClass().add("cliente-nombre-categoria");
+        texto.setWrapText(true);
+        texto.setAlignment(Pos.CENTER);
+
+        tarjeta.getChildren().add(texto);
+
+        tarjeta.setOnMouseClicked(e -> mostrarSeccion(botonMenu, "Menú"));
+
+        return tarjeta;
     }
 
     private VBox crearTarjetaCategoria(String emoji, String nombre) {
@@ -459,8 +515,28 @@ public class PanelClienteView extends BorderPane {
         tarjeta.setPadding(new Insets(15));
         tarjeta.setPrefWidth(245);
 
-        Label imagen = new Label(obtenerEmoji(producto));
-        imagen.getStyleClass().add("cliente-imagen-producto");
+        StackPane contenedorFoto = new StackPane();
+        contenedorFoto.setPrefHeight(135);
+        contenedorFoto.setAlignment(Pos.CENTER);
+
+        Image imgProducto = SelectorImagen.cargarImagenCompatible(producto.getRutaImagen());
+        if (imgProducto != null) {
+            ImageView visor = new ImageView(imgProducto);
+            visor.setFitWidth(215);
+            visor.setFitHeight(135);
+            visor.setPreserveRatio(false);
+
+            Rectangle recorte = new Rectangle(215, 135);
+            recorte.setArcWidth(14);
+            recorte.setArcHeight(14);
+            visor.setClip(recorte);
+
+            contenedorFoto.getChildren().add(visor);
+        } else {
+            Label imagen = new Label(obtenerEmoji(producto));
+            imagen.getStyleClass().add("cliente-imagen-producto");
+            contenedorFoto.getChildren().add(imagen);
+        }
 
         Label nombre = new Label(producto.getNombre());
         nombre.getStyleClass().add("cliente-nombre-producto");
@@ -508,7 +584,7 @@ public class PanelClienteView extends BorderPane {
         });
 
         tarjeta.getChildren().addAll(
-            imagen,
+            contenedorFoto,
             nombre,
             descripcion,
             precio,
@@ -540,15 +616,21 @@ public class PanelClienteView extends BorderPane {
     }
 
     private String obtenerEmoji(Producto producto) {
+        return obtenerEmojiTexto(producto.getNombre());
+    }
 
-        String nombre = producto.getNombre().toLowerCase();
+    private String obtenerEmojiTexto(String texto) {
+
+        String nombre = texto == null ? "" : texto.toLowerCase();
 
         if (nombre.contains("hamburguesa")) return "🍔";
         if (nombre.contains("pizza")) return "🍕";
-        if (nombre.contains("papa")) return "🍟";
-        if (nombre.contains("nugget")) return "🍗";
-        if (nombre.contains("gaseosa")) return "🥤";
+        if (nombre.contains("perro")) return "🌭";
+        if (nombre.contains("papa") || nombre.contains("entrada")) return "🍟";
+        if (nombre.contains("nugget") || nombre.contains("pollo")) return "🍗";
+        if (nombre.contains("gaseosa") || nombre.contains("bebida")) return "🥤";
         if (nombre.contains("limonada")) return "🍋";
+        if (nombre.contains("malteada")) return "🍨";
 
         return "🍽️";
     }
@@ -713,6 +795,7 @@ public class PanelClienteView extends BorderPane {
         areaContenido.setTop(crearEncabezado());
         areaContenido.setCenter(contenido);
     }
+
     // MIS PEDIDOS
     private void mostrarMisPedidos() {
 
@@ -873,6 +956,7 @@ public class PanelClienteView extends BorderPane {
         areaContenido.setTop(crearEncabezado());
         areaContenido.setCenter(desplazamiento);
     }
+
     private VBox crearTarjetaPedido(PedidoDomicilio pedido) {
 
         VBox tarjeta = new VBox(12);
@@ -945,6 +1029,7 @@ public class PanelClienteView extends BorderPane {
 
         return tarjeta;
     }
+
     private void confirmarPedido(Direccion direccionSeleccionada) {
 
         if (carrito.isEmpty()) {
@@ -1029,6 +1114,7 @@ public class PanelClienteView extends BorderPane {
 
         mostrarCarrito();
     }
+
     private void actualizarContadorCarrito() {
 
         int cantidadTotal = 0;

@@ -9,14 +9,20 @@ import com.mycompany.restauranteapp.model.ArchivoPersistencia;
 import com.mycompany.restauranteapp.model.Categoria;
 import com.mycompany.restauranteapp.model.Producto;
 import com.mycompany.restauranteapp.model.Restaurante;
+import java.io.InputStream;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
@@ -31,7 +37,7 @@ public class ProductosView extends VBox {
     private TextField campoNombre;
     private TextField campoPrecio;
     private TextField campoDescripcion;
-    private TextField campoRutaImagen;
+    private SelectorImagen selectorImagen;
     private ComboBox<Categoria> comboCategoria;
     private CheckBox checkDisponible;
 
@@ -43,7 +49,8 @@ public class ProductosView extends VBox {
         this.datosTabla = FXCollections.observableArrayList();
 
         setSpacing(20);
-        setPadding(new Insets(40));
+        setPadding(new Insets(28, 36, 36, 36));
+        setStyle("-fx-background-color: #FAF6F0;");
 
         construirEncabezado();
         construirFormulario();
@@ -52,13 +59,30 @@ public class ProductosView extends VBox {
     }
 
     private void construirEncabezado() {
+        VBox textos = new VBox(4);
         Label titulo = new Label("Gestión de productos");
         titulo.getStyleClass().add("admin-titulo-principal");
 
         Label descripcion = new Label("Administra los platos, precios, categorías y disponibilidad del menú.");
         descripcion.getStyleClass().add("admin-descripcion");
+        textos.getChildren().addAll(titulo, descripcion);
 
-        getChildren().addAll(titulo, descripcion);
+        Region espaciador = new Region();
+        HBox.setHgrow(espaciador, Priority.ALWAYS);
+
+        HBox cabecera = new HBox(12, textos, espaciador);
+        cabecera.setAlignment(Pos.CENTER_LEFT);
+
+        InputStream flujoLogo = getClass().getResourceAsStream("/com/mycompany/restauranteapp/images/logo-antojados.png");
+        if (flujoLogo != null) {
+            ImageView logoMini = new ImageView(new Image(flujoLogo));
+            logoMini.setFitWidth(56);
+            logoMini.setFitHeight(42);
+            logoMini.setPreserveRatio(true);
+            cabecera.getChildren().add(logoMini);
+        }
+
+        getChildren().add(cabecera);
     }
 
     private void construirFormulario() {
@@ -97,9 +121,38 @@ public class ProductosView extends VBox {
         campoDescripcion.setPromptText("Ingredientes o descripción del plato");
         campoDescripcion.setPrefWidth(480);
 
-        campoRutaImagen = new TextField();
-        campoRutaImagen.setPromptText("/com/mycompany/restauranteapp/images/hamburguesa-1.png");
-        campoRutaImagen.setPrefWidth(340);
+        selectorImagen = new SelectorImagen("productos");
+        selectorImagen.setPrefWidth(540);
+        selectorImagen.setStyle("-fx-background-color: #FAF6F0; -fx-border-color: #C99B42; -fx-border-style: dashed; -fx-border-radius: 10; -fx-background-radius: 10;");
+
+        // Botones de sugerencias rápidas para rellenar nombre rápido
+        HBox filaSugerencias = new HBox(8);
+        filaSugerencias.setAlignment(Pos.CENTER_LEFT);
+        String[] sugerencias = {"Hamburguesa Clásica", "Pizza Pepperoni", "Salchipapa Especial", "Limonada Natural"};
+        for (String sug : sugerencias) {
+            Button btnSug = new Button(sug);
+            btnSug.setStyle(
+                "-fx-background-color: #FFFFFF; "
+                + "-fx-border-color: #C99B42; "
+                + "-fx-border-radius: 6; "
+                + "-fx-background-radius: 6; "
+                + "-fx-text-fill: #651A19; "
+                + "-fx-font-size: 11px; "
+                + "-fx-font-weight: bold; "
+                + "-fx-cursor: hand;"
+            );
+            btnSug.setOnAction(ev -> {
+                campoNombre.setText(sug);
+                selectorImagen.filtrarSugerencias(sug);
+            });
+            filaSugerencias.getChildren().add(btnSug);
+        }
+
+        VBox bloqueImagen = new VBox(8, selectorImagen, filaSugerencias);
+
+        campoNombre.textProperty().addListener((obs, ant, nuevoTexto) -> {
+            selectorImagen.filtrarSugerencias(nuevoTexto);
+        });
 
         checkDisponible = new CheckBox("Disponible en menú");
         checkDisponible.setSelected(true);
@@ -122,8 +175,8 @@ public class ProductosView extends VBox {
         grid.add(crearLabel("Descripción:"), 0, 2);
         grid.add(campoDescripcion, 1, 2, 3, 1);
 
-        grid.add(crearLabel("Ruta imagen:"), 0, 3);
-        grid.add(campoRutaImagen, 1, 3, 2, 1);
+        grid.add(crearLabel("Imagen:"), 0, 3);
+        grid.add(bloqueImagen, 1, 3, 2, 1);
         grid.add(checkDisponible, 3, 3);
 
         Button btnAgregar = new Button("Agregar producto");
@@ -191,7 +244,7 @@ public class ProductosView extends VBox {
                 campoNombre.setText(sel.getNombre());
                 campoPrecio.setText(String.valueOf(sel.getPrecio()));
                 campoDescripcion.setText(sel.getDescripcion());
-                campoRutaImagen.setText(sel.getRutaImagen());
+                selectorImagen.setRutaImagen(sel.getRutaImagen());
                 comboCategoria.setValue(sel.getCategoria());
                 checkDisponible.setSelected(sel.isDisponible());
             }
@@ -225,7 +278,7 @@ public class ProductosView extends VBox {
 
         String nombre = campoNombre.getText().trim();
         String desc = campoDescripcion.getText().trim();
-        String ruta = campoRutaImagen.getText().trim();
+        String ruta = selectorImagen.getRutaImagen().trim();
 
         if (nombre.isEmpty() || campoPrecio.getText().trim().isEmpty()) {
             mostrarMensaje("Completa al menos el nombre y el precio.");
@@ -280,7 +333,7 @@ public class ProductosView extends VBox {
         Categoria nuevaCat = comboCategoria.getValue();
         String nombre = campoNombre.getText().trim();
         String desc = campoDescripcion.getText().trim();
-        String ruta = campoRutaImagen.getText().trim();
+        String ruta = selectorImagen.getRutaImagen().trim();
 
         if (nuevaCat == null || nombre.isEmpty() || campoPrecio.getText().trim().isEmpty()) {
             mostrarMensaje("Completa nombre, precio y categoría.");
@@ -366,7 +419,7 @@ public class ProductosView extends VBox {
         campoNombre.clear();
         campoPrecio.clear();
         campoDescripcion.clear();
-        campoRutaImagen.clear();
+        selectorImagen.setRutaImagen("");
         comboCategoria.getSelectionModel().clearSelection();
         checkDisponible.setSelected(true);
         tablaProductos.getSelectionModel().clearSelection();

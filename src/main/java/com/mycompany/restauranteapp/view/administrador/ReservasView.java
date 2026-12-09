@@ -7,6 +7,7 @@ package com.mycompany.restauranteapp.view.administrador;
 import com.mycompany.restauranteapp.model.ArchivoPersistencia;
 import com.mycompany.restauranteapp.model.Reserva;
 import com.mycompany.restauranteapp.model.Restaurante;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
@@ -14,10 +15,15 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 public class ReservasView extends VBox {
@@ -38,8 +44,11 @@ public class ReservasView extends VBox {
         this.persistencia = persistencia;
         this.datosTabla = FXCollections.observableArrayList(restaurante.getReservas());
 
-        setSpacing(20);
-        setPadding(new Insets(40));
+        setSpacing(18);
+        setPadding(new Insets(24, 32, 32, 32));
+        setMinWidth(0);
+        setMaxWidth(Double.MAX_VALUE);
+        setStyle("-fx-background-color: #FAF6F0;");
 
         construirEncabezado();
         construirFormulario();
@@ -47,13 +56,55 @@ public class ReservasView extends VBox {
     }
 
     private void construirEncabezado() {
+        VBox textos = new VBox(3);
         Label titulo = new Label("Gestión de reservas");
         titulo.getStyleClass().add("admin-titulo-principal");
 
         Label descripcion = new Label("Programa, modifica o cancela las reservas de mesas del restaurante.");
         descripcion.getStyleClass().add("admin-descripcion");
+        textos.getChildren().addAll(titulo, descripcion);
 
-        getChildren().addAll(titulo, descripcion);
+        Region espaciador = new Region();
+        HBox.setHgrow(espaciador, Priority.ALWAYS);
+
+        HBox cabecera = new HBox(14, textos, espaciador, crearInsigniaLogo());
+        cabecera.setAlignment(Pos.CENTER_LEFT);
+        cabecera.setPadding(new Insets(14, 18, 14, 18));
+        cabecera.setStyle(
+            "-fx-background-color: #F3ECE1; "
+            + "-fx-border-color: #E6DDD0; "
+            + "-fx-border-radius: 12; "
+            + "-fx-background-radius: 12;"
+        );
+
+        getChildren().add(cabecera);
+    }
+
+    private HBox crearInsigniaLogo() {
+        HBox badge = new HBox(8);
+        badge.setAlignment(Pos.CENTER);
+        badge.setPadding(new Insets(6, 12, 6, 12));
+        badge.setStyle(
+            "-fx-background-color: #FFFFFF; "
+            + "-fx-border-color: #C99B42; "
+            + "-fx-border-width: 1.2; "
+            + "-fx-border-radius: 10; "
+            + "-fx-background-radius: 10;"
+        );
+
+        InputStream flujo = getClass().getResourceAsStream("/com/mycompany/restauranteapp/images/logo-antojados.png");
+        if (flujo != null) {
+            ImageView visor = new ImageView(new Image(flujo));
+            visor.setFitWidth(34);
+            visor.setFitHeight(34);
+            visor.setPreserveRatio(true);
+            badge.getChildren().add(visor);
+        }
+
+        Label lbl = new Label("ANTOJADOS");
+        lbl.setStyle("-fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #8C130D;");
+        badge.getChildren().add(lbl);
+        return badge;
     }
 
     private void construirFormulario() {
@@ -87,15 +138,15 @@ public class ReservasView extends VBox {
         btnAgregar.setOnAction(e -> agregarReserva());
 
         Button btnModificar = new Button("Guardar cambios");
-        btnModificar.getStyleClass().add("admin-boton-secundario");
+        btnModificar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 10 18; -fx-cursor: hand;");
         btnModificar.setOnAction(e -> modificarReserva());
 
         Button btnCancelar = new Button("Cancelar reserva");
-        btnCancelar.getStyleClass().add("admin-boton-secundario");
+        btnCancelar.setStyle("-fx-background-color: #F3ECE1; -fx-border-color: #C99B42; -fx-border-width: 1.2; -fx-text-fill: #651A19; -fx-font-weight: bold; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 9 16; -fx-cursor: hand;");
         btnCancelar.setOnAction(e -> cancelarReserva());
 
         Button btnEliminar = new Button("Eliminar");
-        btnEliminar.getStyleClass().add("admin-boton-secundario");
+        btnEliminar.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #8C130D; -fx-border-width: 1.2; -fx-text-fill: #8C130D; -fx-font-weight: bold; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 9 16; -fx-cursor: hand;");
         btnEliminar.setOnAction(e -> eliminarReserva());
 
         Button btnLimpiar = new Button("Limpiar");
@@ -103,10 +154,11 @@ public class ReservasView extends VBox {
         btnLimpiar.setOnAction(e -> limpiarCampos());
 
         HBox botones = new HBox(10, btnAgregar, btnModificar, btnCancelar, btnEliminar, btnLimpiar);
+        botones.setPadding(new Insets(6, 0, 0, 0));
 
-        VBox tarjetaForm = new VBox(15, tituloFormulario, grid, botones);
+        VBox tarjetaForm = new VBox(14, tituloFormulario, grid, botones);
         tarjetaForm.getStyleClass().add("admin-tarjeta");
-        tarjetaForm.setPadding(new Insets(22));
+        tarjetaForm.setPadding(new Insets(20, 24, 20, 24));
 
         getChildren().add(tarjetaForm);
     }
@@ -116,23 +168,20 @@ public class ReservasView extends VBox {
         tituloTabla.getStyleClass().add("admin-subtitulo");
 
         tablaReservas = new TableView<>(datosTabla);
-        tablaReservas.setPrefHeight(280);
+        tablaReservas.setPrefHeight(270);
+        tablaReservas.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         TableColumn<Reserva, String> colId = new TableColumn<>("Código reserva");
         colId.setCellValueFactory(new PropertyValueFactory<>("idReserva"));
-        colId.setPrefWidth(200);
 
         TableColumn<Reserva, LocalDate> colFecha = new TableColumn<>("Fecha");
         colFecha.setCellValueFactory(new PropertyValueFactory<>("fecha"));
-        colFecha.setPrefWidth(130);
 
         TableColumn<Reserva, LocalTime> colHora = new TableColumn<>("Hora");
         colHora.setCellValueFactory(new PropertyValueFactory<>("hora"));
-        colHora.setPrefWidth(110);
 
         TableColumn<Reserva, Integer> colPersonas = new TableColumn<>("Personas");
         colPersonas.setCellValueFactory(new PropertyValueFactory<>("numPersonas"));
-        colPersonas.setPrefWidth(110);
 
         TableColumn<Reserva, String> colEstado = new TableColumn<>("Estado");
         colEstado.setCellValueFactory(cell -> new SimpleStringProperty(
@@ -140,7 +189,6 @@ public class ReservasView extends VBox {
                         ? "Cancelada"
                         : "Activa"
         ));
-        colEstado.setPrefWidth(120);
 
         tablaReservas.getColumns().addAll(colId, colFecha, colHora, colPersonas, colEstado);
 
@@ -155,7 +203,7 @@ public class ReservasView extends VBox {
 
         VBox tarjetaTabla = new VBox(12, tituloTabla, tablaReservas);
         tarjetaTabla.getStyleClass().add("admin-tarjeta");
-        tarjetaTabla.setPadding(new Insets(22));
+        tarjetaTabla.setPadding(new Insets(20, 24, 20, 24));
 
         getChildren().add(tarjetaTabla);
     }

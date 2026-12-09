@@ -11,6 +11,7 @@ import com.mycompany.restauranteapp.model.Restaurante;
 import com.mycompany.restauranteapp.model.Rol;
 import com.mycompany.restauranteapp.model.Usuario;
 import com.mycompany.restauranteapp.service.CorreoService;
+import java.io.InputStream;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -24,8 +25,12 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 public class MeserosView extends VBox {
@@ -47,8 +52,11 @@ public class MeserosView extends VBox {
         this.persistencia = persistencia;
         this.listaMeseros = FXCollections.observableArrayList(restaurante.getMeseros());
 
-        setSpacing(22);
-        setPadding(new Insets(20, 40, 40, 40));
+        setSpacing(18);
+        setPadding(new Insets(24, 32, 32, 32));
+        setMinWidth(0);
+        setMaxWidth(Double.MAX_VALUE);
+        setStyle("-fx-background-color: #FAF6F0;");
 
         construirEncabezado();
         construirFormulario();
@@ -56,66 +64,99 @@ public class MeserosView extends VBox {
     }
 
     private void construirEncabezado() {
+        VBox textos = new VBox(3);
         Label titulo = new Label("Gestión de meseros");
         titulo.getStyleClass().add("admin-titulo-principal");
 
         Label descripcion = new Label("Registra al personal de servicio, gestiona sus credenciales y envía su correo de bienvenida.");
         descripcion.getStyleClass().add("admin-descripcion");
+        textos.getChildren().addAll(titulo, descripcion);
 
-        VBox encabezado = new VBox(5, titulo, descripcion);
-        getChildren().add(encabezado);
+        Region espaciador = new Region();
+        HBox.setHgrow(espaciador, Priority.ALWAYS);
+
+        HBox cabecera = new HBox(14, textos, espaciador, crearInsigniaLogo());
+        cabecera.setAlignment(Pos.CENTER_LEFT);
+        cabecera.setPadding(new Insets(14, 18, 14, 18));
+        cabecera.setStyle(
+            "-fx-background-color: #F3ECE1; "
+            + "-fx-border-color: #E6DDD0; "
+            + "-fx-border-radius: 12; "
+            + "-fx-background-radius: 12;"
+        );
+
+        getChildren().add(cabecera);
+    }
+
+    private HBox crearInsigniaLogo() {
+        HBox badge = new HBox(8);
+        badge.setAlignment(Pos.CENTER);
+        badge.setPadding(new Insets(6, 12, 6, 12));
+        badge.setStyle(
+            "-fx-background-color: #FFFFFF; "
+            + "-fx-border-color: #C99B42; "
+            + "-fx-border-width: 1.2; "
+            + "-fx-border-radius: 10; "
+            + "-fx-background-radius: 10;"
+        );
+
+        InputStream flujo = getClass().getResourceAsStream("/com/mycompany/restauranteapp/images/logo-antojados.png");
+        if (flujo != null) {
+            ImageView visor = new ImageView(new Image(flujo));
+            visor.setFitWidth(34);
+            visor.setFitHeight(34);
+            visor.setPreserveRatio(true);
+            badge.getChildren().add(visor);
+        }
+
+        Label lbl = new Label("ANTOJADOS");
+        lbl.setStyle("-fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #8C130D;");
+        badge.getChildren().add(lbl);
+        return badge;
     }
 
     private Label crearEtiqueta(String texto) {
         Label lbl = new Label(texto);
-        lbl.setStyle("-fx-text-fill: #641418; -fx-font-weight: bold; -fx-font-size: 13px;");
+        lbl.getStyleClass().add("form-label");
         return lbl;
     }
 
     private void construirFormulario() {
-        VBox tarjeta = new VBox(18);
+        VBox tarjeta = new VBox(16);
         tarjeta.getStyleClass().add("admin-tarjeta");
-        tarjeta.setPadding(new Insets(24, 28, 24, 28));
+        tarjeta.setPadding(new Insets(20, 24, 20, 24));
 
         Label subtituloTarjeta = new Label("Detalle del mesero");
-        subtituloTarjeta.setStyle("-fx-text-fill: #641418; -fx-font-weight: bold; -fx-font-size: 15px;");
+        subtituloTarjeta.getStyleClass().add("admin-subtitulo");
 
         GridPane grid = new GridPane();
-        grid.setHgap(18);
-        grid.setVgap(14);
+        grid.setHgap(16);
+        grid.setVgap(12);
         grid.setAlignment(Pos.CENTER_LEFT);
 
         Label lblNombre = crearEtiqueta("Nombre:");
-        lblNombre.setMinWidth(85);
         campoNombre = new TextField();
         campoNombre.setPromptText("Nombre completo");
-        campoNombre.setPrefWidth(260);
-        campoNombre.getStyleClass().add("admin-campo");
+        campoNombre.setPrefWidth(240);
 
         Label lblCorreo = crearEtiqueta("Correo:");
-        lblCorreo.setMinWidth(85);
         campoCorreo = new TextField();
         campoCorreo.setPromptText("mesero@antojados.com");
-        campoCorreo.setPrefWidth(260);
-        campoCorreo.getStyleClass().add("admin-campo");
+        campoCorreo.setPrefWidth(240);
 
         Label lblContrasena = crearEtiqueta("Contraseña:");
-        lblContrasena.setMinWidth(85);
         campoContrasena = new PasswordField();
         campoContrasena.setPromptText("Mínimo 6 caracteres");
-        campoContrasena.setPrefWidth(260);
-        campoContrasena.getStyleClass().add("admin-campo");
+        campoContrasena.setPrefWidth(240);
 
         Label lblSalario = crearEtiqueta("Salario:");
-        lblSalario.setMinWidth(85);
         campoSalario = new TextField();
         campoSalario.setPromptText("Ej: 1300000");
-        campoSalario.setPrefWidth(260);
-        campoSalario.getStyleClass().add("admin-campo");
+        campoSalario.setPrefWidth(240);
 
         chkActivo = new CheckBox("Cuenta activa");
         chkActivo.setSelected(true);
-        chkActivo.setStyle("-fx-text-fill: #641418; -fx-font-weight: bold; -fx-font-size: 13px;");
+        chkActivo.getStyleClass().add("form-label");
 
         grid.add(lblNombre, 0, 0);
         grid.add(campoNombre, 1, 0);
@@ -130,40 +171,40 @@ public class MeserosView extends VBox {
         grid.add(chkActivo, 1, 2);
 
         Button btnGuardar = new Button("Registrar mesero");
-        btnGuardar.setStyle("-fx-background-color: #c8332b; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px; -fx-background-radius: 22; -fx-padding: 10 24; -fx-cursor: hand;");
+        btnGuardar.getStyleClass().add("admin-boton-principal");
         btnGuardar.setOnAction(e -> guardarMesero());
 
         Button btnActualizar = new Button("Guardar cambios");
-        btnActualizar.getStyleClass().add("admin-boton-secundario");
+        btnActualizar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 10 18; -fx-cursor: hand;");
         btnActualizar.setOnAction(e -> actualizarMesero());
 
         Button btnEliminar = new Button("Eliminar mesero");
-        btnEliminar.getStyleClass().add("admin-boton-secundario");
+        btnEliminar.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #8C130D; -fx-border-width: 1.2; -fx-text-fill: #8C130D; -fx-font-weight: bold; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 9 16; -fx-cursor: hand;");
         btnEliminar.setOnAction(e -> eliminarMesero());
 
         Button btnLimpiar = new Button("Limpiar selección");
         btnLimpiar.getStyleClass().add("admin-boton-secundario");
         btnLimpiar.setOnAction(e -> limpiarFormulario());
 
-        HBox botones = new HBox(12, btnGuardar, btnActualizar, btnEliminar, btnLimpiar);
+        HBox botones = new HBox(10, btnGuardar, btnActualizar, btnEliminar, btnLimpiar);
         botones.setAlignment(Pos.CENTER_LEFT);
+        botones.setPadding(new Insets(6, 0, 0, 0));
 
         tarjeta.getChildren().addAll(subtituloTarjeta, grid, botones);
         getChildren().add(tarjeta);
     }
 
     private void construirTabla() {
-        VBox tarjetaTabla = new VBox(14);
+        VBox tarjetaTabla = new VBox(12);
         tarjetaTabla.getStyleClass().add("admin-tarjeta");
-        tarjetaTabla.setPadding(new Insets(22, 26, 22, 26));
+        tarjetaTabla.setPadding(new Insets(20, 24, 20, 24));
 
         Label tituloTabla = new Label("Meseros registrados");
-        tituloTabla.setStyle("-fx-text-fill: #641418; -fx-font-weight: bold; -fx-font-size: 15px;");
+        tituloTabla.getStyleClass().add("admin-subtitulo");
 
         tablaMeseros = new TableView<>(listaMeseros);
         tablaMeseros.setPrefHeight(260);
         tablaMeseros.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tablaMeseros.getStyleClass().add("admin-tabla");
 
         TableColumn<Mesero, String> colId = new TableColumn<>("ID");
         colId.setCellValueFactory(data -> new SimpleStringProperty(String.valueOf(data.getValue().getId())));

@@ -10,6 +10,7 @@ import com.mycompany.restauranteapp.model.Categoria;
 import com.mycompany.restauranteapp.model.Descuento;
 import com.mycompany.restauranteapp.model.GestionDescuento;
 import com.mycompany.restauranteapp.model.Restaurante;
+import java.io.InputStream;
 import java.time.DayOfWeek;
 import java.time.format.TextStyle;
 import java.util.Locale;
@@ -17,10 +18,15 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
@@ -51,8 +57,11 @@ public class DescuentosView extends VBox {
         this.gestionDescuento = restaurante.getGestionDescuentos();
         this.datosTabla = FXCollections.observableArrayList(gestionDescuento.consultarDescuentos());
 
-        setSpacing(20);
-        setPadding(new Insets(40));
+        setSpacing(18);
+        setPadding(new Insets(24, 32, 32, 32));
+        setMinWidth(0);
+        setMaxWidth(Double.MAX_VALUE);
+        setStyle("-fx-background-color: #FAF6F0;");
 
         construirEncabezado();
         construirFormulario();
@@ -60,13 +69,55 @@ public class DescuentosView extends VBox {
     }
 
     private void construirEncabezado() {
+        VBox textos = new VBox(3);
         Label titulo = new Label("Gestión de descuentos");
         titulo.getStyleClass().add("admin-titulo-principal");
 
         Label descripcion = new Label("Configura promociones por día de la semana y categoría del menú.");
         descripcion.getStyleClass().add("admin-descripcion");
+        textos.getChildren().addAll(titulo, descripcion);
 
-        getChildren().addAll(titulo, descripcion);
+        Region espaciador = new Region();
+        HBox.setHgrow(espaciador, Priority.ALWAYS);
+
+        HBox cabecera = new HBox(14, textos, espaciador, crearInsigniaLogo());
+        cabecera.setAlignment(Pos.CENTER_LEFT);
+        cabecera.setPadding(new Insets(14, 18, 14, 18));
+        cabecera.setStyle(
+            "-fx-background-color: #F3ECE1; "
+            + "-fx-border-color: #E6DDD0; "
+            + "-fx-border-radius: 12; "
+            + "-fx-background-radius: 12;"
+        );
+
+        getChildren().add(cabecera);
+    }
+
+    private HBox crearInsigniaLogo() {
+        HBox badge = new HBox(8);
+        badge.setAlignment(Pos.CENTER);
+        badge.setPadding(new Insets(6, 12, 6, 12));
+        badge.setStyle(
+            "-fx-background-color: #FFFFFF; "
+            + "-fx-border-color: #C99B42; "
+            + "-fx-border-width: 1.2; "
+            + "-fx-border-radius: 10; "
+            + "-fx-background-radius: 10;"
+        );
+
+        InputStream flujo = getClass().getResourceAsStream("/com/mycompany/restauranteapp/images/logo-antojados.png");
+        if (flujo != null) {
+            ImageView visor = new ImageView(new Image(flujo));
+            visor.setFitWidth(34);
+            visor.setFitHeight(34);
+            visor.setPreserveRatio(true);
+            badge.getChildren().add(visor);
+        }
+
+        Label lbl = new Label("ANTOJADOS");
+        lbl.setStyle("-fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #8C130D;");
+        badge.getChildren().add(lbl);
+        return badge;
     }
 
     private void construirFormulario() {
@@ -75,7 +126,7 @@ public class DescuentosView extends VBox {
 
         campoId = new TextField();
         campoId.setPromptText("Automático si se deja vacío");
-        campoId.setPrefWidth(180);
+        campoId.setPrefWidth(190);
 
         campoNombre = new TextField();
         campoNombre.setPromptText("Ej: Martes de Hamburguesas");
@@ -83,7 +134,7 @@ public class DescuentosView extends VBox {
 
         campoPorcentaje = new TextField();
         campoPorcentaje.setPromptText("Ej: 15");
-        campoPorcentaje.setPrefWidth(180);
+        campoPorcentaje.setPrefWidth(190);
 
         comboDia = new ComboBox<>();
         comboDia.setPromptText("Selecciona día");
@@ -146,11 +197,11 @@ public class DescuentosView extends VBox {
         btnAgregar.setOnAction(e -> agregarDescuento());
 
         Button btnModificar = new Button("Guardar cambios");
-        btnModificar.getStyleClass().add("admin-boton-secundario");
+        btnModificar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 10 18; -fx-cursor: hand;");
         btnModificar.setOnAction(e -> modificarDescuento());
 
         Button btnEliminar = new Button("Eliminar");
-        btnEliminar.getStyleClass().add("admin-boton-secundario");
+        btnEliminar.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #8C130D; -fx-border-width: 1.2; -fx-text-fill: #8C130D; -fx-font-weight: bold; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 9 16; -fx-cursor: hand;");
         btnEliminar.setOnAction(e -> eliminarDescuento());
 
         Button btnLimpiar = new Button("Limpiar");
@@ -158,10 +209,11 @@ public class DescuentosView extends VBox {
         btnLimpiar.setOnAction(e -> limpiarCampos());
 
         HBox botones = new HBox(10, btnAgregar, btnModificar, btnEliminar, btnLimpiar);
+        botones.setPadding(new Insets(6, 0, 0, 0));
 
-        VBox tarjetaForm = new VBox(15, tituloFormulario, grid, botones);
+        VBox tarjetaForm = new VBox(14, tituloFormulario, grid, botones);
         tarjetaForm.getStyleClass().add("admin-tarjeta");
-        tarjetaForm.setPadding(new Insets(22));
+        tarjetaForm.setPadding(new Insets(20, 24, 20, 24));
 
         getChildren().add(tarjetaForm);
     }
@@ -171,19 +223,17 @@ public class DescuentosView extends VBox {
         tituloTabla.getStyleClass().add("admin-subtitulo");
 
         tablaDescuentos = new TableView<>(datosTabla);
-        tablaDescuentos.setPrefHeight(270);
+        tablaDescuentos.setPrefHeight(260);
+        tablaDescuentos.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         TableColumn<Descuento, Integer> colId = new TableColumn<>("ID");
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
-        colId.setPrefWidth(70);
 
         TableColumn<Descuento, String> colNombre = new TableColumn<>("Promoción");
         colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
-        colNombre.setPrefWidth(210);
 
         TableColumn<Descuento, Double> colPorc = new TableColumn<>("Descuento (%)");
         colPorc.setCellValueFactory(new PropertyValueFactory<>("porcentaje"));
-        colPorc.setPrefWidth(120);
 
         TableColumn<Descuento, String> colDia = new TableColumn<>("Día");
         colDia.setCellValueFactory(cell -> {
@@ -192,19 +242,16 @@ public class DescuentosView extends VBox {
             String texto = d.getDisplayName(TextStyle.FULL, new Locale("es", "CO"));
             return new SimpleStringProperty(texto.substring(0, 1).toUpperCase() + texto.substring(1));
         });
-        colDia.setPrefWidth(130);
 
         TableColumn<Descuento, String> colCat = new TableColumn<>("Categoría");
         colCat.setCellValueFactory(cell -> new SimpleStringProperty(
                 cell.getValue().getCategoria() != null ? cell.getValue().getCategoria().getNombre() : "Sin categoría"
         ));
-        colCat.setPrefWidth(150);
 
         TableColumn<Descuento, String> colEstado = new TableColumn<>("Estado");
         colEstado.setCellValueFactory(cell -> new SimpleStringProperty(
                 cell.getValue().isActivo() ? "Activo" : "Inactivo"
         ));
-        colEstado.setPrefWidth(110);
 
         tablaDescuentos.getColumns().addAll(colId, colNombre, colPorc, colDia, colCat, colEstado);
 
@@ -222,7 +269,7 @@ public class DescuentosView extends VBox {
 
         VBox tarjetaTabla = new VBox(12, tituloTabla, tablaDescuentos);
         tarjetaTabla.getStyleClass().add("admin-tarjeta");
-        tarjetaTabla.setPadding(new Insets(22));
+        tarjetaTabla.setPadding(new Insets(20, 24, 20, 24));
 
         getChildren().add(tarjetaTabla);
     }

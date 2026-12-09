@@ -27,7 +27,6 @@ import com.mycompany.restauranteapp.view.mesero.PanelMeseroView;
 import com.mycompany.restauranteapp.view.cliente.PanelClienteView;
 
 import com.mycompany.restauranteapp.service.CorreoService;
-import com.mycompany.restauranteapp.service.MenuInicializador;
 
 import java.util.ArrayList;
 
@@ -37,8 +36,6 @@ public class App extends Application {
 
     // Instancia única de autenticación
     private final Autenticacion autenticacion = new Autenticacion();
-
-    private final Menu menu = MenuInicializador.crearMenu();
 
     @Override
     public void start(Stage escenario) {
@@ -337,9 +334,7 @@ public class App extends Application {
             restauranteGuardado = new Restaurante("Antojados", "/com/mycompany/restauranteapp/images/logo-antojados.png");
         }
 
-        Menu menuActual = (restauranteGuardado.getMenu() != null)
-                ? restauranteGuardado.getMenu()
-                : this.menu;
+        Menu menuActual = restauranteGuardado.getMenu();
 
         Cliente clienteActual = null;
         if (restauranteGuardado.getClientes() != null) {
