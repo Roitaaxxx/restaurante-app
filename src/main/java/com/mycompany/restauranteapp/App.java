@@ -1,15 +1,22 @@
-
 package com.mycompany.restauranteapp;
 
 import javafx.application.Application;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.scene.text.Font;
 
 import com.mycompany.restauranteapp.model.Autenticacion;
 import com.mycompany.restauranteapp.model.Usuario;
 import com.mycompany.restauranteapp.model.Rol;
+import com.mycompany.restauranteapp.model.ArchivoPersistencia;
+import com.mycompany.restauranteapp.model.Cliente;
+import com.mycompany.restauranteapp.model.Direccion;
+import com.mycompany.restauranteapp.model.Restaurante;
+import com.mycompany.restauranteapp.model.Menu;
 
 import com.mycompany.restauranteapp.view.inicio.PortadaView;
 import com.mycompany.restauranteapp.view.inicio.LoginView;
@@ -19,8 +26,10 @@ import com.mycompany.restauranteapp.view.administrador.PanelAdministradorView;
 import com.mycompany.restauranteapp.view.mesero.PanelMeseroView;
 import com.mycompany.restauranteapp.view.cliente.PanelClienteView;
 
-import com.mycompany.restauranteapp.model.Menu;
+import com.mycompany.restauranteapp.service.CorreoService;
 import com.mycompany.restauranteapp.service.MenuInicializador;
+
+import java.util.ArrayList;
 
 public class App extends Application {
 
@@ -28,7 +37,7 @@ public class App extends Application {
 
     // Instancia única de autenticación
     private final Autenticacion autenticacion = new Autenticacion();
-    
+
     private final Menu menu = MenuInicializador.crearMenu();
 
     @Override
@@ -43,13 +52,61 @@ public class App extends Application {
             ), 14
         );
 
+        // Sincronizar clientes y meseros guardados en datos_restaurante.dat
+        sincronizarUsuariosGuardados();
+
+        // Calcular tamaño seguro dentro de la pantalla del portátil
+        Rectangle2D limitesPantalla = Screen.getPrimary().getVisualBounds();
+        double anchoSeguro = Math.min(1100, limitesPantalla.getWidth() - 80);
+        double altoSeguro = Math.min(640, limitesPantalla.getHeight() - 80);
+
+        escenario.setTitle("ANTOJADOS - ALGO MAS QUE UN ANTOJO");
+        escenario.setMinWidth(850);
+        escenario.setMinHeight(550);
+        escenario.setWidth(anchoSeguro);
+        escenario.setHeight(altoSeguro);
+        escenario.centerOnScreen();
+
         // Mostrar portada
         mostrarPortada();
 
-        escenario.setTitle("ANTOJADOS - ALGO MAS QUE UN ANTOJO");
-        escenario.setMinWidth(900);
-        escenario.setMinHeight(600);
         escenario.show();
+        escenario.setMaximized(true);
+
+        // Evitar que al restaurar la ventana (botón cuadrado) se suba fuera de pantalla
+        escenario.maximizedProperty().addListener((obs, estabaMax, estaMax) -> {
+            if (!estaMax) {
+                escenario.setWidth(anchoSeguro);
+                escenario.setHeight(altoSeguro);
+                escenario.centerOnScreen();
+            }
+        });
+    }
+
+    private void sincronizarUsuariosGuardados() {
+        ArchivoPersistencia persistencia = new ArchivoPersistencia("datos_restaurante.dat");
+        if (persistencia.existeArchivo()) {
+            autenticacion.sincronizarDesdeRestaurante(persistencia.cargarDatos());
+        }
+    }
+
+    // =====================================
+    // CAMBIAR ESCENA MANTENIENDO TAMAÑO
+    // =====================================
+
+    private void cambiarEscena(Parent raiz) {
+        if (escenario.getScene() == null) {
+            Rectangle2D limites = Screen.getPrimary().getVisualBounds();
+            Scene escena = new Scene(
+                raiz,
+                Math.min(1100, limites.getWidth() - 80),
+                Math.min(640, limites.getHeight() - 80)
+            );
+            cargarEstilos(escena);
+            escenario.setScene(escena);
+        } else {
+            escenario.getScene().setRoot(raiz);
+        }
     }
 
     // =====================================
@@ -63,11 +120,7 @@ public class App extends Application {
             () -> mostrarRegistro()
         );
 
-        Scene escena = new Scene(portada, 1200, 750);
-
-        cargarEstilos(escena);
-
-        escenario.setScene(escena);
+        cambiarEscena(portada);
     }
 
     // =====================================
@@ -83,11 +136,7 @@ public class App extends Application {
                 iniciarSesion(perfil, correo, contrasena)
         );
 
-        Scene escena = new Scene(login, 1200, 750);
-
-        cargarEstilos(escena);
-
-        escenario.setScene(escena);
+        cambiarEscena(login);
     }
 
     // =====================================
@@ -99,28 +148,33 @@ public class App extends Application {
         RegistroView registro = new RegistroView(
             () -> mostrarLogin(),
             () -> mostrarPortada(),
-            (correo, contrasena) -> registrarCliente(correo, contrasena)
+            (nombre, telefono, direccion, correo, contrasena) ->
+                registrarCliente(nombre, telefono, direccion, correo, contrasena)
         );
 
-        Scene escena = new Scene(registro, 1200, 750);
-
-        cargarEstilos(escena);
-
-        escenario.setScene(escena);
+        cambiarEscena(registro);
     }
 
     // =====================================
-    // REGISTRAR CLIENTE
+    // REGISTRAR CLIENTE (CON ENVÍO DE CORREO)
     // =====================================
 
-    private void registrarCliente(String correo, String contrasena) {
+    private void registrarCliente(
+            String nombre,
+            String telefono,
+            String direccionTexto,
+            String correo,
+            String contrasena) {
 
-        Usuario nuevoCliente = autenticacion.registrarCliente(
+        // Refrescar lista de usuarios desde archivo por si el admin eliminó a alguien
+        sincronizarUsuariosGuardados();
+
+        Usuario nuevoUsuario = autenticacion.registrarCliente(
             correo.trim(),
             contrasena
         );
 
-        if (nuevoCliente == null) {
+        if (nuevoUsuario == null) {
 
             mostrarMensaje(
                 "Correo registrado",
@@ -129,9 +183,28 @@ public class App extends Application {
 
         } else {
 
+            ArchivoPersistencia persistencia = new ArchivoPersistencia("datos_restaurante.dat");
+            Restaurante restaurante = persistencia.existeArchivo()
+                    ? persistencia.cargarDatos()
+                    : null;
+            if (restaurante == null) {
+                restaurante = new Restaurante("Antojados", "/com/mycompany/restauranteapp/images/logo-antojados.png");
+            }
+
+            int nuevoId = restaurante.getClientes().size() + 1;
+            ArrayList<Direccion> direcciones = new ArrayList<>();
+            direcciones.add(new Direccion(1, direccionTexto.trim(), null));
+
+            Cliente cliente = new Cliente(nuevoId, nombre.trim(), telefono.trim(), nuevoUsuario, direcciones);
+            restaurante.agregarCliente(cliente);
+            persistencia.guardarDatos(restaurante);
+
+            // Enviar correo de bienvenida con diseño e imagen en segundo plano
+            CorreoService.enviarBienvenidaAsync(correo.trim(), nombre.trim());
+
             mostrarMensaje(
                 "Registro exitoso",
-                "Tu cuenta ha sido creada correctamente."
+                "Tu cuenta ha sido creada correctamente. Te enviamos un correo de bienvenida."
             );
 
             mostrarLogin();
@@ -146,6 +219,9 @@ public class App extends Application {
         LoginView.Perfil perfilSeleccionado,
         String correo,
         String contrasena) {
+
+        // Sincronizar por si el administrador creó o eliminó usuarios en esta misma sesión
+        sincronizarUsuariosGuardados();
 
         Usuario usuario = autenticacion.validarCredenciales(
             correo.trim(),
@@ -237,9 +313,7 @@ public class App extends Application {
             () -> mostrarLogin()
         );
 
-        Scene escena = new Scene(panel, 1200, 750);
-        cargarEstilos(escena);
-        escenario.setScene(escena);
+        cambiarEscena(panel);
     }
 
     // =====================================
@@ -250,31 +324,33 @@ public class App extends Application {
 
         PanelMeseroView panel = new PanelMeseroView();
 
-        Scene escena = new Scene(panel, 1200, 750);
-
-        cargarEstilos(escena);
-
-        escenario.setScene(escena);
+        cambiarEscena(panel);
     }
 
     // =====================================
-    // PANEL CLIENTE
+    // PANEL CLIENTE (CON MENÚ DEL ADMIN)
     // =====================================
 
     private void mostrarPanelCliente() {
 
+        ArchivoPersistencia persistencia = new ArchivoPersistencia("datos_restaurante.dat");
+        Menu menuActual = this.menu;
+
+        if (persistencia.existeArchivo()) {
+            Restaurante restauranteGuardado = persistencia.cargarDatos();
+            if (restauranteGuardado != null && restauranteGuardado.getMenu() != null) {
+                menuActual = restauranteGuardado.getMenu();
+            }
+        }
+
         PanelClienteView panel = new PanelClienteView(
-            menu,
+            menuActual,
             () -> mostrarLogin()
         );
 
-        Scene escena = new Scene(panel, 1200, 750);
-
-        cargarEstilos(escena);
-
-        escenario.setScene(escena);
+        cambiarEscena(panel);
     }
-    
+
     // =====================================
     // CARGAR ESTILOS CSS
     // =====================================
@@ -303,7 +379,7 @@ public class App extends Application {
         if (estiloAutenticacion == null) {
             throw new RuntimeException("No se encontró autenticacion.css");
         }
-        
+
         var estiloAdmin = App.class.getResource("administrador.css");
 
         if (estiloAdmin != null) {

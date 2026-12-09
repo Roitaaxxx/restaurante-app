@@ -1,7 +1,7 @@
 
 /**
  *
- * @author johanS
+ * @author johan
  */
 package com.mycompany.restauranteapp.view.administrador;
 

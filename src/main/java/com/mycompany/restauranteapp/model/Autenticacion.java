@@ -1,4 +1,3 @@
-
 package com.mycompany.restauranteapp.model;
 
 import java.util.ArrayList;
@@ -20,6 +19,31 @@ public class Autenticacion {
         );
 
         usuarios.add(administrador);
+    }
+
+    public void sincronizarDesdeRestaurante(Restaurante restaurante) {
+        // Conservar solo el administrador inicial y reconstruir desde el archivo
+        usuarios.removeIf(u -> u.getRol() != Rol.ADMINISTRADOR);
+
+        if (restaurante == null) {
+            return;
+        }
+        if (restaurante.getClientes() != null) {
+            for (Cliente c : restaurante.getClientes()) {
+                Usuario u = c.getUsuario();
+                if (u != null && u.getCorreo() != null && buscarUsuario(u.getCorreo()) == null) {
+                    usuarios.add(u);
+                }
+            }
+        }
+        if (restaurante.getMeseros() != null) {
+            for (Mesero m : restaurante.getMeseros()) {
+                Usuario u = m.getUsuario();
+                if (u != null && u.getCorreo() != null && buscarUsuario(u.getCorreo()) == null) {
+                    usuarios.add(u);
+                }
+            }
+        }
     }
 
     public Usuario registrarCliente(String correo, String contrasena) {

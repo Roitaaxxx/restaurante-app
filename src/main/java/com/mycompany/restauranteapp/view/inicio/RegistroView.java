@@ -5,6 +5,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -23,21 +24,37 @@ public class RegistroView extends StackPane {
         void onRegistrar(String correo, String contrasena);
     }
 
+    @FunctionalInterface
+    public interface RegistroCompletoHandler {
+        void onRegistrarCompleto(String nombre, String telefono, String direccion, String correo, String contrasena);
+    }
+
     private static final String RUTA_FONDO = "/com/mycompany/restauranteapp/images/fondo-login.png";
 
     private final RegistroHandler registroHandler;
+    private final RegistroCompletoHandler registroCompletoHandler;
 
+    private TextField campoNombre;
+    private TextField campoTelefono;
+    private TextField campoDireccion;
     private TextField campoCorreo;
     private PasswordField campoContrasena;
     private PasswordField campoConfirmar;
     private Label lblError;
 
     public RegistroView(Runnable accionLogin, Runnable accionVolver) {
-        this(accionLogin, accionVolver, null);
+        this(accionLogin, accionVolver, (RegistroHandler) null);
     }
 
     public RegistroView(Runnable accionLogin, Runnable accionVolver, RegistroHandler registroHandler) {
         this.registroHandler = registroHandler;
+        this.registroCompletoHandler = null;
+        construirVista(accionLogin, accionVolver);
+    }
+
+    public RegistroView(Runnable accionLogin, Runnable accionVolver, RegistroCompletoHandler registroCompletoHandler) {
+        this.registroHandler = null;
+        this.registroCompletoHandler = registroCompletoHandler;
         construirVista(accionLogin, accionVolver);
     }
 
@@ -58,6 +75,27 @@ public class RegistroView extends StackPane {
 
         VBox encabezado = crearEncabezado();
 
+        Label textoNombre = new Label("NOMBRE COMPLETO");
+        textoNombre.getStyleClass().add("etiqueta-registro");
+
+        campoNombre = new TextField();
+        campoNombre.setPromptText("Ej: Laura Martínez");
+        campoNombre.getStyleClass().add("campo-autenticacion");
+
+        Label textoTelefono = new Label("TELÉFONO");
+        textoTelefono.getStyleClass().add("etiqueta-registro");
+
+        campoTelefono = new TextField();
+        campoTelefono.setPromptText("Ej: 3001234567");
+        campoTelefono.getStyleClass().add("campo-autenticacion");
+
+        Label textoDireccion = new Label("DIRECCIÓN DE ENTREGA");
+        textoDireccion.getStyleClass().add("etiqueta-registro");
+
+        campoDireccion = new TextField();
+        campoDireccion.setPromptText("Ej: Calle 45 # 12-30, Barrio Centro");
+        campoDireccion.getStyleClass().add("campo-autenticacion");
+
         Label textoCorreo = new Label("CORREO ELECTRÓNICO");
         textoCorreo.getStyleClass().add("etiqueta-registro");
 
@@ -69,7 +107,7 @@ public class RegistroView extends StackPane {
         textoContrasena.getStyleClass().add("etiqueta-registro");
 
         campoContrasena = new PasswordField();
-        campoContrasena.setPromptText("Crea una contraseña");
+        campoContrasena.setPromptText("Crea una contraseña (mín. 6 caracteres)");
         campoContrasena.getStyleClass().add("campo-autenticacion");
 
         Label textoConfirmar = new Label("CONFIRMAR CONTRASEÑA");
@@ -116,16 +154,22 @@ public class RegistroView extends StackPane {
         HBox filaVolver = new HBox(botonVolver);
         filaVolver.setAlignment(Pos.CENTER);
 
+        campoNombre.setOnAction(e -> campoTelefono.requestFocus());
+        campoTelefono.setOnAction(e -> campoDireccion.requestFocus());
+        campoDireccion.setOnAction(e -> campoCorreo.requestFocus());
         campoCorreo.setOnAction(e -> campoContrasena.requestFocus());
         campoContrasena.setOnAction(e -> campoConfirmar.requestFocus());
         campoConfirmar.setOnAction(e -> validarYRegistrar());
 
-        Region espacio = new Region();
-        espacio.setPrefHeight(2);
-
         VBox formulario = new VBox(
-                10,
+                8,
                 encabezado,
+                textoNombre,
+                campoNombre,
+                textoTelefono,
+                campoTelefono,
+                textoDireccion,
+                campoDireccion,
                 textoCorreo,
                 campoCorreo,
                 textoContrasena,
@@ -133,34 +177,37 @@ public class RegistroView extends StackPane {
                 textoConfirmar,
                 campoConfirmar,
                 lblError,
-                espacio,
                 botonRegistro,
                 filaLogin,
                 filaVolver
         );
 
         formulario.setAlignment(Pos.CENTER_LEFT);
-        formulario.setMaxWidth(420);
-        formulario.setPadding(new Insets(28, 32, 28, 32));
+        formulario.setMaxWidth(430);
+        formulario.setPadding(new Insets(22, 30, 22, 30));
         formulario.getStyleClass().add("panel-autenticacion");
 
-        StackPane.setAlignment(formulario, Pos.CENTER_RIGHT);
-        StackPane.setMargin(formulario, new Insets(20, 55, 20, 20));
+        ScrollPane scroll = new ScrollPane(formulario);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
+        scroll.setMaxWidth(455);
+
+        StackPane.setAlignment(scroll, Pos.CENTER_RIGHT);
+        StackPane.setMargin(scroll, new Insets(15, 45, 15, 20));
 
         if (fondo != null) {
-            getChildren().addAll(fondo, capaOscura, formulario);
+            getChildren().addAll(fondo, capaOscura, scroll);
         } else {
-            getChildren().addAll(capaOscura, formulario);
+            getChildren().addAll(capaOscura, scroll);
         }
     }
 
     private ImageView crearFondoImagen() {
         try (InputStream stream = getClass().getResourceAsStream(RUTA_FONDO)) {
             if (stream == null) {
-                System.err.println("Aviso: No se encontró el recurso de fondo en " + RUTA_FONDO);
                 return null;
             }
-
             Image imagen = new Image(stream);
             ImageView fondo = new ImageView(imagen);
             fondo.setPreserveRatio(true);
@@ -170,10 +217,8 @@ public class RegistroView extends StackPane {
             widthProperty().addListener((obs, oldVal, newVal) -> ajustarFondo(fondo, imagen));
             heightProperty().addListener((obs, oldVal, newVal) -> ajustarFondo(fondo, imagen));
             ajustarFondo(fondo, imagen);
-
             return fondo;
         } catch (Exception ex) {
-            System.err.println("Error al cargar fondo de registro: " + ex.getMessage());
             return null;
         }
     }
@@ -196,21 +241,25 @@ public class RegistroView extends StackPane {
         Label titulo = new Label("CREAR CUENTA");
         titulo.getStyleClass().add("titulo-registro");
 
-        Label descripcion = new Label("Regístrate y comienza a disfrutar de tus antojos favoritos.");
+        Label descripcion = new Label("Completa tus datos personales para disfrutar de tus antojos favoritos.");
         descripcion.getStyleClass().add("descripcion-registro");
         descripcion.setWrapText(true);
 
-        VBox encabezado = new VBox(6, bienvenida, titulo, descripcion);
+        VBox encabezado = new VBox(4, bienvenida, titulo, descripcion);
         encabezado.setAlignment(Pos.CENTER_LEFT);
         return encabezado;
     }
 
     private void validarYRegistrar() {
+        String nombre = campoNombre.getText() != null ? campoNombre.getText().trim() : "";
+        String telefono = campoTelefono.getText() != null ? campoTelefono.getText().trim() : "";
+        String direccion = campoDireccion.getText() != null ? campoDireccion.getText().trim() : "";
         String correo = campoCorreo.getText() != null ? campoCorreo.getText().trim() : "";
         String pass = campoContrasena.getText() != null ? campoContrasena.getText() : "";
         String confirmar = campoConfirmar.getText() != null ? campoConfirmar.getText() : "";
 
-        if (correo.isEmpty() || pass.isEmpty() || confirmar.isEmpty()) {
+        if (nombre.isEmpty() || telefono.isEmpty() || direccion.isEmpty()
+                || correo.isEmpty() || pass.isEmpty() || confirmar.isEmpty()) {
             mostrarError("Completa todos los campos para crear tu cuenta.");
             return;
         }
@@ -232,7 +281,9 @@ public class RegistroView extends StackPane {
 
         ocultarError();
 
-        if (registroHandler != null) {
+        if (registroCompletoHandler != null) {
+            registroCompletoHandler.onRegistrarCompleto(nombre, telefono, direccion, correo, pass);
+        } else if (registroHandler != null) {
             registroHandler.onRegistrar(correo, pass);
         }
     }
