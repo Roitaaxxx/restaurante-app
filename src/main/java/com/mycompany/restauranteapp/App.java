@@ -166,7 +166,6 @@ public class App extends Application {
             String correo,
             String contrasena) {
 
-        // Refrescar lista de usuarios desde archivo por si el admin eliminó a alguien
         sincronizarUsuariosGuardados();
 
         Usuario nuevoUsuario = autenticacion.registrarCliente(
@@ -199,7 +198,6 @@ public class App extends Application {
             restaurante.agregarCliente(cliente);
             persistencia.guardarDatos(restaurante);
 
-            // Enviar correo de bienvenida con diseño e imagen en segundo plano
             CorreoService.enviarBienvenidaAsync(correo.trim(), nombre.trim());
 
             mostrarMensaje(
@@ -220,7 +218,6 @@ public class App extends Application {
         String correo,
         String contrasena) {
 
-        // Sincronizar por si el administrador creó o eliminó usuarios en esta misma sesión
         sincronizarUsuariosGuardados();
 
         Usuario usuario = autenticacion.validarCredenciales(
@@ -238,7 +235,6 @@ public class App extends Application {
             return;
         }
 
-        // Comprobar que el perfil seleccionado coincida con el rol del usuario
         boolean perfilCorrecto = false;
 
         switch (perfilSeleccionado) {
@@ -266,7 +262,6 @@ public class App extends Application {
             return;
         }
 
-        // Abrir la aplicación según el rol del usuario
         abrirAplicacion(usuario);
     }
 
@@ -290,7 +285,7 @@ public class App extends Application {
 
             case CLIENTE:
 
-                mostrarPanelCliente();
+                mostrarPanelCliente(usuario);
                 break;
 
             default:
@@ -328,23 +323,39 @@ public class App extends Application {
     }
 
     // =====================================
-    // PANEL CLIENTE (CON MENÚ DEL ADMIN)
+    // PANEL CLIENTE (CON MENÚ Y DATOS DEL CLIENTE)
     // =====================================
 
-    private void mostrarPanelCliente() {
+    private void mostrarPanelCliente(Usuario usuario) {
 
         ArchivoPersistencia persistencia = new ArchivoPersistencia("datos_restaurante.dat");
-        Menu menuActual = this.menu;
+        Restaurante restauranteGuardado = persistencia.existeArchivo()
+                ? persistencia.cargarDatos()
+                : null;
 
-        if (persistencia.existeArchivo()) {
-            Restaurante restauranteGuardado = persistencia.cargarDatos();
-            if (restauranteGuardado != null && restauranteGuardado.getMenu() != null) {
-                menuActual = restauranteGuardado.getMenu();
+        if (restauranteGuardado == null) {
+            restauranteGuardado = new Restaurante("Antojados", "/com/mycompany/restauranteapp/images/logo-antojados.png");
+        }
+
+        Menu menuActual = (restauranteGuardado.getMenu() != null)
+                ? restauranteGuardado.getMenu()
+                : this.menu;
+
+        Cliente clienteActual = null;
+        if (restauranteGuardado.getClientes() != null) {
+            for (Cliente c : restauranteGuardado.getClientes()) {
+                if (c.getUsuario() != null && c.getUsuario().getCorreo().equalsIgnoreCase(usuario.getCorreo())) {
+                    clienteActual = c;
+                    break;
+                }
             }
         }
 
         PanelClienteView panel = new PanelClienteView(
             menuActual,
+            clienteActual,
+            restauranteGuardado,
+            persistencia,
             () -> mostrarLogin()
         );
 

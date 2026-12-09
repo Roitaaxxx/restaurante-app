@@ -154,7 +154,7 @@ public class PanelAdministradorView extends BorderPane {
     }
 
     private void mostrarLocalidades() {
-        ponerVista(new LocalidadesView(localidades));
+        ponerVista(new LocalidadesView(restaurante, persistencia));
     }
 
     private void mostrarDescuentos() {
