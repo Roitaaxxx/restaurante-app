@@ -95,7 +95,7 @@ public class DireccionesView extends VBox {
                 restaurante.getLocalidades()
             )
         );
-
+        
         comboLocalidades.setPromptText("Selecciona una localidad");
         comboLocalidades.setMaxWidth(Double.MAX_VALUE);
 

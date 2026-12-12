@@ -672,7 +672,19 @@ public class PanelClienteView extends BorderPane {
             ComboBox<Direccion> comboDirecciones = new ComboBox<>();
 
             comboDirecciones.getItems().addAll(cliente.getDireccion());
+            System.out.println("Cliente: " + cliente.getId());
 
+            System.out.println(
+                "Cantidad de direcciones: " + cliente.getDireccion().size()
+            );
+
+            for (Direccion direccion : cliente.getDireccion()) {
+                System.out.println(
+                    direccion.getDescripcion() + " - "
+                    + direccion.getLocalidad().getNombre()
+                );
+            }
+            
             comboDirecciones.setPromptText("Selecciona una dirección");
             comboDirecciones.setMaxWidth(350);
 
