@@ -11,6 +11,7 @@ import java.io.Serializable;
  * @author roita
  */
 public class Usuario implements Serializable {
+    private static final long serialVersionUID = 1L;
     private int id;
     private String correo;
     private String contrasena;

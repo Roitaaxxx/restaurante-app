@@ -11,22 +11,17 @@ import com.mycompany.restauranteapp.model.Restaurante;
 import com.mycompany.restauranteapp.model.Rol;
 import com.mycompany.restauranteapp.model.Usuario;
 import com.mycompany.restauranteapp.service.CorreoService;
+import java.util.List;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.SVGPath;
 
 public class MeserosView extends VBox {
 
@@ -34,183 +29,281 @@ public class MeserosView extends VBox {
     private final ArchivoPersistencia persistencia;
     private final ObservableList<Mesero> listaMeseros;
 
+    private Label lblTotalMeserosVal;
+    private Label lblActivosVal;
+    private Label lblNominaVal;
+
+    private Label lblTituloForm;
     private TextField campoNombre;
     private TextField campoCorreo;
     private PasswordField campoContrasena;
     private TextField campoSalario;
     private CheckBox chkActivo;
+    private Button btnGuardar;
+    private Button btnLimpiar;
+
     private TableView<Mesero> tablaMeseros;
-    private Mesero meseroSeleccionado;
+    private Mesero meseroSeleccionado = null;
+
+    private static final String SVG_EDITAR = "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.995.995 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
+    private static final String SVG_ELIMINAR = "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z";
 
     public MeserosView(Restaurante restaurante, ArchivoPersistencia persistencia) {
         this.restaurante = restaurante;
         this.persistencia = persistencia;
         this.listaMeseros = FXCollections.observableArrayList(restaurante.getMeseros());
 
-        setSpacing(22);
-        setPadding(new Insets(20, 40, 40, 40));
+        setSpacing(16);
+        setPadding(new Insets(14, 24, 24, 24));
+        setMinWidth(0);
+        setMaxWidth(Double.MAX_VALUE);
+        setStyle("-fx-background-color: #FAF6F0;");
 
-        construirEncabezado();
-        construirFormulario();
-        construirTabla();
+        construirCabeceraYMetricas();
+
+        GridPane cuerpo = new GridPane();
+        cuerpo.setHgap(16);
+        cuerpo.setMinWidth(0);
+        cuerpo.setMaxWidth(Double.MAX_VALUE);
+        VBox.setVgrow(cuerpo, Priority.ALWAYS);
+
+        ColumnConstraints colIzq = new ColumnConstraints();
+        colIzq.setPercentWidth(33);
+        colIzq.setMinWidth(0);
+
+        ColumnConstraints colDer = new ColumnConstraints();
+        colDer.setPercentWidth(67);
+        colDer.setMinWidth(0);
+
+        cuerpo.getColumnConstraints().addAll(colIzq, colDer);
+        cuerpo.add(construirPanelFormulario(), 0, 0);
+        cuerpo.add(construirPanelTabla(), 1, 0);
+
+        getChildren().add(cuerpo);
+        actualizarMetricas();
     }
 
-    private void construirEncabezado() {
-        Label titulo = new Label("Gestión de meseros");
-        titulo.getStyleClass().add("admin-titulo-principal");
+    private void construirCabeceraYMetricas() {
+        VBox textos = new VBox(4);
+        Label titulo = new Label("Gestión de Meseros");
+        titulo.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
 
-        Label descripcion = new Label("Registra al personal de servicio, gestiona sus credenciales y envía su correo de bienvenida.");
-        descripcion.getStyleClass().add("admin-descripcion");
+        Label descripcion = new Label("Administra el personal de salón, sus credenciales y asignación salarial");
+        descripcion.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12.5px; -fx-text-fill: #6E5849;");
+        textos.getChildren().addAll(titulo, descripcion);
 
-        VBox encabezado = new VBox(5, titulo, descripcion);
-        getChildren().add(encabezado);
+        Region espaciador = new Region();
+        HBox.setHgrow(espaciador, Priority.ALWAYS);
+
+        HBox kpis = new HBox(12);
+        kpis.setAlignment(Pos.CENTER_RIGHT);
+
+        lblTotalMeserosVal = new Label("0 Meseros");
+        kpis.getChildren().add(crearTarjetaKpi("Personal Total", lblTotalMeserosVal));
+
+        lblActivosVal = new Label("0 Activos");
+        lblActivosVal.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1E7E3E;");
+        kpis.getChildren().add(crearTarjetaKpi("Cuentas Activas", lblActivosVal));
+
+        lblNominaVal = new Label("$0");
+        lblNominaVal.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 15.5px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
+        kpis.getChildren().add(crearTarjetaKpi("Nómina Mensual", lblNominaVal));
+
+        HBox filaArriba = new HBox(textos, espaciador, kpis);
+        filaArriba.setAlignment(Pos.CENTER_LEFT);
+        getChildren().add(filaArriba);
     }
 
-    private Label crearEtiqueta(String texto) {
-        Label lbl = new Label(texto);
-        lbl.setStyle("-fx-text-fill: #641418; -fx-font-weight: bold; -fx-font-size: 13px;");
-        return lbl;
+    private VBox crearTarjetaKpi(String etiqueta, Label valor) {
+        VBox tarjeta = new VBox(3);
+        tarjeta.setPrefWidth(135);
+        tarjeta.setPadding(new Insets(8, 12, 10, 12));
+        tarjeta.setStyle(
+            "-fx-background-color: #FFFFFF; "
+            + "-fx-border-color: #B92620 #E6DDD0 #E6DDD0 #E6DDD0; "
+            + "-fx-border-width: 3 1 1 1; "
+            + "-fx-border-radius: 8; "
+            + "-fx-background-radius: 8; "
+            + "-fx-effect: dropshadow(gaussian, rgba(35, 20, 10, 0.03), 6, 0, 0, 1);"
+        );
+
+        Label lblEtiqueta = new Label(etiqueta);
+        lblEtiqueta.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11px; -fx-text-fill: #6E5849;");
+
+        if (!valor.getStyle().contains("-fx-font-size")) {
+            valor.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
+        }
+
+        tarjeta.getChildren().addAll(lblEtiqueta, valor);
+        return tarjeta;
     }
 
-    private void construirFormulario() {
-        VBox tarjeta = new VBox(18);
-        tarjeta.getStyleClass().add("admin-tarjeta");
-        tarjeta.setPadding(new Insets(24, 28, 24, 28));
+    private VBox construirPanelFormulario() {
+        VBox tarjeta = new VBox(12);
+        tarjeta.setPadding(new Insets(16, 18, 18, 18));
+        tarjeta.setStyle(
+            "-fx-background-color: #FFFFFF; "
+            + "-fx-border-color: #B92620 #E6DDD0 #E6DDD0 #E6DDD0; "
+            + "-fx-border-width: 3 1 1 1; "
+            + "-fx-border-radius: 10; "
+            + "-fx-background-radius: 10; "
+            + "-fx-effect: dropshadow(gaussian, rgba(35, 20, 10, 0.04), 8, 0, 0, 2);"
+        );
 
-        Label subtituloTarjeta = new Label("Detalle del mesero");
-        subtituloTarjeta.setStyle("-fx-text-fill: #641418; -fx-font-weight: bold; -fx-font-size: 15px;");
+        lblTituloForm = new Label("Datos del mesero");
+        lblTituloForm.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 14.5px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
 
-        GridPane grid = new GridPane();
-        grid.setHgap(18);
-        grid.setVgap(14);
-        grid.setAlignment(Pos.CENTER_LEFT);
+        campoNombre = crearCampo("Nombre completo");
+        campoCorreo = crearCampo("mesero@antojados.com");
 
-        Label lblNombre = crearEtiqueta("Nombre:");
-        lblNombre.setMinWidth(85);
-        campoNombre = new TextField();
-        campoNombre.setPromptText("Nombre completo");
-        campoNombre.setPrefWidth(260);
-        campoNombre.getStyleClass().add("admin-campo");
-
-        Label lblCorreo = crearEtiqueta("Correo:");
-        lblCorreo.setMinWidth(85);
-        campoCorreo = new TextField();
-        campoCorreo.setPromptText("mesero@antojados.com");
-        campoCorreo.setPrefWidth(260);
-        campoCorreo.getStyleClass().add("admin-campo");
-
-        Label lblContrasena = crearEtiqueta("Contraseña:");
-        lblContrasena.setMinWidth(85);
         campoContrasena = new PasswordField();
         campoContrasena.setPromptText("Mínimo 6 caracteres");
-        campoContrasena.setPrefWidth(260);
-        campoContrasena.getStyleClass().add("admin-campo");
+        campoContrasena.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-padding: 7 10; -fx-background-radius: 6; -fx-border-color: #DCD3C6; -fx-border-radius: 6; -fx-background-color: #FFFFFF;");
 
-        Label lblSalario = crearEtiqueta("Salario:");
-        lblSalario.setMinWidth(85);
-        campoSalario = new TextField();
-        campoSalario.setPromptText("Ej: 1300000");
-        campoSalario.setPrefWidth(260);
-        campoSalario.getStyleClass().add("admin-campo");
+        campoSalario = crearCampo("Ej: 1300000");
 
-        chkActivo = new CheckBox("Cuenta activa");
+        chkActivo = new CheckBox("Cuenta activa en sistema");
         chkActivo.setSelected(true);
-        chkActivo.setStyle("-fx-text-fill: #641418; -fx-font-weight: bold; -fx-font-size: 13px;");
+        chkActivo.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12px; -fx-text-fill: #4A3C31;");
 
-        grid.add(lblNombre, 0, 0);
-        grid.add(campoNombre, 1, 0);
-        grid.add(lblCorreo, 2, 0);
-        grid.add(campoCorreo, 3, 0);
+        btnGuardar = new Button("Registrar mesero");
+        btnGuardar.setMaxWidth(Double.MAX_VALUE);
+        btnGuardar.setStyle("-fx-background-color: #B92620; -fx-text-fill: #FFFFFF; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
+        btnGuardar.setOnAction(e -> guardarOActualizar());
 
-        grid.add(lblContrasena, 0, 1);
-        grid.add(campoContrasena, 1, 1);
-        grid.add(lblSalario, 2, 1);
-        grid.add(campoSalario, 3, 1);
-
-        grid.add(chkActivo, 1, 2);
-
-        Button btnGuardar = new Button("Registrar mesero");
-        btnGuardar.setStyle("-fx-background-color: #c8332b; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px; -fx-background-radius: 22; -fx-padding: 10 24; -fx-cursor: hand;");
-        btnGuardar.setOnAction(e -> guardarMesero());
-
-        Button btnActualizar = new Button("Guardar cambios");
-        btnActualizar.getStyleClass().add("admin-boton-secundario");
-        btnActualizar.setOnAction(e -> actualizarMesero());
-
-        Button btnEliminar = new Button("Eliminar mesero");
-        btnEliminar.getStyleClass().add("admin-boton-secundario");
-        btnEliminar.setOnAction(e -> eliminarMesero());
-
-        Button btnLimpiar = new Button("Limpiar selección");
-        btnLimpiar.getStyleClass().add("admin-boton-secundario");
+        btnLimpiar = new Button("Limpiar campos");
+        btnLimpiar.setMaxWidth(Double.MAX_VALUE);
+        btnLimpiar.setStyle("-fx-background-color: #FAF6F0; -fx-text-fill: #4A3C31; -fx-border-color: #DCD3C6; -fx-border-radius: 8; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 8; -fx-cursor: hand;");
         btnLimpiar.setOnAction(e -> limpiarFormulario());
 
-        HBox botones = new HBox(12, btnGuardar, btnActualizar, btnEliminar, btnLimpiar);
-        botones.setAlignment(Pos.CENTER_LEFT);
-
-        tarjeta.getChildren().addAll(subtituloTarjeta, grid, botones);
-        getChildren().add(tarjeta);
+        tarjeta.getChildren().addAll(
+            lblTituloForm,
+            new VBox(3, crearEtiqueta("Nombre"), campoNombre),
+            new VBox(3, crearEtiqueta("Correo electrónico"), campoCorreo),
+            new VBox(3, crearEtiqueta("Contraseña"), campoContrasena),
+            new VBox(3, crearEtiqueta("Salario mensual"), campoSalario),
+            chkActivo,
+            new VBox(8, btnGuardar, btnLimpiar)
+        );
+        return tarjeta;
     }
 
-    private void construirTabla() {
-        VBox tarjetaTabla = new VBox(14);
-        tarjetaTabla.getStyleClass().add("admin-tarjeta");
-        tarjetaTabla.setPadding(new Insets(22, 26, 22, 26));
+    private VBox construirPanelTabla() {
+        VBox tarjeta = new VBox(12);
+        tarjeta.setPadding(new Insets(16, 18, 18, 18));
+        tarjeta.setStyle(
+            "-fx-background-color: #FFFFFF; "
+            + "-fx-border-color: #E6DDD0; "
+            + "-fx-border-width: 1; "
+            + "-fx-border-radius: 10; "
+            + "-fx-background-radius: 10; "
+            + "-fx-effect: dropshadow(gaussian, rgba(35, 20, 10, 0.04), 8, 0, 0, 2);"
+        );
 
+        VBox titulos = new VBox(2);
         Label tituloTabla = new Label("Meseros registrados");
-        tituloTabla.setStyle("-fx-text-fill: #641418; -fx-font-weight: bold; -fx-font-size: 15px;");
+        tituloTabla.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
+        Label subtituloTabla = new Label("Directorio de personal autorizado");
+        subtituloTabla.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12px; -fx-text-fill: #7C6A5B;");
+        titulos.getChildren().addAll(tituloTabla, subtituloTabla);
 
         tablaMeseros = new TableView<>(listaMeseros);
-        tablaMeseros.setPrefHeight(260);
+        VBox.setVgrow(tablaMeseros, Priority.ALWAYS);
         tablaMeseros.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tablaMeseros.getStyleClass().add("admin-tabla");
 
         TableColumn<Mesero, String> colId = new TableColumn<>("ID");
-        colId.setCellValueFactory(data -> new SimpleStringProperty(String.valueOf(data.getValue().getId())));
-        colId.setMaxWidth(80);
+        colId.setCellValueFactory(d -> new SimpleStringProperty("#" + d.getValue().getId()));
+        colId.setMaxWidth(60);
 
         TableColumn<Mesero, String> colNombre = new TableColumn<>("Nombre");
-        colNombre.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getNombre()));
+        colNombre.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getNombre()));
+        colNombre.setStyle("-fx-font-weight: bold;");
 
         TableColumn<Mesero, String> colCorreo = new TableColumn<>("Correo");
-        colCorreo.setCellValueFactory(data -> new SimpleStringProperty(
-                data.getValue().getUsuario() != null ? data.getValue().getUsuario().getCorreo() : ""
+        colCorreo.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().getUsuario() != null ? d.getValue().getUsuario().getCorreo() : ""
         ));
 
         TableColumn<Mesero, String> colSalario = new TableColumn<>("Salario");
-        colSalario.setCellValueFactory(data -> new SimpleStringProperty(
-                String.format("$%,.0f", data.getValue().getSalario())
+        colSalario.setCellValueFactory(d -> new SimpleStringProperty(
+                String.format("$%,.0f", d.getValue().getSalario())
         ));
 
-        TableColumn<Mesero, String> colEstado = new TableColumn<>("Cuenta");
-        colEstado.setCellValueFactory(data -> new SimpleStringProperty(
-                (data.getValue().getUsuario() != null && data.getValue().getUsuario().isActivo()) ? "Activa" : "Inactiva"
+        TableColumn<Mesero, Boolean> colEstado = new TableColumn<>("Cuenta");
+        colEstado.setCellValueFactory(d -> new SimpleObjectProperty<>(
+                d.getValue().getUsuario() != null && d.getValue().getUsuario().isActivo()
         ));
-
-        tablaMeseros.getColumns().addAll(colId, colNombre, colCorreo, colSalario, colEstado);
-
-        tablaMeseros.getSelectionModel().selectedItemProperty().addListener((obs, ant, sel) -> {
-            if (sel != null) {
-                meseroSeleccionado = sel;
-                campoNombre.setText(sel.getNombre());
-                campoSalario.setText(String.valueOf(sel.getSalario()));
-                if (sel.getUsuario() != null) {
-                    campoCorreo.setText(sel.getUsuario().getCorreo());
-                    campoContrasena.setText(sel.getUsuario().getContrasena());
-                    chkActivo.setSelected(sel.getUsuario().isActivo());
+        colEstado.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(Boolean activa, boolean empty) {
+                super.updateItem(activa, empty);
+                if (empty || activa == null) {
+                    setGraphic(null);
+                } else {
+                    Label pill = new Label(activa ? "Activa" : "Inactiva");
+                    pill.setStyle(
+                        (activa
+                            ? "-fx-background-color: #E2F3E8; -fx-text-fill: #1E7E3E;"
+                            : "-fx-background-color: #FBEAE8; -fx-text-fill: #B92620;")
+                        + " -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 3 9; -fx-background-radius: 6;"
+                    );
+                    setGraphic(pill);
                 }
             }
         });
 
-        tarjetaTabla.getChildren().addAll(tituloTabla, tablaMeseros);
-        getChildren().add(tarjetaTabla);
+        TableColumn<Mesero, Mesero> colAcciones = new TableColumn<>("Acciones");
+        colAcciones.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue()));
+        colAcciones.setMaxWidth(85);
+        colAcciones.setMinWidth(85);
+        colAcciones.setCellFactory(col -> new TableCell<>() {
+            private final Button btnEdit = new Button("", crearIconoSvg(SVG_EDITAR, 13, "#5A4B3F"));
+            private final Button btnDel = new Button("", crearIconoSvg(SVG_ELIMINAR, 13, "#B92620"));
+            private final HBox caja = new HBox(8, btnEdit, btnDel);
+
+            {
+                caja.setAlignment(Pos.CENTER);
+                btnEdit.setStyle("-fx-background-color: transparent; -fx-padding: 4; -fx-cursor: hand;");
+                btnDel.setStyle("-fx-background-color: transparent; -fx-padding: 4; -fx-cursor: hand;");
+                btnEdit.setOnAction(e -> { if (getItem() != null) seleccionarMesero(getItem()); });
+                btnDel.setOnAction(e -> { if (getItem() != null) confirmarEliminar(getItem()); });
+            }
+
+            @Override
+            protected void updateItem(Mesero item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty || item == null ? null : caja);
+            }
+        });
+
+        tablaMeseros.getColumns().addAll(colId, colNombre, colCorreo, colSalario, colEstado, colAcciones);
+        tablaMeseros.getSelectionModel().selectedItemProperty().addListener((obs, ant, sel) -> {
+            if (sel != null) seleccionarMesero(sel);
+        });
+
+        tarjeta.getChildren().addAll(titulos, tablaMeseros);
+        return tarjeta;
     }
 
-    private void guardarMesero() {
-        String nombre = campoNombre.getText() != null ? campoNombre.getText().trim() : "";
-        String correo = campoCorreo.getText() != null ? campoCorreo.getText().trim() : "";
-        String pass = campoContrasena.getText() != null ? campoContrasena.getText() : "";
-        String salarioTxt = campoSalario.getText() != null ? campoSalario.getText().trim() : "";
+    private void seleccionarMesero(Mesero sel) {
+        meseroSeleccionado = sel;
+        campoNombre.setText(sel.getNombre());
+        campoSalario.setText(String.format("%.0f", sel.getSalario()));
+        if (sel.getUsuario() != null) {
+            campoCorreo.setText(sel.getUsuario().getCorreo());
+            campoContrasena.setText(sel.getUsuario().getContrasena());
+            chkActivo.setSelected(sel.getUsuario().isActivo());
+        }
+        lblTituloForm.setText("Editando: " + sel.getNombre());
+        btnGuardar.setText("Actualizar mesero");
+        btnGuardar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
+    }
+
+    private void guardarOActualizar() {
+        String nombre = campoNombre.getText().trim();
+        String correo = campoCorreo.getText().trim();
+        String pass = campoContrasena.getText();
+        String salarioTxt = campoSalario.getText().trim();
 
         if (nombre.isEmpty() || correo.isEmpty() || pass.isEmpty() || salarioTxt.isEmpty()) {
             mostrarAlerta("Campos incompletos", "Completa nombre, correo, contraseña y salario del mesero.");
@@ -229,79 +322,67 @@ public class MeserosView extends VBox {
                 return;
             }
         } catch (NumberFormatException ex) {
-            mostrarAlerta("Salario inválido", "Ingresa un valor numérico válido para el salario.");
+            mostrarAlerta("Salario inválido", "Ingresa un valor numérico válido.");
             return;
         }
 
-        for (Mesero m : restaurante.getMeseros()) {
-            if (m.getUsuario() != null && m.getUsuario().getCorreo().equalsIgnoreCase(correo)) {
-                mostrarAlerta("Correo duplicado", "Ya existe un mesero con ese correo.");
-                return;
+        if (meseroSeleccionado != null) {
+            meseroSeleccionado.setNombre(nombre);
+            meseroSeleccionado.setSalario(salario);
+            int idUsuario = meseroSeleccionado.getUsuario() != null
+                    ? meseroSeleccionado.getUsuario().getId()
+                    : meseroSeleccionado.getId() + 100;
+            meseroSeleccionado.setUsuario(new Usuario(idUsuario, correo, pass, Rol.MESERO, chkActivo.isSelected()));
+            tablaMeseros.refresh();
+            mostrarAlerta("Mesero actualizado", "Los datos se actualizaron correctamente.");
+        } else {
+            for (Mesero m : restaurante.getMeseros()) {
+                if (m.getUsuario() != null && m.getUsuario().getCorreo().equalsIgnoreCase(correo)) {
+                    mostrarAlerta("Correo duplicado", "Ya existe un mesero con ese correo.");
+                    return;
+                }
             }
+            int nuevoId = restaurante.getMeseros().stream().mapToInt(Mesero::getId).max().orElse(0) + 1;
+            Usuario usuarioMesero = new Usuario(nuevoId + 100, correo, pass, Rol.MESERO, chkActivo.isSelected());
+            Mesero nuevoMesero = new Mesero(nuevoId, nombre, salario, usuarioMesero);
+            restaurante.getMeseros().add(nuevoMesero);
+            listaMeseros.add(nuevoMesero);
+            CorreoService.enviarBienvenidaMeseroAsync(correo, nombre, pass);
+            mostrarAlerta("Mesero registrado", "Mesero creado y correo de bienvenida enviado.");
         }
 
-        int nuevoId = restaurante.getMeseros().size() + 1;
-        Usuario usuarioMesero = new Usuario(nuevoId + 100, correo, pass, Rol.MESERO, chkActivo.isSelected());
-        Mesero nuevoMesero = new Mesero(nuevoId, nombre, salario, usuarioMesero);
-
-        restaurante.getMeseros().add(nuevoMesero);
-        persistencia.guardarDatos(restaurante);
-        listaMeseros.setAll(restaurante.getMeseros());
-
-        CorreoService.enviarBienvenidaMeseroAsync(correo, nombre, pass);
-
+        if (persistencia != null) persistencia.guardarDatos(restaurante);
+        actualizarMetricas();
         limpiarFormulario();
-        mostrarAlerta("Mesero registrado", "El mesero fue registrado y se envió su correo de bienvenida con sus credenciales.");
     }
 
-    private void actualizarMesero() {
-        if (meseroSeleccionado == null) {
-            mostrarAlerta("Sin selección", "Selecciona un mesero de la tabla para actualizarlo.");
-            return;
-        }
-        String nombre = campoNombre.getText() != null ? campoNombre.getText().trim() : "";
-        String correo = campoCorreo.getText() != null ? campoCorreo.getText().trim() : "";
-        String pass = campoContrasena.getText() != null ? campoContrasena.getText() : "";
-        String salarioTxt = campoSalario.getText() != null ? campoSalario.getText().trim() : "";
-
-        if (nombre.isEmpty() || correo.isEmpty() || pass.isEmpty() || salarioTxt.isEmpty()) {
-            mostrarAlerta("Campos incompletos", "Todos los campos son obligatorios.");
-            return;
-        }
-
-        double salario;
-        try {
-            salario = Double.parseDouble(salarioTxt);
-        } catch (NumberFormatException ex) {
-            mostrarAlerta("Salario inválido", "Ingresa un valor numérico válido para el salario.");
-            return;
-        }
-
-        meseroSeleccionado.setNombre(nombre);
-        meseroSeleccionado.setSalario(salario);
-
-        int idUsuario = (meseroSeleccionado.getUsuario() != null)
-                ? meseroSeleccionado.getUsuario().getId()
-                : meseroSeleccionado.getId() + 100;
-        meseroSeleccionado.setUsuario(
-                new Usuario(idUsuario, correo, pass, Rol.MESERO, chkActivo.isSelected())
-        );
-
-        persistencia.guardarDatos(restaurante);
-        tablaMeseros.refresh();
-        limpiarFormulario();
-        mostrarAlerta("Mesero actualizado", "Los datos del mesero se actualizaron correctamente.");
+    private void confirmarEliminar(Mesero m) {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Eliminar mesero");
+        confirm.setHeaderText(null);
+        confirm.setContentText("¿Eliminar a " + m.getNombre() + " del sistema?");
+        confirm.showAndWait().ifPresent(res -> {
+            if (res == ButtonType.OK) {
+                restaurante.getMeseros().remove(m);
+                listaMeseros.remove(m);
+                if (persistencia != null) persistencia.guardarDatos(restaurante);
+                actualizarMetricas();
+                if (meseroSeleccionado == m) limpiarFormulario();
+            }
+        });
     }
 
-    private void eliminarMesero() {
-        if (meseroSeleccionado == null) {
-            mostrarAlerta("Sin selección", "Selecciona un mesero de la tabla para eliminarlo.");
-            return;
+    private void actualizarMetricas() {
+        List<Mesero> lista = restaurante.getMeseros();
+        int activos = 0;
+        double nomina = 0;
+        for (Mesero m : lista) {
+            if (m.getUsuario() != null && m.getUsuario().isActivo()) activos++;
+            nomina += m.getSalario();
         }
-        restaurante.getMeseros().remove(meseroSeleccionado);
-        persistencia.guardarDatos(restaurante);
-        listaMeseros.setAll(restaurante.getMeseros());
-        limpiarFormulario();
+        lblTotalMeserosVal.setText(lista.size() + " Meseros");
+        lblActivosVal.setText(activos + " Activos");
+        lblNominaVal.setText(String.format("$%,.0f", nomina));
     }
 
     private void limpiarFormulario() {
@@ -311,7 +392,33 @@ public class MeserosView extends VBox {
         campoContrasena.clear();
         campoSalario.clear();
         chkActivo.setSelected(true);
+        lblTituloForm.setText("Datos del mesero");
+        btnGuardar.setText("Registrar mesero");
+        btnGuardar.setStyle("-fx-background-color: #B92620; -fx-text-fill: #FFFFFF; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
         tablaMeseros.getSelectionModel().clearSelection();
+    }
+
+    private Label crearEtiqueta(String texto) {
+        Label lbl = new Label(texto);
+        lbl.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11.5px; -fx-font-weight: 600; -fx-text-fill: #5A4B3F;");
+        return lbl;
+    }
+
+    private TextField crearCampo(String prompt) {
+        TextField tf = new TextField();
+        tf.setPromptText(prompt);
+        tf.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-padding: 7 10; -fx-background-radius: 6; -fx-border-color: #DCD3C6; -fx-border-radius: 6; -fx-background-color: #FFFFFF;");
+        return tf;
+    }
+
+    private SVGPath crearIconoSvg(String pathData, double tamano, String colorHex) {
+        SVGPath svg = new SVGPath();
+        svg.setContent(pathData);
+        svg.setFill(Color.web(colorHex));
+        double escala = tamano / 24.0;
+        svg.setScaleX(escala);
+        svg.setScaleY(escala);
+        return svg;
     }
 
     private void mostrarAlerta(String titulo, String mensaje) {

@@ -15,6 +15,7 @@ import java.util.List;
 public class Restaurante implements Serializable
 {
     //Atributos
+    private static final long serialVersionUID = 1L;
     private String nombre;
     private Menu menu;
     private List<Mesa> mesas;

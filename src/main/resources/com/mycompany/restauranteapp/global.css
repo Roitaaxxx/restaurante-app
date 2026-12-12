@@ -1,8 +1,208 @@
-/*
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to edit this template
-*/
-/* 
-    Created on : 16/11/2026, 9:58:04 p. m.
-    Author     : roita
-*/
+/* ===================================== */
+/* ESTILOS GENERALES Y PANEL ADMINISTRADOR */
+/* ===================================== */
+
+.root {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-background-color: #FAF6F0;
+}
+
+.admin-root, .admin-contenido {
+    -fx-background-color: #FAF6F0;
+}
+
+/* ===================================== */
+/* BARRA LATERAL CREMA CÁLIDA            */
+/* ===================================== */
+
+.admin-sidebar {
+    -fx-background-color: #F3ECE1;
+    -fx-border-color: transparent #E6DDD0 transparent transparent;
+    -fx-border-width: 1;
+}
+
+.admin-logo {
+    -fx-font-family: "Spicy Sauce", "Segoe UI", sans-serif;
+    -fx-text-fill: #2B1E19;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.admin-eslogan {
+    -fx-text-fill: #6E5849;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.admin-titulo-menu {
+    -fx-text-fill: #8C7765;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 0 6 8;
+}
+
+.admin-menu-boton {
+    -fx-background-color: transparent;
+    -fx-text-fill: #2B1E19;
+    -fx-font-size: 13px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 9 14;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.admin-menu-boton:hover {
+    -fx-background-color: rgba(185, 38, 32, 0.08);
+}
+
+.admin-menu-activo {
+    -fx-background-color: #B92620;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-effect: dropshadow(three-pass-box, rgba(185, 38, 32, 0.25), 6, 0, 0, 2);
+}
+
+.admin-boton-cerrar {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E6DDD0;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: #2B1E19;
+    -fx-font-weight: bold;
+    -fx-padding: 8 14;
+    -fx-cursor: hand;
+}
+
+.admin-boton-cerrar:hover {
+    -fx-background-color: #B92620;
+    -fx-border-color: #B92620;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* ===================================== */
+/* TARJETAS Y ENCABEZADOS                */
+/* ===================================== */
+
+.admin-tarjeta {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E6DDD0;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(three-pass-box, rgba(31, 26, 23, 0.06), 10, 0, 0, 3);
+}
+
+.admin-titulo-principal {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1F1A17;
+}
+
+.admin-subtitulo {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1F1A17;
+}
+
+.admin-descripcion {
+    -fx-font-size: 13px;
+    -fx-text-fill: #6E5849;
+}
+
+/* ===================================== */
+/* BOTONES DE ACCIÓN                     */
+/* ===================================== */
+
+.admin-boton-principal {
+    -fx-background-color: #B92620;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+}
+
+.admin-boton-principal:hover {
+    -fx-background-color: #9E1B16;
+}
+
+.admin-boton-secundario {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #C99B42;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: #8C130D;
+    -fx-font-weight: bold;
+    -fx-padding: 9 18;
+    -fx-cursor: hand;
+}
+
+.admin-boton-secundario:hover {
+    -fx-background-color: #FAF2E8;
+}
+
+/* ===================================== */
+/* FORMULARIOS Y TABLAS                  */
+/* ===================================== */
+
+.admin-root .form-label {
+    -fx-text-fill: #4A352D;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.admin-root .text-field,
+.admin-root .combo-box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E6DDD0;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: #1F1A17;
+    -fx-padding: 8 12;
+}
+
+.admin-root .text-field:focused,
+.admin-root .combo-box:focused {
+    -fx-border-color: #B92620;
+}
+
+.admin-root .table-view {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10;
+    -fx-border-color: #E6DDD0;
+    -fx-border-radius: 10;
+}
+
+.admin-root .table-view .column-header {
+    -fx-background-color: #FAF6F0;
+    -fx-border-color: transparent transparent #E6DDD0 transparent;
+    -fx-padding: 8 10;
+}
+
+.admin-root .table-view .column-header .label {
+    -fx-text-fill: #6E5849;
+    -fx-font-weight: bold;
+}
+
+.admin-root .table-row-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #F2ECE1 transparent;
+}
+
+.admin-root .table-row-cell:selected {
+    -fx-background-color: #FBECE8;
+}
+
+.admin-root .table-row-cell:selected .table-cell {
+    -fx-text-fill: #8C130D;
+    -fx-font-weight: bold;
+}
+
+.admin-root .table-cell {
+    -fx-text-fill: #1F1A17;
+    -fx-padding: 8 10;
+}

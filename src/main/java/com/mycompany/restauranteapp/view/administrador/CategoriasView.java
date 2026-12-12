@@ -8,15 +8,19 @@ package com.mycompany.restauranteapp.view.administrador;
 import com.mycompany.restauranteapp.model.ArchivoPersistencia;
 import com.mycompany.restauranteapp.model.Categoria;
 import com.mycompany.restauranteapp.model.Restaurante;
-import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.SVGPath;
 
 public class CategoriasView extends VBox {
 
@@ -24,204 +28,382 @@ public class CategoriasView extends VBox {
     private final ArchivoPersistencia persistencia;
     private final ObservableList<Categoria> datosTabla;
 
-    private TableView<Categoria> tablaCategorias;
+    private Label lblTotalCatVal;
+    private Label lblTotalPlatosVal;
+
+    private Label lblTituloForm;
     private TextField campoNombre;
     private TextField campoDescripcion;
-    private TextField campoRutaImagen;
-    private Categoria categoriaSeleccionada;
+    private SelectorImagen selectorImagen;
+    private Button btnGuardar;
+
+    private TableView<Categoria> tablaCategorias;
+    private Categoria categoriaSeleccionada = null;
+
+    private static final String SVG_EDITAR = "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.995.995 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
+    private static final String SVG_ELIMINAR = "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z";
 
     public CategoriasView(Restaurante restaurante, ArchivoPersistencia persistencia) {
         this.restaurante = restaurante;
         this.persistencia = persistencia;
         this.datosTabla = FXCollections.observableArrayList(restaurante.getMenu().consultarCategorias());
 
-        setSpacing(20);
-        setPadding(new Insets(40));
+        setSpacing(16);
+        setPadding(new Insets(14, 24, 24, 24));
+        setMinWidth(0);
+        setMaxWidth(Double.MAX_VALUE);
+        setStyle("-fx-background-color: #FAF6F0;");
 
-        construirEncabezado();
-        construirFormulario();
-        construirTabla();
+        construirCabeceraYMetricas();
+
+        GridPane cuerpo = new GridPane();
+        cuerpo.setHgap(16);
+        cuerpo.setMinWidth(0);
+        cuerpo.setMaxWidth(Double.MAX_VALUE);
+        VBox.setVgrow(cuerpo, Priority.ALWAYS);
+
+        ColumnConstraints colIzq = new ColumnConstraints();
+        colIzq.setPercentWidth(36);
+        colIzq.setMinWidth(0);
+
+        ColumnConstraints colDer = new ColumnConstraints();
+        colDer.setPercentWidth(64);
+        colDer.setMinWidth(0);
+
+        cuerpo.getColumnConstraints().addAll(colIzq, colDer);
+        cuerpo.add(construirPanelFormulario(), 0, 0);
+        cuerpo.add(construirPanelTabla(), 1, 0);
+
+        getChildren().add(cuerpo);
+        actualizarMetricas();
     }
 
-    private void construirEncabezado() {
-        Label titulo = new Label("Gestión de categorías");
-        titulo.getStyleClass().add("admin-titulo-principal");
+    private void construirCabeceraYMetricas() {
+        VBox textos = new VBox(4);
+        Label titulo = new Label("Gestión de Categorías");
+        titulo.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
 
-        Label descripcion = new Label("Organiza las secciones principales de la carta de Antojados.");
-        descripcion.getStyleClass().add("admin-descripcion");
+        Label descripcion = new Label("Organiza las secciones principales de la carta de Antojados");
+        descripcion.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12.5px; -fx-text-fill: #6E5849;");
+        textos.getChildren().addAll(titulo, descripcion);
 
-        getChildren().addAll(titulo, descripcion);
+        Region espaciador = new Region();
+        HBox.setHgrow(espaciador, Priority.ALWAYS);
+
+        HBox kpis = new HBox(12);
+        kpis.setAlignment(Pos.CENTER_RIGHT);
+
+        lblTotalCatVal = new Label("0 Secciones");
+        kpis.getChildren().add(crearTarjetaKpi("Categorías", lblTotalCatVal));
+
+        lblTotalPlatosVal = new Label("0 Platos");
+        lblTotalPlatosVal.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #B57F1E;");
+        kpis.getChildren().add(crearTarjetaKpi("Productos en Carta", lblTotalPlatosVal));
+
+        HBox filaArriba = new HBox(textos, espaciador, kpis);
+        filaArriba.setAlignment(Pos.CENTER_LEFT);
+        getChildren().add(filaArriba);
     }
 
-    private void construirFormulario() {
-        Label tituloFormulario = new Label("Datos de la categoría");
-        tituloFormulario.getStyleClass().add("admin-subtitulo");
+    private VBox crearTarjetaKpi(String etiqueta, Label valor) {
+        VBox tarjeta = new VBox(3);
+        tarjeta.setPrefWidth(145);
+        tarjeta.setPadding(new Insets(8, 12, 10, 12));
+        tarjeta.setStyle(
+            "-fx-background-color: #FFFFFF; "
+            + "-fx-border-color: #B92620 #E6DDD0 #E6DDD0 #E6DDD0; "
+            + "-fx-border-width: 3 1 1 1; "
+            + "-fx-border-radius: 8; "
+            + "-fx-background-radius: 8; "
+            + "-fx-effect: dropshadow(gaussian, rgba(35, 20, 10, 0.03), 6, 0, 0, 1);"
+        );
 
-        campoNombre = new TextField();
-        campoNombre.setPromptText("Ej: Hamburguesas");
-        campoNombre.setPrefWidth(250);
+        Label lblEtiqueta = new Label(etiqueta);
+        lblEtiqueta.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11px; -fx-text-fill: #6E5849;");
 
-        campoDescripcion = new TextField();
-        campoDescripcion.setPromptText("Breve descripción de la categoría");
-        campoDescripcion.setPrefWidth(320);
+        if (!valor.getStyle().contains("-fx-font-size")) {
+            valor.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
+        }
 
-        campoRutaImagen = new TextField();
-        campoRutaImagen.setPromptText("/com/mycompany/restauranteapp/images/hamburguesa-1.png");
-        campoRutaImagen.setPrefWidth(320);
+        tarjeta.getChildren().addAll(lblEtiqueta, valor);
+        return tarjeta;
+    }
 
-        GridPane grid = new GridPane();
-        grid.setHgap(16);
-        grid.setVgap(12);
+    private VBox construirPanelFormulario() {
+        VBox tarjeta = new VBox(12);
+        tarjeta.setPadding(new Insets(16, 18, 18, 18));
+        tarjeta.setStyle(
+            "-fx-background-color: #FFFFFF; "
+            + "-fx-border-color: #B92620 #E6DDD0 #E6DDD0 #E6DDD0; "
+            + "-fx-border-width: 3 1 1 1; "
+            + "-fx-border-radius: 10; "
+            + "-fx-background-radius: 10; "
+            + "-fx-effect: dropshadow(gaussian, rgba(35, 20, 10, 0.04), 8, 0, 0, 2);"
+        );
 
-        Label lblNombre = new Label("Nombre:");
-        lblNombre.getStyleClass().add("form-label");
-        Label lblDesc = new Label("Descripción:");
-        lblDesc.getStyleClass().add("form-label");
-        Label lblImg = new Label("Ruta imagen:");
-        lblImg.getStyleClass().add("form-label");
+        lblTituloForm = new Label("Datos de la categoría");
+        lblTituloForm.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 14.5px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
 
-        grid.add(lblNombre, 0, 0);
-        grid.add(campoNombre, 1, 0);
-        grid.add(lblDesc, 2, 0);
-        grid.add(campoDescripcion, 3, 0);
-        grid.add(lblImg, 0, 1);
-        grid.add(campoRutaImagen, 1, 1, 3, 1);
+        campoNombre = crearCampo("Ej: Hamburguesas");
+        campoDescripcion = crearCampo("Breve descripción de la sección");
 
-        Button btnAgregar = new Button("Agregar categoría");
-        btnAgregar.getStyleClass().add("admin-boton-principal");
-        btnAgregar.setOnAction(e -> agregarCategoria());
+        selectorImagen = new SelectorImagen("categorias");
+        selectorImagen.setMaxWidth(Double.MAX_VALUE);
 
-        Button btnModificar = new Button("Guardar cambios");
-        btnModificar.getStyleClass().add("admin-boton-secundario");
-        btnModificar.setOnAction(e -> modificarCategoria());
+        campoNombre.textProperty().addListener((obs, ant, nuevoTexto) -> selectorImagen.filtrarSugerencias(nuevoTexto));
 
-        Button btnEliminar = new Button("Eliminar");
-        btnEliminar.getStyleClass().add("admin-boton-secundario");
-        btnEliminar.setOnAction(e -> eliminarCategoria());
+        btnGuardar = new Button("Agregar categoría");
+        btnGuardar.setMaxWidth(Double.MAX_VALUE);
+        btnGuardar.setStyle("-fx-background-color: #B92620; -fx-text-fill: #FFFFFF; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
+        btnGuardar.setOnAction(e -> guardarOActualizar());
 
-        Button btnLimpiar = new Button("Limpiar");
-        btnLimpiar.getStyleClass().add("admin-boton-secundario");
+        Button btnLimpiar = new Button("Limpiar campos");
+        btnLimpiar.setMaxWidth(Double.MAX_VALUE);
+        btnLimpiar.setStyle("-fx-background-color: #FAF6F0; -fx-text-fill: #4A3C31; -fx-border-color: #DCD3C6; -fx-border-radius: 8; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 8; -fx-cursor: hand;");
         btnLimpiar.setOnAction(e -> limpiarCampos());
 
-        HBox botones = new HBox(10, btnAgregar, btnModificar, btnEliminar, btnLimpiar);
-
-        VBox tarjetaForm = new VBox(15, tituloFormulario, grid, botones);
-        tarjetaForm.getStyleClass().add("admin-tarjeta");
-        tarjetaForm.setPadding(new Insets(22));
-
-        getChildren().add(tarjetaForm);
+        tarjeta.getChildren().addAll(
+            lblTituloForm,
+            new VBox(3, crearEtiqueta("Nombre de categoría"), campoNombre),
+            new VBox(3, crearEtiqueta("Descripción"), campoDescripcion),
+            new VBox(3, crearEtiqueta("Imagen representativa"), selectorImagen),
+            new VBox(8, btnGuardar, btnLimpiar)
+        );
+        return tarjeta;
     }
 
-    private void construirTabla() {
+    private VBox construirPanelTabla() {
+        VBox tarjeta = new VBox(12);
+        tarjeta.setPadding(new Insets(16, 18, 18, 18));
+        tarjeta.setStyle(
+            "-fx-background-color: #FFFFFF; "
+            + "-fx-border-color: #E6DDD0; "
+            + "-fx-border-width: 1; "
+            + "-fx-border-radius: 10; "
+            + "-fx-background-radius: 10; "
+            + "-fx-effect: dropshadow(gaussian, rgba(35, 20, 10, 0.04), 8, 0, 0, 2);"
+        );
+
+        VBox titulos = new VBox(2);
         Label tituloTabla = new Label("Categorías registradas");
-        tituloTabla.getStyleClass().add("admin-subtitulo");
+        tituloTabla.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
+        Label subtituloTabla = new Label("Secciones visibles en el menú digital");
+        subtituloTabla.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12px; -fx-text-fill: #7C6A5B;");
+        titulos.getChildren().addAll(tituloTabla, subtituloTabla);
 
         tablaCategorias = new TableView<>(datosTabla);
-        tablaCategorias.setPrefHeight(280);
+        VBox.setVgrow(tablaCategorias, Priority.ALWAYS);
+        tablaCategorias.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        TableColumn<Categoria, String> colNombre = new TableColumn<>("Categoría");
-        colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
-        colNombre.setPrefWidth(200);
+        TableColumn<Categoria, Categoria> colCategoria = new TableColumn<>("Categoría");
+        colCategoria.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue()));
+        colCategoria.setCellFactory(col -> new TableCell<>() {
+            private final HBox caja = new HBox(10);
+            private final StackPane thumb = new StackPane();
+            private final ImageView iv = new ImageView();
+            private final Label ini = new Label();
+            private final Label lblNom = new Label();
 
-        TableColumn<Categoria, String> colDesc = new TableColumn<>("Descripción");
-        colDesc.setCellValueFactory(new PropertyValueFactory<>("descripcion"));
-        colDesc.setPrefWidth(340);
+            {
+                caja.setAlignment(Pos.CENTER_LEFT);
+                thumb.setPrefSize(36, 36);
+                thumb.setMinSize(36, 36);
+                thumb.setMaxSize(36, 36);
+                thumb.setStyle("-fx-background-color: #EFE7DA; -fx-background-radius: 8;");
 
-        TableColumn<Categoria, Number> colCant = new TableColumn<>("Productos");
-        colCant.setCellValueFactory(cell -> new SimpleIntegerProperty(cell.getValue().consultarProductos().size()));
-        colCant.setPrefWidth(120);
+                iv.setFitWidth(36);
+                iv.setFitHeight(36);
+                iv.setPreserveRatio(false);
+                Rectangle clip = new Rectangle(36, 36);
+                clip.setArcWidth(12);
+                clip.setArcHeight(12);
+                iv.setClip(clip);
 
-        tablaCategorias.getColumns().addAll(colNombre, colDesc, colCant);
+                ini.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #8C130D;");
+                lblNom.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #2B1E16;");
+                caja.getChildren().addAll(thumb, lblNom);
+            }
 
-        tablaCategorias.getSelectionModel().selectedItemProperty().addListener((obs, ant, sel) -> {
-            if (sel != null) {
-                categoriaSeleccionada = sel;
-                campoNombre.setText(sel.getNombre());
-                campoDescripcion.setText(sel.getDescripcion());
-                campoRutaImagen.setText(sel.getRutaImagen());
+            @Override
+            protected void updateItem(Categoria cat, boolean empty) {
+                super.updateItem(cat, empty);
+                if (empty || cat == null) {
+                    setGraphic(null);
+                } else {
+                    thumb.getChildren().clear();
+                    Image img = SelectorImagen.cargarImagenCompatible(cat.getRutaImagen());
+                    if (img != null) {
+                        iv.setImage(img);
+                        thumb.getChildren().add(iv);
+                    } else {
+                        ini.setText(cat.getNombre() != null && !cat.getNombre().isEmpty()
+                                ? cat.getNombre().substring(0, 1).toUpperCase() : "C");
+                        thumb.getChildren().add(ini);
+                    }
+                    lblNom.setText(cat.getNombre());
+                    setGraphic(caja);
+                }
             }
         });
 
-        VBox tarjetaTabla = new VBox(12, tituloTabla, tablaCategorias);
-        tarjetaTabla.getStyleClass().add("admin-tarjeta");
-        tarjetaTabla.setPadding(new Insets(22));
+        TableColumn<Categoria, String> colDesc = new TableColumn<>("Descripción");
+        colDesc.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDescripcion()));
 
-        getChildren().add(tarjetaTabla);
+        TableColumn<Categoria, Integer> colCant = new TableColumn<>("Productos");
+        colCant.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().consultarProductos().size()));
+        colCant.setMaxWidth(110);
+        colCant.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(Integer cant, boolean empty) {
+                super.updateItem(cant, empty);
+                if (empty || cant == null) {
+                    setGraphic(null);
+                } else {
+                    Label pill = new Label(cant + " items");
+                    pill.setStyle("-fx-background-color: #FDF3E2; -fx-text-fill: #B57F1E; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 3 9; -fx-background-radius: 6;");
+                    setGraphic(pill);
+                }
+            }
+        });
+
+        TableColumn<Categoria, Categoria> colAcciones = new TableColumn<>("Acciones");
+        colAcciones.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue()));
+        colAcciones.setMaxWidth(85);
+        colAcciones.setMinWidth(85);
+        colAcciones.setCellFactory(col -> new TableCell<>() {
+            private final Button btnEdit = new Button("", crearIconoSvg(SVG_EDITAR, 13, "#5A4B3F"));
+            private final Button btnDel = new Button("", crearIconoSvg(SVG_ELIMINAR, 13, "#B92620"));
+            private final HBox caja = new HBox(8, btnEdit, btnDel);
+
+            {
+                caja.setAlignment(Pos.CENTER);
+                btnEdit.setStyle("-fx-background-color: transparent; -fx-padding: 4; -fx-cursor: hand;");
+                btnDel.setStyle("-fx-background-color: transparent; -fx-padding: 4; -fx-cursor: hand;");
+                btnEdit.setOnAction(e -> { if (getItem() != null) seleccionarCategoria(getItem()); });
+                btnDel.setOnAction(e -> { if (getItem() != null) confirmarEliminar(getItem()); });
+            }
+
+            @Override
+            protected void updateItem(Categoria item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty || item == null ? null : caja);
+            }
+        });
+
+        tablaCategorias.getColumns().addAll(colCategoria, colDesc, colCant, colAcciones);
+        tablaCategorias.getSelectionModel().selectedItemProperty().addListener((obs, ant, sel) -> {
+            if (sel != null) seleccionarCategoria(sel);
+        });
+
+        tarjeta.getChildren().addAll(titulos, tablaCategorias);
+        return tarjeta;
     }
 
-    private void agregarCategoria() {
+    private void seleccionarCategoria(Categoria sel) {
+        categoriaSeleccionada = sel;
+        campoNombre.setText(sel.getNombre());
+        campoDescripcion.setText(sel.getDescripcion());
+        selectorImagen.setRutaImagen(sel.getRutaImagen());
+
+        lblTituloForm.setText("Editando: " + sel.getNombre());
+        btnGuardar.setText("Actualizar categoría");
+        btnGuardar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
+    }
+
+    private void guardarOActualizar() {
         String nombre = campoNombre.getText().trim();
         String desc = campoDescripcion.getText().trim();
-        String ruta = campoRutaImagen.getText().trim();
+        String ruta = selectorImagen.getRutaImagen().trim();
 
         if (nombre.isEmpty() || desc.isEmpty()) {
             mostrarMensaje("Completa al menos el nombre y la descripción.");
             return;
         }
-        if (restaurante.getMenu().buscarCategoria(nombre) != null) {
-            mostrarMensaje("Ya existe una categoría con ese nombre.");
-            return;
+
+        if (categoriaSeleccionada != null) {
+            Categoria existente = restaurante.getMenu().buscarCategoria(nombre);
+            if (existente != null && existente != categoriaSeleccionada) {
+                mostrarMensaje("Ya existe otra categoría con ese nombre.");
+                return;
+            }
+            categoriaSeleccionada.setNombre(nombre);
+            categoriaSeleccionada.setDescripcion(desc);
+            categoriaSeleccionada.setRutaImagen(ruta);
+            tablaCategorias.refresh();
+            mostrarMensaje("Categoría actualizada correctamente.");
+        } else {
+            if (restaurante.getMenu().buscarCategoria(nombre) != null) {
+                mostrarMensaje("Ya existe una categoría con ese nombre.");
+                return;
+            }
+            Categoria nueva = new Categoria(nombre, desc, ruta);
+            restaurante.getMenu().agregarCategoria(nueva);
+            datosTabla.add(nueva);
+            mostrarMensaje("Categoría creada correctamente.");
         }
 
-        Categoria nueva = new Categoria(nombre, desc, ruta);
-        restaurante.getMenu().agregarCategoria(nueva);
-        datosTabla.add(nueva);
-        guardarCambios();
+        if (persistencia != null) persistencia.guardarDatos(restaurante);
+        actualizarMetricas();
         limpiarCampos();
     }
 
-    private void modificarCategoria() {
-        if (categoriaSeleccionada == null) {
-            mostrarMensaje("Selecciona una categoría de la tabla.");
-            return;
-        }
-        String nombre = campoNombre.getText().trim();
-        String desc = campoDescripcion.getText().trim();
-        String ruta = campoRutaImagen.getText().trim();
-
-        if (nombre.isEmpty() || desc.isEmpty()) {
-            mostrarMensaje("Completa el nombre y la descripción.");
-            return;
-        }
-
-        Categoria existente = restaurante.getMenu().buscarCategoria(nombre);
-        if (existente != null && existente != categoriaSeleccionada) {
-            mostrarMensaje("Ya existe otra categoría con ese nombre.");
-            return;
-        }
-
-        categoriaSeleccionada.setNombre(nombre);
-        categoriaSeleccionada.setDescripcion(desc);
-        categoriaSeleccionada.setRutaImagen(ruta);
-
-        tablaCategorias.refresh();
-        guardarCambios();
-        limpiarCampos();
+    private void confirmarEliminar(Categoria c) {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Eliminar categoría");
+        confirm.setHeaderText(null);
+        confirm.setContentText("¿Eliminar la categoría '" + c.getNombre() + "'?");
+        confirm.showAndWait().ifPresent(res -> {
+            if (res == ButtonType.OK) {
+                restaurante.getMenu().eliminarCategoria(c);
+                datosTabla.remove(c);
+                if (persistencia != null) persistencia.guardarDatos(restaurante);
+                actualizarMetricas();
+                if (categoriaSeleccionada == c) limpiarCampos();
+            }
+        });
     }
 
-    private void eliminarCategoria() {
-        if (categoriaSeleccionada == null) {
-            mostrarMensaje("Selecciona una categoría de la tabla.");
-            return;
+    private void actualizarMetricas() {
+        int totalPlatos = 0;
+        for (Categoria c : datosTabla) {
+            totalPlatos += c.consultarProductos().size();
         }
-        restaurante.getMenu().eliminarCategoria(categoriaSeleccionada);
-        datosTabla.remove(categoriaSeleccionada);
-        guardarCambios();
-        limpiarCampos();
-    }
-
-    private void guardarCambios() {
-        if (persistencia != null) {
-            persistencia.guardarDatos(restaurante);
-        }
+        lblTotalCatVal.setText(datosTabla.size() + " Secciones");
+        lblTotalPlatosVal.setText(totalPlatos + " Platos");
     }
 
     private void limpiarCampos() {
+        categoriaSeleccionada = null;
         campoNombre.clear();
         campoDescripcion.clear();
-        campoRutaImagen.clear();
+        selectorImagen.setRutaImagen("");
+        lblTituloForm.setText("Datos de la categoría");
+        btnGuardar.setText("Agregar categoría");
+        btnGuardar.setStyle("-fx-background-color: #B92620; -fx-text-fill: #FFFFFF; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
         tablaCategorias.getSelectionModel().clearSelection();
-        categoriaSeleccionada = null;
+    }
+
+    private Label crearEtiqueta(String texto) {
+        Label lbl = new Label(texto);
+        lbl.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11.5px; -fx-font-weight: 600; -fx-text-fill: #5A4B3F;");
+        return lbl;
+    }
+
+    private TextField crearCampo(String prompt) {
+        TextField tf = new TextField();
+        tf.setPromptText(prompt);
+        tf.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-padding: 7 10; -fx-background-radius: 6; -fx-border-color: #DCD3C6; -fx-border-radius: 6; -fx-background-color: #FFFFFF;");
+        return tf;
+    }
+
+    private SVGPath crearIconoSvg(String pathData, double tamano, String colorHex) {
+        SVGPath svg = new SVGPath();
+        svg.setContent(pathData);
+        svg.setFill(Color.web(colorHex));
+        double escala = tamano / 24.0;
+        svg.setScaleX(escala);
+        svg.setScaleY(escala);
+        return svg;
     }
 
     private void mostrarMensaje(String msg) {
@@ -232,3 +414,4 @@ public class CategoriasView extends VBox {
         alerta.showAndWait();
     }
 }
+

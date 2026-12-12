@@ -11,6 +11,7 @@ import java.io.Serializable;
  * @author LaMar
  */
 public class Mesero implements Serializable {
+    private static final long serialVersionUID = 1L;
     private int id;
     private String nombre;
     private double salario;
