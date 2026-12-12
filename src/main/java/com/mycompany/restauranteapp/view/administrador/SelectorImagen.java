@@ -38,8 +38,8 @@ public class SelectorImagen extends VBox {
     private static final String CARPETA_LOCAL = "imagenes_app";
     private final String subcarpeta;
     private final ImageView vistaPrevia = new ImageView();
-    private final Label lblEstado = new Label("Arrastra una foto, pégala (Ctrl+V), examina tu PC o elige una sugerencia");
-    private final HBox contenedorSugerencias = new HBox(8);
+    private final Label lblEstado = new Label("Arrastra una foto, pégala (Ctrl+V), examina o elige una sugerencia");
+    private final HBox contenedorSugerencias = new HBox(6);
     private String rutaImagenActual = "";
 
     private static final Map<String, String> SUGERENCIAS = new LinkedHashMap<>();
@@ -54,48 +54,69 @@ public class SelectorImagen extends VBox {
     public SelectorImagen(String subcarpeta) {
         this.subcarpeta = subcarpeta;
 
-        setSpacing(10);
+        setSpacing(8);
         setAlignment(Pos.CENTER);
-        setPadding(new Insets(12));
+        setPadding(new Insets(10));
         setStyle(
-            "-fx-background-color: #16100d;" +
-            "-fx-border-color: #c99b42;" +
+            "-fx-background-color: #FAF6F0;" +
+            "-fx-border-color: #C99B42;" +
             "-fx-border-style: dashed;" +
-            "-fx-border-width: 1.5;" +
-            "-fx-border-radius: 10;" +
-            "-fx-background-radius: 10;"
+            "-fx-border-width: 1.2;" +
+            "-fx-border-radius: 8;" +
+            "-fx-background-radius: 8;"
         );
         setFocusTraversable(true);
 
-        vistaPrevia.setFitWidth(200);
-        vistaPrevia.setFitHeight(120);
+        vistaPrevia.setFitWidth(160);
+        vistaPrevia.setFitHeight(85);
         vistaPrevia.setPreserveRatio(true);
 
-        lblEstado.setStyle("-fx-text-fill: #cbb692; -fx-font-size: 12px;");
+        lblEstado.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-text-fill: #6E5849; -fx-font-size: 11px;");
         lblEstado.setWrapText(true);
+        lblEstado.setAlignment(Pos.CENTER);
 
         Button btnExaminar = new Button("Examinar PC");
-        btnExaminar.setStyle("-fx-background-color: #c99b42; -fx-text-fill: #120d0a; -fx-font-weight: bold; -fx-cursor: hand;");
+        btnExaminar.setStyle(
+            "-fx-background-color: #C99B42;" +
+            "-fx-text-fill: #1F1A17;" +
+            "-fx-font-family: 'Segoe UI', sans-serif;" +
+            "-fx-font-size: 11.5px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-background-radius: 6;" +
+            "-fx-padding: 5 10;" +
+            "-fx-cursor: hand;"
+        );
         btnExaminar.setOnAction(e -> seleccionarDesdeExplorador());
 
         Button btnPegar = new Button("Pegar (Ctrl+V)");
-        btnPegar.setStyle("-fx-background-color: #2b2019; -fx-text-fill: #f3e6cf; -fx-border-color: #c99b42; -fx-cursor: hand;");
+        btnPegar.setStyle(
+            "-fx-background-color: #FFFFFF;" +
+            "-fx-text-fill: #4A3C31;" +
+            "-fx-font-family: 'Segoe UI', sans-serif;" +
+            "-fx-font-size: 11.5px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-border-color: #DCD3C6;" +
+            "-fx-border-radius: 6;" +
+            "-fx-background-radius: 6;" +
+            "-fx-padding: 5 10;" +
+            "-fx-cursor: hand;"
+        );
         btnPegar.setOnAction(e -> pegarDesdePortapapeles());
 
-        HBox filaBotones = new HBox(10, btnExaminar, btnPegar);
+        HBox filaBotones = new HBox(8, btnExaminar, btnPegar);
         filaBotones.setAlignment(Pos.CENTER);
 
         Label lblSug = new Label("Sugerencias rápidas:");
-        lblSug.setStyle("-fx-text-fill: #9e8a6b; -fx-font-size: 11px;");
+        lblSug.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-text-fill: #7C6A5B; -fx-font-size: 10.5px;");
 
         contenedorSugerencias.setAlignment(Pos.CENTER_LEFT);
-        contenedorSugerencias.setPadding(new Insets(4));
+        contenedorSugerencias.setPadding(new Insets(2));
 
         ScrollPane scrollSugerencias = new ScrollPane(contenedorSugerencias);
         scrollSugerencias.setFitToHeight(true);
         scrollSugerencias.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scrollSugerencias.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        scrollSugerencias.setPrefHeight(66);
+        scrollSugerencias.setPrefHeight(52);
         scrollSugerencias.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
 
         getChildren().addAll(vistaPrevia, lblEstado, filaBotones, lblSug, scrollSugerencias);
@@ -122,15 +143,17 @@ public class SelectorImagen extends VBox {
                 continue;
             }
 
-            ImageView miniatura = new ImageView(new Image(url.toExternalForm(), 60, 42, true, true));
+            ImageView miniatura = new ImageView(new Image(url.toExternalForm(), 42, 30, true, true));
             Button btnMini = new Button(nombre, miniatura);
             btnMini.setStyle(
-                "-fx-background-color: #231914;" +
-                "-fx-text-fill: #f3e6cf;" +
-                "-fx-font-size: 11px;" +
-                "-fx-border-color: #5a4326;" +
+                "-fx-background-color: #FFFFFF;" +
+                "-fx-text-fill: #2B1E16;" +
+                "-fx-font-family: 'Segoe UI', sans-serif;" +
+                "-fx-font-size: 10.5px;" +
+                "-fx-border-color: #DCD3C6;" +
                 "-fx-border-radius: 6;" +
                 "-fx-background-radius: 6;" +
+                "-fx-padding: 3 7;" +
                 "-fx-cursor: hand;"
             );
             btnMini.setOnAction(e -> setRutaImagen(rutaRecurso));
@@ -256,7 +279,7 @@ public class SelectorImagen extends VBox {
         this.rutaImagenActual = ruta == null ? "" : ruta;
         if (this.rutaImagenActual.isEmpty()) {
             vistaPrevia.setImage(null);
-            lblEstado.setText("Arrastra una foto, pégala (Ctrl+V), examina tu PC o elige una sugerencia");
+            lblEstado.setText("Arrastra una foto, pégala (Ctrl+V), examina o elige una sugerencia");
             return;
         }
         Image img = cargarImagenCompatible(this.rutaImagenActual);

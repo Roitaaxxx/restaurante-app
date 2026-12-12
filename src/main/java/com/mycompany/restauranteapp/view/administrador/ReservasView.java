@@ -7,10 +7,11 @@ package com.mycompany.restauranteapp.view.administrador;
 import com.mycompany.restauranteapp.model.ArchivoPersistencia;
 import com.mycompany.restauranteapp.model.Reserva;
 import com.mycompany.restauranteapp.model.Restaurante;
-import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
+import java.util.List;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -18,13 +19,9 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.SVGPath;
 
 public class ReservasView extends VBox {
 
@@ -32,147 +29,193 @@ public class ReservasView extends VBox {
     private final ArchivoPersistencia persistencia;
     private final ObservableList<Reserva> datosTabla;
 
-    private TableView<Reserva> tablaReservas;
+    private Label lblTotalReservasVal;
+    private Label lblActivasVal;
+    private Label lblHoyVal;
+
+    private Label lblTituloForm;
     private DatePicker pickerFecha;
     private TextField campoHora;
     private TextField campoPersonas;
+    private Button btnGuardar;
+    private Button btnCancelarReserva;
 
-    private Reserva reservaSeleccionada;
+    private TableView<Reserva> tablaReservas;
+    private Reserva reservaSeleccionada = null;
+
+    private static final String SVG_EDITAR = "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.995.995 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
+    private static final String SVG_ELIMINAR = "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z";
 
     public ReservasView(Restaurante restaurante, ArchivoPersistencia persistencia) {
         this.restaurante = restaurante;
         this.persistencia = persistencia;
         this.datosTabla = FXCollections.observableArrayList(restaurante.getReservas());
 
-        setSpacing(18);
-        setPadding(new Insets(24, 32, 32, 32));
+        setSpacing(16);
+        setPadding(new Insets(14, 24, 24, 24));
         setMinWidth(0);
         setMaxWidth(Double.MAX_VALUE);
         setStyle("-fx-background-color: #FAF6F0;");
 
-        construirEncabezado();
-        construirFormulario();
-        construirTabla();
+        construirCabeceraYMetricas();
+
+        GridPane cuerpo = new GridPane();
+        cuerpo.setHgap(16);
+        cuerpo.setMinWidth(0);
+        cuerpo.setMaxWidth(Double.MAX_VALUE);
+        VBox.setVgrow(cuerpo, Priority.ALWAYS);
+
+        ColumnConstraints colIzq = new ColumnConstraints();
+        colIzq.setPercentWidth(32);
+        colIzq.setMinWidth(0);
+
+        ColumnConstraints colDer = new ColumnConstraints();
+        colDer.setPercentWidth(68);
+        colDer.setMinWidth(0);
+
+        cuerpo.getColumnConstraints().addAll(colIzq, colDer);
+        cuerpo.add(construirPanelFormulario(), 0, 0);
+        cuerpo.add(construirPanelTabla(), 1, 0);
+
+        getChildren().add(cuerpo);
+        actualizarMetricas();
     }
 
-    private void construirEncabezado() {
-        VBox textos = new VBox(3);
-        Label titulo = new Label("Gestión de reservas");
-        titulo.getStyleClass().add("admin-titulo-principal");
+    private void construirCabeceraYMetricas() {
+        VBox textos = new VBox(4);
+        Label titulo = new Label("Gestión de Reservas");
+        titulo.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
 
-        Label descripcion = new Label("Programa, modifica o cancela las reservas de mesas del restaurante.");
-        descripcion.getStyleClass().add("admin-descripcion");
+        Label descripcion = new Label("Programa, reprograma o cancela las reservas de mesas del restaurante");
+        descripcion.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12.5px; -fx-text-fill: #6E5849;");
         textos.getChildren().addAll(titulo, descripcion);
 
         Region espaciador = new Region();
         HBox.setHgrow(espaciador, Priority.ALWAYS);
 
-        HBox cabecera = new HBox(14, textos, espaciador, crearInsigniaLogo());
-        cabecera.setAlignment(Pos.CENTER_LEFT);
-        cabecera.setPadding(new Insets(14, 18, 14, 18));
-        cabecera.setStyle(
-            "-fx-background-color: #F3ECE1; "
-            + "-fx-border-color: #E6DDD0; "
-            + "-fx-border-radius: 12; "
-            + "-fx-background-radius: 12;"
-        );
+        HBox kpis = new HBox(12);
+        kpis.setAlignment(Pos.CENTER_RIGHT);
 
-        getChildren().add(cabecera);
+        lblTotalReservasVal = new Label("0 Reservas");
+        kpis.getChildren().add(crearTarjetaKpi("Total Historial", lblTotalReservasVal));
+
+        lblActivasVal = new Label("0 Activas");
+        lblActivasVal.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1E7E3E;");
+        kpis.getChildren().add(crearTarjetaKpi("Confirmadas", lblActivasVal));
+
+        lblHoyVal = new Label("0 Hoy");
+        lblHoyVal.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #B57F1E;");
+        kpis.getChildren().add(crearTarjetaKpi("Para Hoy", lblHoyVal));
+
+        HBox filaArriba = new HBox(textos, espaciador, kpis);
+        filaArriba.setAlignment(Pos.CENTER_LEFT);
+        getChildren().add(filaArriba);
     }
 
-    private HBox crearInsigniaLogo() {
-        HBox badge = new HBox(8);
-        badge.setAlignment(Pos.CENTER);
-        badge.setPadding(new Insets(6, 12, 6, 12));
-        badge.setStyle(
+    private VBox crearTarjetaKpi(String etiqueta, Label valor) {
+        VBox tarjeta = new VBox(3);
+        tarjeta.setPrefWidth(125);
+        tarjeta.setPadding(new Insets(8, 12, 10, 12));
+        tarjeta.setStyle(
             "-fx-background-color: #FFFFFF; "
-            + "-fx-border-color: #C99B42; "
-            + "-fx-border-width: 1.2; "
-            + "-fx-border-radius: 10; "
-            + "-fx-background-radius: 10;"
+            + "-fx-border-color: #B92620 #E6DDD0 #E6DDD0 #E6DDD0; "
+            + "-fx-border-width: 3 1 1 1; "
+            + "-fx-border-radius: 8; "
+            + "-fx-background-radius: 8; "
+            + "-fx-effect: dropshadow(gaussian, rgba(35, 20, 10, 0.03), 6, 0, 0, 1);"
         );
 
-        InputStream flujo = getClass().getResourceAsStream("/com/mycompany/restauranteapp/images/logo-antojados.png");
-        if (flujo != null) {
-            ImageView visor = new ImageView(new Image(flujo));
-            visor.setFitWidth(34);
-            visor.setFitHeight(34);
-            visor.setPreserveRatio(true);
-            badge.getChildren().add(visor);
+        Label lblEtiqueta = new Label(etiqueta);
+        lblEtiqueta.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11px; -fx-text-fill: #6E5849;");
+
+        if (!valor.getStyle().contains("-fx-font-size")) {
+            valor.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
         }
 
-        Label lbl = new Label("ANTOJADOS");
-        lbl.setStyle("-fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #8C130D;");
-        badge.getChildren().add(lbl);
-        return badge;
+        tarjeta.getChildren().addAll(lblEtiqueta, valor);
+        return tarjeta;
     }
 
-    private void construirFormulario() {
-        Label tituloFormulario = new Label("Datos de la reserva");
-        tituloFormulario.getStyleClass().add("admin-subtitulo");
+    private VBox construirPanelFormulario() {
+        VBox tarjeta = new VBox(13);
+        tarjeta.setPadding(new Insets(16, 18, 18, 18));
+        tarjeta.setStyle(
+            "-fx-background-color: #FFFFFF; "
+            + "-fx-border-color: #B92620 #E6DDD0 #E6DDD0 #E6DDD0; "
+            + "-fx-border-width: 3 1 1 1; "
+            + "-fx-border-radius: 10; "
+            + "-fx-background-radius: 10; "
+            + "-fx-effect: dropshadow(gaussian, rgba(35, 20, 10, 0.04), 8, 0, 0, 2);"
+        );
+
+        lblTituloForm = new Label("Datos de la reserva");
+        lblTituloForm.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 14.5px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
 
         pickerFecha = new DatePicker(LocalDate.now());
-        pickerFecha.setPrefWidth(200);
+        pickerFecha.setMaxWidth(Double.MAX_VALUE);
+        pickerFecha.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-background-radius: 6; -fx-border-color: #DCD3C6; -fx-border-radius: 6; -fx-background-color: #FFFFFF;");
 
         campoHora = new TextField();
         campoHora.setPromptText("HH:mm (Ej: 19:30)");
-        campoHora.setPrefWidth(180);
+        campoHora.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-padding: 7 10; -fx-background-radius: 6; -fx-border-color: #DCD3C6; -fx-border-radius: 6; -fx-background-color: #FFFFFF;");
 
         campoPersonas = new TextField();
         campoPersonas.setPromptText("Ej: 4");
-        campoPersonas.setPrefWidth(160);
+        campoPersonas.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-padding: 7 10; -fx-background-radius: 6; -fx-border-color: #DCD3C6; -fx-border-radius: 6; -fx-background-color: #FFFFFF;");
 
-        GridPane grid = new GridPane();
-        grid.setHgap(16);
-        grid.setVgap(12);
+        btnGuardar = new Button("Registrar reserva");
+        btnGuardar.setMaxWidth(Double.MAX_VALUE);
+        btnGuardar.setStyle("-fx-background-color: #B92620; -fx-text-fill: #FFFFFF; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
+        btnGuardar.setOnAction(e -> guardarOActualizar());
 
-        grid.add(crearLabel("Fecha:"), 0, 0);
-        grid.add(pickerFecha, 1, 0);
-        grid.add(crearLabel("Hora (24h):"), 2, 0);
-        grid.add(campoHora, 3, 0);
-        grid.add(crearLabel("N.° personas:"), 0, 1);
-        grid.add(campoPersonas, 1, 1);
+        btnCancelarReserva = new Button("Cancelar reserva");
+        btnCancelarReserva.setMaxWidth(Double.MAX_VALUE);
+        btnCancelarReserva.setVisible(false);
+        btnCancelarReserva.setManaged(false);
+        btnCancelarReserva.setStyle("-fx-background-color: #FBEAE8; -fx-text-fill: #B92620; -fx-border-color: #F3C4BF; -fx-border-radius: 8; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 8; -fx-cursor: hand;");
+        btnCancelarReserva.setOnAction(e -> cancelarSeleccionada());
 
-        Button btnAgregar = new Button("Registrar reserva");
-        btnAgregar.getStyleClass().add("admin-boton-principal");
-        btnAgregar.setOnAction(e -> agregarReserva());
-
-        Button btnModificar = new Button("Guardar cambios");
-        btnModificar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 10 18; -fx-cursor: hand;");
-        btnModificar.setOnAction(e -> modificarReserva());
-
-        Button btnCancelar = new Button("Cancelar reserva");
-        btnCancelar.setStyle("-fx-background-color: #F3ECE1; -fx-border-color: #C99B42; -fx-border-width: 1.2; -fx-text-fill: #651A19; -fx-font-weight: bold; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 9 16; -fx-cursor: hand;");
-        btnCancelar.setOnAction(e -> cancelarReserva());
-
-        Button btnEliminar = new Button("Eliminar");
-        btnEliminar.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #8C130D; -fx-border-width: 1.2; -fx-text-fill: #8C130D; -fx-font-weight: bold; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 9 16; -fx-cursor: hand;");
-        btnEliminar.setOnAction(e -> eliminarReserva());
-
-        Button btnLimpiar = new Button("Limpiar");
-        btnLimpiar.getStyleClass().add("admin-boton-secundario");
+        Button btnLimpiar = new Button("Limpiar campos");
+        btnLimpiar.setMaxWidth(Double.MAX_VALUE);
+        btnLimpiar.setStyle("-fx-background-color: #FAF6F0; -fx-text-fill: #4A3C31; -fx-border-color: #DCD3C6; -fx-border-radius: 8; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 8; -fx-cursor: hand;");
         btnLimpiar.setOnAction(e -> limpiarCampos());
 
-        HBox botones = new HBox(10, btnAgregar, btnModificar, btnCancelar, btnEliminar, btnLimpiar);
-        botones.setPadding(new Insets(6, 0, 0, 0));
-
-        VBox tarjetaForm = new VBox(14, tituloFormulario, grid, botones);
-        tarjetaForm.getStyleClass().add("admin-tarjeta");
-        tarjetaForm.setPadding(new Insets(20, 24, 20, 24));
-
-        getChildren().add(tarjetaForm);
+        tarjeta.getChildren().addAll(
+            lblTituloForm,
+            new VBox(3, crearEtiqueta("Fecha de reserva"), pickerFecha),
+            new VBox(3, crearEtiqueta("Hora (formato 24h)"), campoHora),
+            new VBox(3, crearEtiqueta("Número de personas"), campoPersonas),
+            new VBox(8, btnGuardar, btnCancelarReserva, btnLimpiar)
+        );
+        return tarjeta;
     }
 
-    private void construirTabla() {
+    private VBox construirPanelTabla() {
+        VBox tarjeta = new VBox(12);
+        tarjeta.setPadding(new Insets(16, 18, 18, 18));
+        tarjeta.setStyle(
+            "-fx-background-color: #FFFFFF; "
+            + "-fx-border-color: #E6DDD0; "
+            + "-fx-border-width: 1; "
+            + "-fx-border-radius: 10; "
+            + "-fx-background-radius: 10; "
+            + "-fx-effect: dropshadow(gaussian, rgba(35, 20, 10, 0.04), 8, 0, 0, 2);"
+        );
+
+        VBox titulos = new VBox(2);
         Label tituloTabla = new Label("Reservas registradas");
-        tituloTabla.getStyleClass().add("admin-subtitulo");
+        tituloTabla.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
+        Label subtituloTabla = new Label("Agenda de mesas reservadas");
+        subtituloTabla.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12px; -fx-text-fill: #7C6A5B;");
+        titulos.getChildren().addAll(tituloTabla, subtituloTabla);
 
         tablaReservas = new TableView<>(datosTabla);
-        tablaReservas.setPrefHeight(270);
+        VBox.setVgrow(tablaReservas, Priority.ALWAYS);
         tablaReservas.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        TableColumn<Reserva, String> colId = new TableColumn<>("Código reserva");
+        TableColumn<Reserva, String> colId = new TableColumn<>("Código");
         colId.setCellValueFactory(new PropertyValueFactory<>("idReserva"));
+        colId.setStyle("-fx-font-weight: bold;");
 
         TableColumn<Reserva, LocalDate> colFecha = new TableColumn<>("Fecha");
         colFecha.setCellValueFactory(new PropertyValueFactory<>("fecha"));
@@ -180,35 +223,81 @@ public class ReservasView extends VBox {
         TableColumn<Reserva, LocalTime> colHora = new TableColumn<>("Hora");
         colHora.setCellValueFactory(new PropertyValueFactory<>("hora"));
 
-        TableColumn<Reserva, Integer> colPersonas = new TableColumn<>("Personas");
-        colPersonas.setCellValueFactory(new PropertyValueFactory<>("numPersonas"));
+        TableColumn<Reserva, String> colPersonas = new TableColumn<>("Comensales");
+        colPersonas.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNumPersonas() + " personas"));
 
-        TableColumn<Reserva, String> colEstado = new TableColumn<>("Estado");
-        colEstado.setCellValueFactory(cell -> new SimpleStringProperty(
-                cell.getValue().getIdReserva() != null && cell.getValue().getIdReserva().endsWith(" - CANCELADA")
-                        ? "Cancelada"
-                        : "Activa"
+        TableColumn<Reserva, Boolean> colEstado = new TableColumn<>("Estado");
+        colEstado.setCellValueFactory(c -> new SimpleObjectProperty<>(
+                c.getValue().getIdReserva() == null || !c.getValue().getIdReserva().endsWith(" - CANCELADA")
         ));
-
-        tablaReservas.getColumns().addAll(colId, colFecha, colHora, colPersonas, colEstado);
-
-        tablaReservas.getSelectionModel().selectedItemProperty().addListener((obs, ant, sel) -> {
-            if (sel != null) {
-                reservaSeleccionada = sel;
-                pickerFecha.setValue(sel.getFecha());
-                campoHora.setText(sel.getHora() != null ? sel.getHora().toString() : "");
-                campoPersonas.setText(String.valueOf(sel.getNumPersonas()));
+        colEstado.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(Boolean activa, boolean empty) {
+                super.updateItem(activa, empty);
+                if (empty || activa == null) {
+                    setGraphic(null);
+                } else {
+                    Label pill = new Label(activa ? "Activa" : "Cancelada");
+                    pill.setStyle(
+                        (activa
+                            ? "-fx-background-color: #E2F3E8; -fx-text-fill: #1E7E3E;"
+                            : "-fx-background-color: #FBEAE8; -fx-text-fill: #B92620;")
+                        + " -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 3 9; -fx-background-radius: 6;"
+                    );
+                    setGraphic(pill);
+                }
             }
         });
 
-        VBox tarjetaTabla = new VBox(12, tituloTabla, tablaReservas);
-        tarjetaTabla.getStyleClass().add("admin-tarjeta");
-        tarjetaTabla.setPadding(new Insets(20, 24, 20, 24));
+        TableColumn<Reserva, Reserva> colAcciones = new TableColumn<>("Acciones");
+        colAcciones.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue()));
+        colAcciones.setMaxWidth(85);
+        colAcciones.setMinWidth(85);
+        colAcciones.setCellFactory(col -> new TableCell<>() {
+            private final Button btnEdit = new Button("", crearIconoSvg(SVG_EDITAR, 13, "#5A4B3F"));
+            private final Button btnDel = new Button("", crearIconoSvg(SVG_ELIMINAR, 13, "#B92620"));
+            private final HBox caja = new HBox(8, btnEdit, btnDel);
 
-        getChildren().add(tarjetaTabla);
+            {
+                caja.setAlignment(Pos.CENTER);
+                btnEdit.setStyle("-fx-background-color: transparent; -fx-padding: 4; -fx-cursor: hand;");
+                btnDel.setStyle("-fx-background-color: transparent; -fx-padding: 4; -fx-cursor: hand;");
+                btnEdit.setOnAction(e -> { if (getItem() != null) seleccionarReserva(getItem()); });
+                btnDel.setOnAction(e -> { if (getItem() != null) confirmarEliminar(getItem()); });
+            }
+
+            @Override
+            protected void updateItem(Reserva item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty || item == null ? null : caja);
+            }
+        });
+
+        tablaReservas.getColumns().addAll(colId, colFecha, colHora, colPersonas, colEstado, colAcciones);
+        tablaReservas.getSelectionModel().selectedItemProperty().addListener((obs, ant, sel) -> {
+            if (sel != null) seleccionarReserva(sel);
+        });
+
+        tarjeta.getChildren().addAll(titulos, tablaReservas);
+        return tarjeta;
     }
 
-    private void agregarReserva() {
+    private void seleccionarReserva(Reserva sel) {
+        reservaSeleccionada = sel;
+        pickerFecha.setValue(sel.getFecha());
+        campoHora.setText(sel.getHora() != null ? sel.getHora().toString() : "");
+        campoPersonas.setText(String.valueOf(sel.getNumPersonas()));
+
+        lblTituloForm.setText("Editando: " + sel.getIdReserva());
+        btnGuardar.setText("Actualizar reserva");
+        btnGuardar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
+
+        boolean yaCancelada = sel.getIdReserva() != null && sel.getIdReserva().endsWith(" - CANCELADA");
+        btnCancelarReserva.setVisible(!yaCancelada);
+        btnCancelarReserva.setManaged(!yaCancelada);
+    }
+
+    private void guardarOActualizar() {
         LocalDate fecha = pickerFecha.getValue();
         String horaTxt = campoHora.getText().trim();
         String personasTxt = campoPersonas.getText().trim();
@@ -229,110 +318,103 @@ public class ReservasView extends VBox {
         int personas;
         try {
             personas = Integer.parseInt(personasTxt);
+            if (personas <= 0) {
+                mostrarMensaje("El número de personas debe ser mayor que cero.");
+                return;
+            }
         } catch (NumberFormatException e) {
             mostrarMensaje("El número de personas debe ser un entero.");
             return;
         }
 
-        if (personas <= 0) {
-            mostrarMensaje("El número de personas debe ser mayor que cero.");
-            return;
+        if (reservaSeleccionada != null) {
+            reservaSeleccionada.setFecha(fecha);
+            reservaSeleccionada.setHora(hora);
+            reservaSeleccionada.setNumPersonas(personas);
+            tablaReservas.refresh();
+            mostrarMensaje("Reserva actualizada correctamente.");
+        } else {
+            Reserva nueva = new Reserva(fecha, hora, personas);
+            restaurante.agregarReserva(nueva);
+            datosTabla.add(nueva);
+            mostrarMensaje("Reserva registrada correctamente.");
         }
 
-        Reserva nueva = new Reserva(fecha, hora, personas);
-        restaurante.agregarReserva(nueva);
-        datosTabla.add(nueva);
-        guardarCambios();
+        if (persistencia != null) persistencia.guardarDatos(restaurante);
+        actualizarMetricas();
         limpiarCampos();
     }
 
-    private void modificarReserva() {
-        if (reservaSeleccionada == null) {
-            mostrarMensaje("Selecciona una reserva de la tabla.");
-            return;
+    private void cancelarSeleccionada() {
+        if (reservaSeleccionada != null) {
+            reservaSeleccionada.cancelarReserva();
+            tablaReservas.refresh();
+            if (persistencia != null) persistencia.guardarDatos(restaurante);
+            actualizarMetricas();
+            limpiarCampos();
         }
-
-        LocalDate fecha = pickerFecha.getValue();
-        String horaTxt = campoHora.getText().trim();
-        String personasTxt = campoPersonas.getText().trim();
-
-        if (fecha == null || horaTxt.isEmpty() || personasTxt.isEmpty()) {
-            mostrarMensaje("Completa todos los campos.");
-            return;
-        }
-
-        LocalTime hora;
-        try {
-            hora = LocalTime.parse(horaTxt);
-        } catch (DateTimeParseException e) {
-            mostrarMensaje("Formato de hora inválido. Usa HH:mm (ejemplo: 19:30).");
-            return;
-        }
-
-        int personas;
-        try {
-            personas = Integer.parseInt(personasTxt);
-        } catch (NumberFormatException e) {
-            mostrarMensaje("El número de personas debe ser un entero.");
-            return;
-        }
-
-        if (personas <= 0) {
-            mostrarMensaje("El número de personas debe ser mayor que cero.");
-            return;
-        }
-
-        reservaSeleccionada.setFecha(fecha);
-        reservaSeleccionada.setHora(hora);
-        reservaSeleccionada.setNumPersonas(personas);
-
-        tablaReservas.refresh();
-        guardarCambios();
-        limpiarCampos();
     }
 
-    private void cancelarReserva() {
-        if (reservaSeleccionada == null) {
-            mostrarMensaje("Selecciona una reserva de la tabla.");
-            return;
-        }
-
-        reservaSeleccionada.cancelarReserva();
-        tablaReservas.refresh();
-        guardarCambios();
-        limpiarCampos();
+    private void confirmarEliminar(Reserva r) {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Eliminar reserva");
+        confirm.setHeaderText(null);
+        confirm.setContentText("¿Eliminar esta reserva permanentemente?");
+        confirm.showAndWait().ifPresent(res -> {
+            if (res == ButtonType.OK) {
+                restaurante.getReservas().remove(r);
+                datosTabla.remove(r);
+                if (persistencia != null) persistencia.guardarDatos(restaurante);
+                actualizarMetricas();
+                if (reservaSeleccionada == r) limpiarCampos();
+            }
+        });
     }
 
-    private void eliminarReserva() {
-        if (reservaSeleccionada == null) {
-            mostrarMensaje("Selecciona una reserva de la tabla.");
-            return;
+    private void actualizarMetricas() {
+        List<Reserva> lista = restaurante.getReservas();
+        int activas = 0;
+        int hoy = 0;
+        LocalDate fechaHoy = LocalDate.now();
+        for (Reserva r : lista) {
+            boolean esActiva = r.getIdReserva() == null || !r.getIdReserva().endsWith(" - CANCELADA");
+            if (esActiva) {
+                activas++;
+                if (fechaHoy.equals(r.getFecha())) hoy++;
+            }
         }
-
-        restaurante.getReservas().remove(reservaSeleccionada);
-        datosTabla.remove(reservaSeleccionada);
-        guardarCambios();
-        limpiarCampos();
-    }
-
-    private Label crearLabel(String texto) {
-        Label lbl = new Label(texto);
-        lbl.getStyleClass().add("form-label");
-        return lbl;
-    }
-
-    private void guardarCambios() {
-        if (persistencia != null) {
-            persistencia.guardarDatos(restaurante);
-        }
+        lblTotalReservasVal.setText(lista.size() + " Reservas");
+        lblActivasVal.setText(activas + " Activas");
+        lblHoyVal.setText(hoy + " Hoy");
     }
 
     private void limpiarCampos() {
+        reservaSeleccionada = null;
         pickerFecha.setValue(LocalDate.now());
         campoHora.clear();
         campoPersonas.clear();
+        lblTituloForm.setText("Datos de la reserva");
+        btnGuardar.setText("Registrar reserva");
+        btnGuardar.setStyle("-fx-background-color: #B92620; -fx-text-fill: #FFFFFF; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
+        btnCancelarReserva.setVisible(false);
+        btnCancelarReserva.setManaged(false);
         tablaReservas.getSelectionModel().clearSelection();
-        reservaSeleccionada = null;
+    }
+
+    private Label crearEtiqueta(String texto) {
+        Label lbl = new Label(texto);
+        lbl.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11.5px; -fx-font-weight: 600; -fx-text-fill: #5A4B3F;");
+        return lbl;
+    }
+
+    private SVGPath crearIconoSvg(String pathData, double tamano, String colorHex) {
+        SVGPath svg = new SVGPath();
+        svg.setContent(pathData);
+        svg.setFill(Color.web(colorHex));
+        double escala = tamano / 24.0;
+        svg.setScaleX(escala);
+        svg.setScaleY(escala);
+        return svg;
     }
 
     private void mostrarMensaje(String msg) {

@@ -9,7 +9,7 @@ import com.mycompany.restauranteapp.model.ArchivoPersistencia;
 import com.mycompany.restauranteapp.model.EstadoMesa;
 import com.mycompany.restauranteapp.model.Mesa;
 import com.mycompany.restauranteapp.model.Restaurante;
-import java.io.InputStream;
+import java.util.List;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -17,13 +17,9 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.SVGPath;
 
 public class MesasView extends VBox {
 
@@ -31,266 +27,404 @@ public class MesasView extends VBox {
     private final ArchivoPersistencia persistencia;
     private final ObservableList<Mesa> datosTabla;
 
-    private TableView<Mesa> tablaMesas;
+    // Métricas
+    private Label lblTotalMesasVal;
+    private Label lblLibresVal;
+    private Label lblOcupadasVal;
+
+    // Formulario
+    private Label lblTituloForm;
     private TextField campoCodigo;
     private TextField campoCapacidad;
     private ComboBox<EstadoMesa> comboEstado;
+    private Button btnGuardar;
+    private Button btnLimpiar;
 
-    private Mesa mesaSeleccionada;
+    // Tabla
+    private TableView<Mesa> tablaMesas;
+    private Mesa mesaSeleccionada = null;
+
+    // Iconos vectoriales
+    private static final String SVG_MESA = "M3 11h18v2H3v-2zm2 2h2v7H5v-7zm12 0h2v7h-2v-7zM4 7h4v3H4V7zm12 0h4v3h-4V7z";
+    private static final String SVG_EDITAR = "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.995.995 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
+    private static final String SVG_ELIMINAR = "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z";
 
     public MesasView(Restaurante restaurante, ArchivoPersistencia persistencia) {
         this.restaurante = restaurante;
         this.persistencia = persistencia;
         this.datosTabla = FXCollections.observableArrayList(restaurante.getMesas());
 
-        setSpacing(18);
-        setPadding(new Insets(24, 32, 32, 32));
+        setSpacing(16);
+        setPadding(new Insets(14, 24, 24, 24));
         setMinWidth(0);
         setMaxWidth(Double.MAX_VALUE);
         setStyle("-fx-background-color: #FAF6F0;");
 
-        construirEncabezado();
-        construirFormulario();
-        construirTabla();
+        construirCabeceraYMetricas();
+
+        // Cuerpo en 2 columnas: Formulario (32%) y Tabla (68%)
+        GridPane cuerpo = new GridPane();
+        cuerpo.setHgap(16);
+        cuerpo.setMinWidth(0);
+        cuerpo.setMaxWidth(Double.MAX_VALUE);
+        VBox.setVgrow(cuerpo, Priority.ALWAYS);
+
+        ColumnConstraints colIzq = new ColumnConstraints();
+        colIzq.setPercentWidth(32);
+        colIzq.setMinWidth(0);
+
+        ColumnConstraints colDer = new ColumnConstraints();
+        colDer.setPercentWidth(68);
+        colDer.setMinWidth(0);
+
+        cuerpo.getColumnConstraints().addAll(colIzq, colDer);
+
+        cuerpo.add(construirPanelFormulario(), 0, 0);
+        cuerpo.add(construirPanelTabla(), 1, 0);
+
+        getChildren().add(cuerpo);
+        actualizarMetricas();
     }
 
-    private void construirEncabezado() {
-        VBox textos = new VBox(3);
-        Label titulo = new Label("Gestión de mesas");
-        titulo.getStyleClass().add("admin-titulo-principal");
+    private void construirCabeceraYMetricas() {
+        VBox textos = new VBox(4);
+        Label titulo = new Label("Gestión de Mesas");
+        titulo.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
 
-        Label descripcion = new Label("Administra la capacidad y disponibilidad de las mesas del salón.");
-        descripcion.getStyleClass().add("admin-descripcion");
+        Label descripcion = new Label("Administra la capacidad, asignación y estado de las mesas del salón");
+        descripcion.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12.5px; -fx-text-fill: #6E5849;");
         textos.getChildren().addAll(titulo, descripcion);
 
         Region espaciador = new Region();
         HBox.setHgrow(espaciador, Priority.ALWAYS);
 
-        HBox cabecera = new HBox(14, textos, espaciador, crearInsigniaLogo());
-        cabecera.setAlignment(Pos.CENTER_LEFT);
-        cabecera.setPadding(new Insets(14, 18, 14, 18));
-        cabecera.setStyle(
-            "-fx-background-color: #F3ECE1; "
-            + "-fx-border-color: #E6DDD0; "
-            + "-fx-border-radius: 12; "
-            + "-fx-background-radius: 12;"
-        );
+        // 3 Tarjetas de métricas compactas (mismo estilo del Inicio)
+        HBox kpis = new HBox(12);
+        kpis.setAlignment(Pos.CENTER_RIGHT);
 
-        getChildren().add(cabecera);
+        lblTotalMesasVal = new Label("0 Mesas");
+        kpis.getChildren().add(crearTarjetaKpi("Total Mesas", lblTotalMesasVal));
+
+        lblLibresVal = new Label("0 Libres");
+        lblLibresVal.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1E7E3E;");
+        kpis.getChildren().add(crearTarjetaKpi("Mesas Libres", lblLibresVal));
+
+        lblOcupadasVal = new Label("0 Ocupadas");
+        lblOcupadasVal.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #B92620;");
+        kpis.getChildren().add(crearTarjetaKpi("Mesas Ocupadas", lblOcupadasVal));
+
+        HBox filaArriba = new HBox(textos, espaciador, kpis);
+        filaArriba.setAlignment(Pos.CENTER_LEFT);
+        getChildren().add(filaArriba);
     }
 
-    private HBox crearInsigniaLogo() {
-        HBox badge = new HBox(8);
-        badge.setAlignment(Pos.CENTER);
-        badge.setPadding(new Insets(6, 12, 6, 12));
-        badge.setStyle(
+    private VBox crearTarjetaKpi(String etiqueta, Label valor) {
+        VBox tarjeta = new VBox(3);
+        tarjeta.setPrefWidth(125);
+        tarjeta.setPadding(new Insets(8, 12, 10, 12));
+        tarjeta.setStyle(
             "-fx-background-color: #FFFFFF; "
-            + "-fx-border-color: #C99B42; "
-            + "-fx-border-width: 1.2; "
-            + "-fx-border-radius: 10; "
-            + "-fx-background-radius: 10;"
+            + "-fx-border-color: #B92620 #E6DDD0 #E6DDD0 #E6DDD0; "
+            + "-fx-border-width: 3 1 1 1; "
+            + "-fx-border-radius: 8; "
+            + "-fx-background-radius: 8; "
+            + "-fx-effect: dropshadow(gaussian, rgba(35, 20, 10, 0.03), 6, 0, 0, 1);"
         );
 
-        InputStream flujo = getClass().getResourceAsStream("/com/mycompany/restauranteapp/images/logo-antojados.png");
-        if (flujo != null) {
-            ImageView visor = new ImageView(new Image(flujo));
-            visor.setFitWidth(34);
-            visor.setFitHeight(34);
-            visor.setPreserveRatio(true);
-            badge.getChildren().add(visor);
+        Label lblEtiqueta = new Label(etiqueta);
+        lblEtiqueta.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11px; -fx-text-fill: #6E5849;");
+
+        if (!valor.getStyle().contains("-fx-font-size")) {
+            valor.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
         }
 
-        Label lbl = new Label("ANTOJADOS");
-        lbl.setStyle("-fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #8C130D;");
-        badge.getChildren().add(lbl);
-        return badge;
+        tarjeta.getChildren().addAll(lblEtiqueta, valor);
+        return tarjeta;
     }
 
-    private void construirFormulario() {
-        Label tituloFormulario = new Label("Datos de la mesa");
-        tituloFormulario.getStyleClass().add("admin-subtitulo");
+    private VBox construirPanelFormulario() {
+        VBox tarjeta = new VBox(14);
+        tarjeta.setPadding(new Insets(16, 18, 18, 18));
+        tarjeta.setStyle(
+            "-fx-background-color: #FFFFFF; "
+            + "-fx-border-color: #B92620 #E6DDD0 #E6DDD0 #E6DDD0; "
+            + "-fx-border-width: 3 1 1 1; "
+            + "-fx-border-radius: 10; "
+            + "-fx-background-radius: 10; "
+            + "-fx-effect: dropshadow(gaussian, rgba(35, 20, 10, 0.04), 8, 0, 0, 2);"
+        );
 
+        lblTituloForm = new Label("Datos de la mesa");
+        lblTituloForm.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 14.5px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
+
+        Label lblCod = new Label("Código de mesa");
+        lblCod.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11.5px; -fx-font-weight: 600; -fx-text-fill: #5A4B3F;");
         campoCodigo = new TextField();
         campoCodigo.setPromptText("Automático si se deja vacío");
-        campoCodigo.setPrefWidth(190);
+        campoCodigo.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-padding: 7 10; -fx-background-radius: 6; -fx-border-color: #DCD3C6; -fx-border-radius: 6; -fx-background-color: #FFFFFF;");
 
+        Label lblCap = new Label("Capacidad (personas)");
+        lblCap.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11.5px; -fx-font-weight: 600; -fx-text-fill: #5A4B3F;");
         campoCapacidad = new TextField();
         campoCapacidad.setPromptText("Ej: 4");
-        campoCapacidad.setPrefWidth(190);
+        campoCapacidad.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-padding: 7 10; -fx-background-radius: 6; -fx-border-color: #DCD3C6; -fx-border-radius: 6; -fx-background-color: #FFFFFF;");
 
+        Label lblEst = new Label("Estado actual");
+        lblEst.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11.5px; -fx-font-weight: 600; -fx-text-fill: #5A4B3F;");
         comboEstado = new ComboBox<>();
         comboEstado.getItems().setAll(EstadoMesa.values());
         comboEstado.setValue(EstadoMesa.Libre);
-        comboEstado.setPrefWidth(190);
+        comboEstado.setMaxWidth(Double.MAX_VALUE);
+        comboEstado.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-padding: 4 8; -fx-background-radius: 6; -fx-border-color: #DCD3C6; -fx-border-radius: 6; -fx-background-color: #FFFFFF;");
 
-        GridPane grid = new GridPane();
-        grid.setHgap(16);
-        grid.setVgap(12);
+        btnGuardar = new Button("Registrar mesa");
+        btnGuardar.setMaxWidth(Double.MAX_VALUE);
+        btnGuardar.setStyle("-fx-background-color: #B92620; -fx-text-fill: #FFFFFF; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
+        btnGuardar.setOnAction(e -> guardarMesa());
 
-        grid.add(crearLabel("Código mesa:"), 0, 0);
-        grid.add(campoCodigo, 1, 0);
-        grid.add(crearLabel("Capacidad:"), 2, 0);
-        grid.add(campoCapacidad, 3, 0);
-        grid.add(crearLabel("Estado:"), 0, 1);
-        grid.add(comboEstado, 1, 1);
-
-        Button btnAgregar = new Button("Agregar mesa");
-        btnAgregar.getStyleClass().add("admin-boton-principal");
-        btnAgregar.setOnAction(e -> agregarMesa());
-
-        Button btnModificar = new Button("Guardar cambios");
-        btnModificar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 10 18; -fx-cursor: hand;");
-        btnModificar.setOnAction(e -> modificarMesa());
-
-        Button btnEliminar = new Button("Eliminar");
-        btnEliminar.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #8C130D; -fx-border-width: 1.2; -fx-text-fill: #8C130D; -fx-font-weight: bold; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 9 16; -fx-cursor: hand;");
-        btnEliminar.setOnAction(e -> eliminarMesa());
-
-        Button btnLimpiar = new Button("Limpiar");
-        btnLimpiar.getStyleClass().add("admin-boton-secundario");
+        btnLimpiar = new Button("Limpiar campos");
+        btnLimpiar.setMaxWidth(Double.MAX_VALUE);
+        btnLimpiar.setStyle("-fx-background-color: #FAF6F0; -fx-text-fill: #4A3C31; -fx-border-color: #DCD3C6; -fx-border-radius: 8; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 8; -fx-cursor: hand;");
         btnLimpiar.setOnAction(e -> limpiarCampos());
 
-        HBox botones = new HBox(10, btnAgregar, btnModificar, btnEliminar, btnLimpiar);
-        botones.setPadding(new Insets(6, 0, 0, 0));
+        Region esp = new Region();
+        VBox.setVgrow(esp, Priority.ALWAYS);
 
-        VBox tarjetaForm = new VBox(14, tituloFormulario, grid, botones);
-        tarjetaForm.getStyleClass().add("admin-tarjeta");
-        tarjetaForm.setPadding(new Insets(20, 24, 20, 24));
+        Label lblAyuda = new Label("* Haz clic en una mesa de la lista para editarla o eliminarla.");
+        lblAyuda.setWrapText(true);
+        lblAyuda.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11px; -fx-text-fill: #7C6A5B;");
 
-        getChildren().add(tarjetaForm);
+        tarjeta.getChildren().addAll(
+            lblTituloForm,
+            new VBox(4, lblCod, campoCodigo),
+            new VBox(4, lblCap, campoCapacidad),
+            new VBox(4, lblEst, comboEstado),
+            new VBox(8, btnGuardar, btnLimpiar),
+            esp,
+            lblAyuda
+        );
+        return tarjeta;
     }
 
-    private void construirTabla() {
+    private VBox construirPanelTabla() {
+        VBox tarjeta = new VBox(12);
+        tarjeta.setPadding(new Insets(16, 18, 18, 18));
+        tarjeta.setStyle(
+            "-fx-background-color: #FFFFFF; "
+            + "-fx-border-color: #E6DDD0; "
+            + "-fx-border-width: 1; "
+            + "-fx-border-radius: 10; "
+            + "-fx-background-radius: 10; "
+            + "-fx-effect: dropshadow(gaussian, rgba(35, 20, 10, 0.04), 8, 0, 0, 2);"
+        );
+
+        VBox titulos = new VBox(2);
         Label tituloTabla = new Label("Mesas registradas");
-        tituloTabla.getStyleClass().add("admin-subtitulo");
+        tituloTabla.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #2B1E16;");
+        Label subtituloTabla = new Label("Listado del salón principal");
+        subtituloTabla.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12px; -fx-text-fill: #7C6A5B;");
+        titulos.getChildren().addAll(tituloTabla, subtituloTabla);
 
         tablaMesas = new TableView<>(datosTabla);
-        tablaMesas.setPrefHeight(270);
+        VBox.setVgrow(tablaMesas, Priority.ALWAYS);
         tablaMesas.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        TableColumn<Mesa, Integer> colCodigo = new TableColumn<>("Mesa #");
-        colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
+        TableColumn<Mesa, String> colCodigo = new TableColumn<>("Mesa #");
+        colCodigo.setCellValueFactory(c -> new SimpleStringProperty("Mesa " + c.getValue().getCodigo()));
+        colCodigo.setStyle("-fx-alignment: CENTER-LEFT; -fx-font-weight: bold;");
 
-        TableColumn<Mesa, Integer> colCapacidad = new TableColumn<>("Capacidad (personas)");
-        colCapacidad.setCellValueFactory(new PropertyValueFactory<>("capacidad"));
+        TableColumn<Mesa, String> colCapacidad = new TableColumn<>("Capacidad");
+        colCapacidad.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCapacidad() + " personas"));
 
-        TableColumn<Mesa, EstadoMesa> colEstado = new TableColumn<>("Estado actual");
+        TableColumn<Mesa, EstadoMesa> colEstado = new TableColumn<>("Estado");
         colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
-
-        TableColumn<Mesa, String> colDisp = new TableColumn<>("Disponibilidad");
-        colDisp.setCellValueFactory(cell -> new SimpleStringProperty(
-                cell.getValue().estaDisponible() ? "Disponible" : "No disponible"
-        ));
-
-        tablaMesas.getColumns().addAll(colCodigo, colCapacidad, colEstado, colDisp);
-
-        tablaMesas.getSelectionModel().selectedItemProperty().addListener((obs, ant, sel) -> {
-            if (sel != null) {
-                mesaSeleccionada = sel;
-                campoCodigo.setText(String.valueOf(sel.getCodigo()));
-                campoCapacidad.setText(String.valueOf(sel.getCapacidad()));
-                comboEstado.setValue(sel.getEstado());
+        colEstado.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(EstadoMesa item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                } else {
+                    Label pill = new Label(item.name());
+                    String style;
+                    if (item == EstadoMesa.Libre) {
+                        style = "-fx-background-color: #E2F3E8; -fx-text-fill: #1E7E3E;";
+                    } else if (item == EstadoMesa.Ocupada) {
+                        style = "-fx-background-color: #FBEAE8; -fx-text-fill: #B92620;";
+                    } else {
+                        style = "-fx-background-color: #FDF3E2; -fx-text-fill: #B57F1E;";
+                    }
+                    pill.setStyle(style + " -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 3 9; -fx-background-radius: 6;");
+                    setGraphic(pill);
+                }
             }
         });
 
-        VBox tarjetaTabla = new VBox(12, tituloTabla, tablaMesas);
-        tarjetaTabla.getStyleClass().add("admin-tarjeta");
-        tarjetaTabla.setPadding(new Insets(20, 24, 20, 24));
+        TableColumn<Mesa, String> colDisp = new TableColumn<>("Disponibilidad");
+        colDisp.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().estaDisponible() ? "Disponible" : "En uso"
+        ));
 
-        getChildren().add(tarjetaTabla);
+        TableColumn<Mesa, Mesa> colAcciones = new TableColumn<>("Acciones");
+        colAcciones.setCellValueFactory(c -> new javafx.beans.property.SimpleObjectProperty<>(c.getValue()));
+        colAcciones.setMaxWidth(90);
+        colAcciones.setMinWidth(90);
+        colAcciones.setCellFactory(col -> new TableCell<>() {
+            private final Button btnEdit = new Button("", crearIconoSvg(SVG_EDITAR, 13, "#5A4B3F"));
+            private final Button btnDel = new Button("", crearIconoSvg(SVG_ELIMINAR, 13, "#B92620"));
+            private final HBox cajaAcciones = new HBox(8, btnEdit, btnDel);
+
+            {
+                cajaAcciones.setAlignment(Pos.CENTER);
+                btnEdit.setStyle("-fx-background-color: transparent; -fx-padding: 4; -fx-cursor: hand;");
+                btnDel.setStyle("-fx-background-color: transparent; -fx-padding: 4; -fx-cursor: hand;");
+
+                btnEdit.setOnAction(e -> {
+                    Mesa m = getItem();
+                    if (m != null) {
+                        seleccionarMesa(m);
+                    }
+                });
+
+                btnDel.setOnAction(e -> {
+                    Mesa m = getItem();
+                    if (m != null) {
+                        confirmarEliminarMesa(m);
+                    }
+                });
+            }
+
+            @Override
+            protected void updateItem(Mesa item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(cajaAcciones);
+                }
+            }
+        });
+
+        tablaMesas.getColumns().addAll(colCodigo, colCapacidad, colEstado, colDisp, colAcciones);
+
+        tablaMesas.getSelectionModel().selectedItemProperty().addListener((obs, ant, sel) -> {
+            if (sel != null) {
+                seleccionarMesa(sel);
+            }
+        });
+
+        tarjeta.getChildren().addAll(titulos, tablaMesas);
+        return tarjeta;
     }
 
-    private void agregarMesa() {
-        if (campoCapacidad.getText().trim().isEmpty()) {
+    private void seleccionarMesa(Mesa m) {
+        mesaSeleccionada = m;
+        campoCodigo.setText(String.valueOf(m.getCodigo()));
+        campoCodigo.setEditable(false);
+        campoCapacidad.setText(String.valueOf(m.getCapacidad()));
+        comboEstado.setValue(m.getEstado());
+
+        lblTituloForm.setText("Editando Mesa #" + m.getCodigo());
+        btnGuardar.setText("Actualizar mesa");
+        btnGuardar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
+    }
+
+    private void guardarMesa() {
+        String capTxt = campoCapacidad.getText().trim();
+        if (capTxt.isEmpty()) {
             mostrarMensaje("Indica la capacidad de la mesa.");
             return;
         }
 
         int capacidad;
         try {
-            capacidad = Integer.parseInt(campoCapacidad.getText().trim());
+            capacidad = Integer.parseInt(capTxt);
+            if (capacidad <= 0) {
+                mostrarMensaje("La capacidad debe ser mayor que cero.");
+                return;
+            }
         } catch (NumberFormatException e) {
             mostrarMensaje("La capacidad debe ser un número entero.");
             return;
         }
 
-        if (capacidad <= 0) {
-            mostrarMensaje("La capacidad debe ser mayor que cero.");
-            return;
-        }
+        EstadoMesa estado = comboEstado.getValue() != null ? comboEstado.getValue() : EstadoMesa.Libre;
 
-        int codigo;
-        if (campoCodigo.getText().trim().isEmpty()) {
-            codigo = generarSiguienteCodigo();
+        if (mesaSeleccionada != null) {
+            // Actualización
+            mesaSeleccionada.setCapacidad(capacidad);
+            mesaSeleccionada.setEstado(estado);
+            tablaMesas.refresh();
+            mostrarMensaje("Mesa #" + mesaSeleccionada.getCodigo() + " actualizada con éxito.");
         } else {
-            try {
-                codigo = Integer.parseInt(campoCodigo.getText().trim());
-            } catch (NumberFormatException e) {
-                mostrarMensaje("El código debe ser un número entero.");
-                return;
+            // Nueva Mesa
+            int codigo;
+            String codTxt = campoCodigo.getText().trim();
+            if (codTxt.isEmpty()) {
+                codigo = generarSiguienteCodigo();
+            } else {
+                try {
+                    codigo = Integer.parseInt(codTxt);
+                } catch (NumberFormatException e) {
+                    mostrarMensaje("El código debe ser un número entero.");
+                    return;
+                }
             }
+
+            for (Mesa m : restaurante.getMesas()) {
+                if (m.getCodigo() == codigo) {
+                    mostrarMensaje("Ya existe una mesa con el código " + codigo + ".");
+                    return;
+                }
+            }
+
+            Mesa nueva = new Mesa(codigo, capacidad, estado);
+            restaurante.agregarMesa(nueva);
+            datosTabla.add(nueva);
+            mostrarMensaje("Mesa #" + codigo + " registrada con éxito.");
         }
 
-        for (Mesa m : restaurante.getMesas()) {
-            if (m.getCodigo() == codigo) {
-                mostrarMensaje("Ya existe una mesa con el código " + codigo + ".");
-                return;
-            }
-        }
-
-        EstadoMesa estado = (comboEstado.getValue() != null) ? comboEstado.getValue() : EstadoMesa.Libre;
-        Mesa nueva = new Mesa(codigo, capacidad, estado);
-
-        restaurante.agregarMesa(nueva);
-        datosTabla.add(nueva);
         guardarCambios();
+        actualizarMetricas();
         limpiarCampos();
     }
 
-    private void modificarMesa() {
-        if (mesaSeleccionada == null) {
-            mostrarMensaje("Selecciona una mesa de la tabla.");
-            return;
-        }
+    private void confirmarEliminarMesa(Mesa m) {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Eliminar mesa");
+        confirm.setHeaderText(null);
+        confirm.setContentText("¿Estás seguro de eliminar la Mesa " + m.getCodigo() + "?");
 
-        if (campoCapacidad.getText().trim().isEmpty()) {
-            mostrarMensaje("Indica la capacidad de la mesa.");
-            return;
-        }
-
-        int capacidad;
-        try {
-            capacidad = Integer.parseInt(campoCapacidad.getText().trim());
-        } catch (NumberFormatException e) {
-            mostrarMensaje("La capacidad debe ser un número entero.");
-            return;
-        }
-
-        if (capacidad <= 0) {
-            mostrarMensaje("La capacidad debe ser mayor que cero.");
-            return;
-        }
-
-        mesaSeleccionada.setCapacidad(capacidad);
-        if (comboEstado.getValue() != null) {
-            mesaSeleccionada.setEstado(comboEstado.getValue());
-        }
-
-        tablaMesas.refresh();
-        guardarCambios();
-        limpiarCampos();
+        confirm.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {
+                restaurante.getMesas().remove(m);
+                datosTabla.remove(m);
+                guardarCambios();
+                actualizarMetricas();
+                if (mesaSeleccionada == m) {
+                    limpiarCampos();
+                }
+            }
+        });
     }
 
-    private void eliminarMesa() {
-        if (mesaSeleccionada == null) {
-            mostrarMensaje("Selecciona una mesa de la tabla.");
-            return;
+    private void actualizarMetricas() {
+        List<Mesa> lista = restaurante.getMesas();
+        int total = lista.size();
+        int libres = 0;
+        int ocupadas = 0;
+
+        for (Mesa m : lista) {
+            if (m.getEstado() == EstadoMesa.Libre) {
+                libres++;
+            } else if (m.getEstado() == EstadoMesa.Ocupada) {
+                ocupadas++;
+            }
         }
 
-        restaurante.getMesas().remove(mesaSeleccionada);
-        datosTabla.remove(mesaSeleccionada);
-        guardarCambios();
-        limpiarCampos();
+        lblTotalMesasVal.setText(total + " Mesas");
+        lblLibresVal.setText(libres + " Libres");
+        lblOcupadasVal.setText(ocupadas + " Ocupadas");
     }
 
     private int generarSiguienteCodigo() {
@@ -303,10 +437,18 @@ public class MesasView extends VBox {
         return max + 1;
     }
 
-    private Label crearLabel(String texto) {
-        Label lbl = new Label(texto);
-        lbl.getStyleClass().add("form-label");
-        return lbl;
+    private void limpiarCampos() {
+        mesaSeleccionada = null;
+        campoCodigo.clear();
+        campoCodigo.setEditable(true);
+        campoCapacidad.clear();
+        comboEstado.setValue(EstadoMesa.Libre);
+
+        lblTituloForm.setText("Datos de la mesa");
+        btnGuardar.setText("Registrar mesa");
+        btnGuardar.setStyle("-fx-background-color: #B92620; -fx-text-fill: #FFFFFF; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
+
+        tablaMesas.getSelectionModel().clearSelection();
     }
 
     private void guardarCambios() {
@@ -315,12 +457,14 @@ public class MesasView extends VBox {
         }
     }
 
-    private void limpiarCampos() {
-        campoCodigo.clear();
-        campoCapacidad.clear();
-        comboEstado.setValue(EstadoMesa.Libre);
-        tablaMesas.getSelectionModel().clearSelection();
-        mesaSeleccionada = null;
+    private SVGPath crearIconoSvg(String pathData, double tamano, String colorHex) {
+        SVGPath svg = new SVGPath();
+        svg.setContent(pathData);
+        svg.setFill(Color.web(colorHex));
+        double escala = tamano / 24.0;
+        svg.setScaleX(escala);
+        svg.setScaleY(escala);
+        return svg;
     }
 
     private void mostrarMensaje(String msg) {
