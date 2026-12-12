@@ -149,7 +149,6 @@ public class CategoriasView extends VBox {
 
         selectorImagen = new SelectorImagen("categorias");
         selectorImagen.setMaxWidth(Double.MAX_VALUE);
-        selectorImagen.setStyle("-fx-background-color: #FAF6F0; -fx-border-color: #C99B42; -fx-border-style: dashed; -fx-border-width: 1.2; -fx-border-radius: 8; -fx-background-radius: 8;");
 
         campoNombre.textProperty().addListener((obs, ant, nuevoTexto) -> selectorImagen.filtrarSugerencias(nuevoTexto));
 
@@ -199,43 +198,49 @@ public class CategoriasView extends VBox {
         TableColumn<Categoria, Categoria> colCategoria = new TableColumn<>("Categoría");
         colCategoria.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue()));
         colCategoria.setCellFactory(col -> new TableCell<>() {
+            private final HBox caja = new HBox(10);
+            private final StackPane thumb = new StackPane();
+            private final ImageView iv = new ImageView();
+            private final Label ini = new Label();
+            private final Label lblNom = new Label();
+
+            {
+                caja.setAlignment(Pos.CENTER_LEFT);
+                thumb.setPrefSize(36, 36);
+                thumb.setMinSize(36, 36);
+                thumb.setMaxSize(36, 36);
+                thumb.setStyle("-fx-background-color: #EFE7DA; -fx-background-radius: 8;");
+
+                iv.setFitWidth(36);
+                iv.setFitHeight(36);
+                iv.setPreserveRatio(false);
+                Rectangle clip = new Rectangle(36, 36);
+                clip.setArcWidth(12);
+                clip.setArcHeight(12);
+                iv.setClip(clip);
+
+                ini.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #8C130D;");
+                lblNom.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #2B1E16;");
+                caja.getChildren().addAll(thumb, lblNom);
+            }
+
             @Override
             protected void updateItem(Categoria cat, boolean empty) {
                 super.updateItem(cat, empty);
                 if (empty || cat == null) {
                     setGraphic(null);
                 } else {
-                    HBox caja = new HBox(10);
-                    caja.setAlignment(Pos.CENTER_LEFT);
-
-                    StackPane thumb = new StackPane();
-                    thumb.setPrefSize(36, 36);
-                    thumb.setMinSize(36, 36);
-                    thumb.setMaxSize(36, 36);
-                    thumb.setStyle("-fx-background-color: #EFE7DA; -fx-background-radius: 8;");
-
+                    thumb.getChildren().clear();
                     Image img = SelectorImagen.cargarImagenCompatible(cat.getRutaImagen());
                     if (img != null) {
-                        ImageView iv = new ImageView(img);
-                        iv.setFitWidth(36);
-                        iv.setFitHeight(36);
-                        iv.setPreserveRatio(false);
-                        Rectangle clip = new Rectangle(36, 36);
-                        clip.setArcWidth(12);
-                        clip.setArcHeight(12);
-                        iv.setClip(clip);
+                        iv.setImage(img);
                         thumb.getChildren().add(iv);
                     } else {
-                        Label ini = new Label(cat.getNombre() != null && !cat.getNombre().isEmpty()
+                        ini.setText(cat.getNombre() != null && !cat.getNombre().isEmpty()
                                 ? cat.getNombre().substring(0, 1).toUpperCase() : "C");
-                        ini.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #8C130D;");
                         thumb.getChildren().add(ini);
                     }
-
-                    Label lblNom = new Label(cat.getNombre());
-                    lblNom.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #2B1E16;");
-
-                    caja.getChildren().addAll(thumb, lblNom);
+                    lblNom.setText(cat.getNombre());
                     setGraphic(caja);
                 }
             }
@@ -409,3 +414,4 @@ public class CategoriasView extends VBox {
         alerta.showAndWait();
     }
 }
+

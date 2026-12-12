@@ -174,7 +174,6 @@ public class ProductosView extends VBox {
 
         selectorImagen = new SelectorImagen("productos");
         selectorImagen.setMaxWidth(Double.MAX_VALUE);
-        selectorImagen.setStyle("-fx-background-color: #FAF6F0; -fx-border-color: #C99B42; -fx-border-style: dashed; -fx-border-width: 1.2; -fx-border-radius: 8; -fx-background-radius: 8;");
 
         campoNombre.textProperty().addListener((obs, ant, nuevoTexto) -> selectorImagen.filtrarSugerencias(nuevoTexto));
 
@@ -238,43 +237,49 @@ public class ProductosView extends VBox {
         TableColumn<Producto, Producto> colProducto = new TableColumn<>("Producto");
         colProducto.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue()));
         colProducto.setCellFactory(col -> new TableCell<>() {
+            private final HBox caja = new HBox(10);
+            private final StackPane thumb = new StackPane();
+            private final ImageView iv = new ImageView();
+            private final Label ini = new Label();
+            private final Label lblNom = new Label();
+
+            {
+                caja.setAlignment(Pos.CENTER_LEFT);
+                thumb.setPrefSize(34, 34);
+                thumb.setMinSize(34, 34);
+                thumb.setMaxSize(34, 34);
+                thumb.setStyle("-fx-background-color: #EFE7DA; -fx-background-radius: 6;");
+
+                iv.setFitWidth(34);
+                iv.setFitHeight(34);
+                iv.setPreserveRatio(false);
+                Rectangle clip = new Rectangle(34, 34);
+                clip.setArcWidth(10);
+                clip.setArcHeight(10);
+                iv.setClip(clip);
+
+                ini.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #8C130D;");
+                lblNom.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-weight: bold; -fx-font-size: 12.5px; -fx-text-fill: #2B1E16;");
+                caja.getChildren().addAll(thumb, lblNom);
+            }
+
             @Override
             protected void updateItem(Producto prod, boolean empty) {
                 super.updateItem(prod, empty);
                 if (empty || prod == null) {
                     setGraphic(null);
                 } else {
-                    HBox caja = new HBox(10);
-                    caja.setAlignment(Pos.CENTER_LEFT);
-
-                    StackPane thumb = new StackPane();
-                    thumb.setPrefSize(34, 34);
-                    thumb.setMinSize(34, 34);
-                    thumb.setMaxSize(34, 34);
-                    thumb.setStyle("-fx-background-color: #EFE7DA; -fx-background-radius: 6;");
-
+                    thumb.getChildren().clear();
                     Image img = SelectorImagen.cargarImagenCompatible(prod.getRutaImagen());
                     if (img != null) {
-                        ImageView iv = new ImageView(img);
-                        iv.setFitWidth(34);
-                        iv.setFitHeight(34);
-                        iv.setPreserveRatio(false);
-                        Rectangle clip = new Rectangle(34, 34);
-                        clip.setArcWidth(10);
-                        clip.setArcHeight(10);
-                        iv.setClip(clip);
+                        iv.setImage(img);
                         thumb.getChildren().add(iv);
                     } else {
-                        Label ini = new Label(prod.getNombre() != null && !prod.getNombre().isEmpty()
+                        ini.setText(prod.getNombre() != null && !prod.getNombre().isEmpty()
                                 ? prod.getNombre().substring(0, 1).toUpperCase() : "P");
-                        ini.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #8C130D;");
                         thumb.getChildren().add(ini);
                     }
-
-                    Label lblNom = new Label(prod.getNombre());
-                    lblNom.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-weight: bold; -fx-font-size: 12.5px; -fx-text-fill: #2B1E16;");
-
-                    caja.getChildren().addAll(thumb, lblNom);
+                    lblNom.setText(prod.getNombre());
                     setGraphic(caja);
                 }
             }

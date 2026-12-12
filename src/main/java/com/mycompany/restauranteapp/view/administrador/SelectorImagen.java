@@ -16,6 +16,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -36,6 +37,8 @@ import javax.imageio.ImageIO;
 public class SelectorImagen extends VBox {
 
     private static final String CARPETA_LOCAL = "imagenes_app";
+    private static final Map<String, Image> CACHE_IMAGENES = new ConcurrentHashMap<>();
+
     private final String subcarpeta;
     private final ImageView vistaPrevia = new ImageView();
     private final Label lblEstado = new Label("Arrastra una foto, pégala (Ctrl+V), examina o elige una sugerencia");
@@ -143,7 +146,16 @@ public class SelectorImagen extends VBox {
                 continue;
             }
 
-            ImageView miniatura = new ImageView(new Image(url.toExternalForm(), 42, 30, true, true));
+            Image imgCache = CACHE_IMAGENES.computeIfAbsent(
+                "mini_" + rutaRecurso,
+                k -> new Image(url.toExternalForm(), 42, 30, true, true, true)
+            );
+
+            ImageView miniatura = new ImageView(imgCache);
+            miniatura.setFitWidth(42);
+            miniatura.setFitHeight(30);
+            miniatura.setPreserveRatio(true);
+
             Button btnMini = new Button(nombre, miniatura);
             btnMini.setStyle(
                 "-fx-background-color: #FFFFFF;" +
@@ -300,17 +312,19 @@ public class SelectorImagen extends VBox {
         if (ruta == null || ruta.isBlank()) {
             return null;
         }
-        try {
-            if (ruta.startsWith("/")) {
-                URL url = SelectorImagen.class.getResource(ruta);
-                return url != null ? new Image(url.toExternalForm()) : null;
+        return CACHE_IMAGENES.computeIfAbsent(ruta, key -> {
+            try {
+                if (key.startsWith("/")) {
+                    URL url = SelectorImagen.class.getResource(key);
+                    return url != null ? new Image(url.toExternalForm(), 160, 160, true, true, true) : null;
+                }
+                File archivo = new File(key);
+                if (archivo.exists()) {
+                    return new Image(archivo.toURI().toString(), 160, 160, true, true, true);
+                }
+            } catch (Exception ignored) {
             }
-            File archivo = new File(ruta);
-            if (archivo.exists()) {
-                return new Image(archivo.toURI().toString());
-            }
-        } catch (Exception ignored) {
-        }
-        return null;
+            return null;
+        });
     }
 }
