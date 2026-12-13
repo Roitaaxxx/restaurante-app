@@ -328,11 +328,23 @@ public class PanelClienteView extends BorderPane {
         tarjeta.setAlignment(Pos.CENTER);
         tarjeta.setPadding(new Insets(14));
         tarjeta.setPrefWidth(195);
-        tarjeta.setStyle("-fx-cursor: hand;");
+        tarjeta.setPrefHeight(155);
+        tarjeta.setMinHeight(155);
+        tarjeta.setMaxHeight(155);
 
-        Image img = SelectorImagen.cargarImagenCompatible(categoria.getRutaImagen());
+        StackPane contenedorImagen = new StackPane();
+        contenedorImagen.setPrefSize(165, 105);
+        contenedorImagen.setMinSize(165, 105);
+        contenedorImagen.setMaxSize(165, 105);
+
+        Image img = SelectorImagen.cargarImagenCompatible(
+            categoria.getRutaImagen()
+        );
+
         if (img != null) {
+
             ImageView visor = new ImageView(img);
+
             visor.setFitWidth(165);
             visor.setFitHeight(105);
             visor.setPreserveRatio(false);
@@ -340,26 +352,40 @@ public class PanelClienteView extends BorderPane {
             Rectangle recorte = new Rectangle(165, 105);
             recorte.setArcWidth(14);
             recorte.setArcHeight(14);
+
             visor.setClip(recorte);
 
-            tarjeta.getChildren().add(visor);
+            contenedorImagen.getChildren().add(visor);
+
         } else {
-            Label emoji = new Label(obtenerEmojiTexto(categoria.getNombre()));
+
+            Label emoji = new Label(
+                obtenerEmojiTexto(categoria.getNombre())
+            );
+
             emoji.getStyleClass().add("cliente-emoji");
-            tarjeta.getChildren().add(emoji);
+
+            contenedorImagen.getChildren().add(emoji);
         }
 
         Label texto = new Label(categoria.getNombre());
+
         texto.getStyleClass().add("cliente-nombre-categoria");
         texto.setWrapText(true);
         texto.setAlignment(Pos.CENTER);
 
-        tarjeta.getChildren().add(texto);
+        tarjeta.getChildren().addAll(
+            contenedorImagen,
+            texto
+        );
 
-        tarjeta.setOnMouseClicked(e -> mostrarSeccion(botonMenu, "Menú"));
+        tarjeta.setOnMouseClicked(e ->
+            mostrarSeccion(botonMenu, "Menú")
+        );
 
         return tarjeta;
     }
+
 
     private VBox crearTarjetaCategoria(String emoji, String nombre) {
 
