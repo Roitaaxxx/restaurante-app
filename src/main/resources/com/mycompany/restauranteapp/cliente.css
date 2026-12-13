@@ -1,9 +1,8 @@
 
 /* =========================================
    ANTOJADOS - PANEL DEL CLIENTE
-   Identidad visual unificada
+   IDENTIDAD VISUAL UNIFICADA
 ========================================= */
-
 .cliente-root {
     -fx-background-color: #FAF6F0;
     -fx-font-family: "Segoe UI", "System";
@@ -21,7 +20,7 @@
 
 .cliente-logo {
     -fx-font-family: "Ragick", "Segoe UI";
-    -fx-font-size: 27px;
+    -fx-font-size: 24px;
     -fx-font-weight: bold;
     -fx-text-fill: #651A19;
 }
@@ -29,57 +28,59 @@
 .cliente-eslogan {
     -fx-font-size: 9px;
     -fx-font-weight: bold;
-    -fx-text-fill: #6E5849;
+    -fx-text-fill: #765E53;
 }
 
 .cliente-titulo-menu {
     -fx-font-size: 10px;
     -fx-font-weight: bold;
-    -fx-text-fill: #9A8068;
+    -fx-text-fill: #8C7765;
     -fx-padding: 10px 5px;
 }
 
 .cliente-menu-boton {
     -fx-background-color: transparent;
-    -fx-background-radius: 9px;
+    -fx-background-radius: 10px;
     -fx-text-fill: #2B1E19;
     -fx-font-size: 13px;
-    -fx-padding: 12px 14px;
+    -fx-padding: 10px 14px;
+    -fx-alignment: CENTER_LEFT;
     -fx-cursor: hand;
 }
 
 .cliente-menu-boton:hover {
-    -fx-background-color: #EDE1D5;
+    -fx-background-color: rgba(185, 38, 32, 0.08);
     -fx-text-fill: #B92620;
 }
 
 .cliente-menu-activo {
     -fx-background-color: #B92620;
-    -fx-background-radius: 9px;
+    -fx-background-radius: 10px;
     -fx-text-fill: #FFFFFF;
     -fx-font-weight: bold;
 }
 
 .cliente-boton-cerrar {
     -fx-background-color: #FFFFFF;
-    -fx-background-radius: 9px;
     -fx-border-color: #E6DDD0;
-    -fx-border-radius: 9px;
     -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
     -fx-text-fill: #2B1E19;
     -fx-font-size: 12px;
-    -fx-padding: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 10px 12px;
     -fx-cursor: hand;
 }
 
 .cliente-boton-cerrar:hover {
     -fx-background-color: #B92620;
-    -fx-text-fill: #FFFFFF;
     -fx-border-color: #B92620;
+    -fx-text-fill: #FFFFFF;
 }
 
 /* =========================================
-   ENCABEZADO
+   ENCABEZADO Y CONTENIDO
 ========================================= */
 
 .cliente-encabezado {
@@ -88,18 +89,14 @@
     -fx-border-width: 0 0 1px 0;
 }
 
+.cliente-contenido {
+    -fx-background-color: #FAF6F0;
+}
+
 .cliente-nombre-usuario {
     -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-text-fill: #651A19;
-}
-
-/* =========================================
-   CONTENIDO
-========================================= */
-
-.cliente-contenido {
-    -fx-background-color: #FAF6F0;
 }
 
 .cliente-bienvenida {
@@ -109,7 +106,7 @@
 }
 
 .cliente-titulo-principal {
-    -fx-font-size: 27px;
+    -fx-font-size: 25px;
     -fx-font-weight: bold;
     -fx-text-fill: #1F1A17;
 }
@@ -119,10 +116,10 @@
     -fx-text-fill: #6E5849;
 }
 
-
 /* =========================================
-   BANNER - INICIO
+   BANNER
 ========================================= */
+
 
 .cliente-banner {
     -fx-background-color: linear-gradient(
@@ -135,44 +132,55 @@
     -fx-min-height: 165px;
     -fx-effect: dropshadow(
         gaussian,
-        rgba(35, 20, 10, 0.10),
-        12,
-        0,
+        rgba(101, 26, 25, 0.07),
+        10,
+        0.1,
         0,
         3
     );
 }
 
-.cliente-titulo-banner {
+.cliente-banner .cliente-titulo-banner {
     -fx-font-size: 25px;
     -fx-font-weight: bold;
     -fx-text-fill: #F2BC45;
 }
 
-.cliente-texto-banner {
+.cliente-banner .cliente-texto-banner {
     -fx-font-size: 13px;
-    -fx-text-fill: #FAF6F0;
-}
-
-.cliente-boton-principal {
-    -fx-background-color: #B92620;
-    -fx-background-radius: 10px;
     -fx-text-fill: #FFFFFF;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-padding: 12px 20px;
-    -fx-cursor: hand;
 }
 
-.cliente-boton-principal:hover {
-    -fx-background-color: #C99B42;
-    -fx-text-fill: #2B1E19;
+.cliente-banner .cliente-boton-principal {
+    -fx-background-color: #B92620;
+    -fx-text-fill: #FFFFFF;
 }
-
 
 /* =========================================
-   CATEGORIAS
+   TARJETAS
 ========================================= */
+
+.cliente-tarjeta,
+.cliente-tarjeta-producto,
+.cliente-tarjeta-pedido {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14px;
+    -fx-border-color: #B92620 #E6DDD0 #E6DDD0 #E6DDD0;
+    -fx-border-radius: 14px;
+    -fx-border-width: 3px 1px 1px 1px;
+    -fx-effect: dropshadow(
+        gaussian,
+        rgba(101, 26, 25, 0.07),
+        10,
+        0.1,
+        0,
+        3
+    );
+}
+
+.cliente-tarjeta:hover {
+    -fx-border-color: #B92620;
+}
 
 .cliente-subtitulo {
     -fx-font-size: 15px;
@@ -180,86 +188,43 @@
     -fx-text-fill: #651A19;
 }
 
-
 /* =========================================
-   TARJETAS DE CATEGORIAS - INICIO
+   CATEGORIAS
 ========================================= */
-
-.cliente-tarjeta {
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 10px;
-    -fx-border-color: #E6DDD0;
-    -fx-border-radius: 10px;
-    -fx-border-width: 1px;
-    -fx-cursor: hand;
-}
-
-.cliente-tarjeta:hover {
-    -fx-border-color: #C99B42;
-    -fx-effect: dropshadow(
-        gaussian,
-        rgba(35, 20, 10, 0.10),
-        10,
-        0,
-        0,
-        3
-    );
-}
 
 .cliente-emoji {
     -fx-font-size: 35px;
 }
 
 .cliente-nombre-categoria {
-    -fx-font-size: 13px;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-text-fill: #2B1E19;
+    -fx-text-fill: #651A19;
+    -fx-text-alignment: center;
 }
-
-
-/* =========================================
-   BOTONES DE CATEGORIAS
-========================================= */
 
 .cliente-boton-categoria {
     -fx-background-color: #FFFFFF;
     -fx-text-fill: #2B1E19;
     -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-background-radius: 9px;
-    -fx-border-color: #DCD3C6;
-    -fx-border-radius: 9px;
+    -fx-background-radius: 10px;
+    -fx-border-color: #D8C7B4;
+    -fx-border-radius: 10px;
     -fx-border-width: 1px;
     -fx-padding: 10px 18px;
     -fx-cursor: hand;
 }
 
 .cliente-boton-categoria:hover {
-    -fx-background-color: #B92620;
-    -fx-text-fill: #FFFFFF;
-    -fx-border-color: #B92620;
+    -fx-background-color: #FAF2E8;
+    -fx-border-color: #C99B42;
 }
 
 /* =========================================
-   TARJETAS DE PRODUCTOS
+   PRODUCTOS
 ========================================= */
-
-.cliente-tarjeta-producto {
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 10px;
-    -fx-border-color: #E6DDD0;
-    -fx-border-radius: 10px;
-    -fx-border-width: 1px;
-    -fx-border-insets: 0;
-    -fx-effect: dropshadow(
-        gaussian,
-        rgba(35, 20, 10, 0.04),
-        8,
-        0,
-        0,
-        2
-    );
-}
 
 .cliente-imagen-producto {
     -fx-font-size: 55px;
@@ -298,18 +263,40 @@
     -fx-font-weight: bold;
 }
 
+/* =========================================
+   BOTONES
+========================================= */
+
+.cliente-boton-principal,
 .cliente-boton-agregar {
     -fx-background-color: #B92620;
+    -fx-background-radius: 10px;
     -fx-text-fill: #FFFFFF;
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-background-radius: 9px;
-    -fx-padding: 11px;
+    -fx-padding: 10px 18px;
     -fx-cursor: hand;
 }
 
+.cliente-boton-principal:hover,
 .cliente-boton-agregar:hover {
-    -fx-background-color: #951D19;
+    -fx-background-color: #9E1B16;
+}
+
+.cliente-boton-secundario {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #C99B42;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-text-fill: #651A19;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 9px 16px;
+    -fx-cursor: hand;
+}
+
+.cliente-boton-secundario:hover {
+    -fx-background-color: #FAF2E8;
 }
 
 .cliente-boton-agregar:disabled {
@@ -318,42 +305,20 @@
 }
 
 /* =========================================
-   SCROLLPANE
-========================================= */
-
-.cliente-root .scroll-pane {
-    -fx-background-color: transparent;
-    -fx-background: transparent;
-}
-
-.cliente-root .scroll-pane > .viewport {
-    -fx-background-color: transparent;
-}
-
-.cliente-root .scroll-bar:vertical {
-    -fx-background-color: transparent;
-}
-
-.cliente-root .scroll-bar:vertical .thumb {
-    -fx-background-color: #DCD3C6;
-    -fx-background-radius: 5px;
-}
-
-
-/* =========================================
-   CARRITO DEL CLIENTE
+   CARRITO
 ========================================= */
 
 .cliente-carrito-lista {
     -fx-background-color: transparent;
 }
 
-.cliente-carrito-producto {
+.cliente-carrito-producto,
+.cliente-carrito-resumen {
     -fx-background-color: #FFFFFF;
-    -fx-background-radius: 10px;
-    -fx-border-color: #E6DDD0;
-    -fx-border-radius: 10px;
-    -fx-border-width: 1px;
+    -fx-background-radius: 14px;
+    -fx-border-color: #B92620 #E6DDD0 #E6DDD0 #E6DDD0;
+    -fx-border-radius: 14px;
+    -fx-border-width: 3px 1px 1px 1px;
     -fx-padding: 16px;
 }
 
@@ -378,7 +343,7 @@
 
 .cliente-carrito-control {
     -fx-background-color: #F3ECE1;
-    -fx-background-radius: 7px;
+    -fx-background-radius: 8px;
     -fx-text-fill: #651A19;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
@@ -403,15 +368,6 @@
     -fx-underline: true;
 }
 
-.cliente-carrito-resumen {
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 10px;
-    -fx-border-color: #E6DDD0;
-    -fx-border-radius: 10px;
-    -fx-border-width: 1px;
-    -fx-padding: 20px;
-}
-
 .cliente-carrito-total {
     -fx-font-family: "Consolas", "Monospaced";
     -fx-font-size: 21px;
@@ -426,20 +382,223 @@
 }
 
 .cliente-carrito-direccion {
-    -fx-background-color: #FAF6F0;
-    -fx-border-color: #DCD3C6;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D8C7B4;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
-    -fx-padding: 9px;
+    -fx-padding: 8px 12px;
+    -fx-text-fill: #1F1A17;
     -fx-font-size: 12px;
 }
 
 .cliente-carrito-vacio {
     -fx-background-color: #FFFFFF;
-    -fx-background-radius: 10px;
-    -fx-border-color: #E6DDD0;
-    -fx-border-radius: 10px;
+    -fx-background-radius: 14px;
+    -fx-border-color: #B92620 #E6DDD0 #E6DDD0 #E6DDD0;
+    -fx-border-radius: 14px;
+    -fx-border-width: 3px 1px 1px 1px;
     -fx-padding: 25px;
     -fx-font-size: 13px;
     -fx-text-fill: #6E5849;
 }
+
+/* =========================================
+   MIS PEDIDOS
+========================================= */
+
+.cliente-tarjeta-pedido .label {
+    -fx-font-family: "Segoe UI", "System";
+    -fx-font-size: 12px;
+    -fx-text-fill: #2B1E19;
+}
+
+.cliente-tarjeta-pedido .cliente-subtitulo {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #651A19;
+}
+
+.cliente-pedido-resumen {
+    -fx-background-color: #FAF6F0;
+    -fx-background-radius: 10px;
+    -fx-padding: 14px;
+}
+
+.cliente-pedido-etiqueta {
+    -fx-font-size: 12px;
+    -fx-text-fill: #6E5849;
+}
+
+.cliente-pedido-total {
+    -fx-font-family: "Consolas", "Monospaced";
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #B92620;
+}
+
+/* =========================================
+   FORMULARIOS
+========================================= */
+
+.cliente-root .text-field,
+.cliente-root .combo-box,
+.cliente-root .date-picker {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D8C7B4;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 8px 12px;
+    -fx-text-fill: #1F1A17;
+    -fx-font-size: 12px;
+}
+
+.cliente-root .text-field:focused,
+.cliente-root .combo-box:focused,
+.cliente-root .date-picker:focused {
+    -fx-border-color: #B92620;
+    -fx-background-color: #FFFFFF;
+}
+
+.cliente-root .label {
+    -fx-text-fill: #2B1E19;
+}
+
+/* =========================================
+   SCROLLPANE
+========================================= */
+
+.cliente-root .scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.cliente-root .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.cliente-root .scroll-bar:vertical {
+    -fx-background-color: transparent;
+}
+
+.cliente-root .scroll-bar:vertical .thumb {
+    -fx-background-color: #DCD3C6;
+    -fx-background-radius: 5px;
+}
+
+/* TEXTO DEL BANNER: CONTRASTE */
+.cliente-banner .label {
+    -fx-text-fill: #FFFFFF;
+}
+
+.cliente-banner .cliente-titulo-banner {
+    -fx-text-fill: #F2BC45;
+}
+
+.cliente-banner .cliente-texto-banner {
+    -fx-text-fill: #FFFFFF;
+}
+
+/* =========================================
+   TARJETAS DE CATEGORÍAS
+========================================= */
+
+.cliente-tarjeta-categoria {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14px;
+
+    -fx-border-color: #B92620 #E6DDD0 #E6DDD0 #E6DDD0;
+    -fx-border-width: 3px 1px 1px 1px;
+    -fx-border-radius: 14px;
+
+    -fx-effect: dropshadow(
+        gaussian,
+        rgba(0, 0, 0, 0.07),
+        10,
+        0.1,
+        0,
+        3
+    );
+
+    -fx-cursor: hand;
+}
+
+.cliente-tarjeta-categoria:hover {
+    -fx-background-color: #FAF6F0;
+
+    -fx-effect: dropshadow(
+        gaussian,
+        rgba(101, 26, 25, 0.16),
+        14,
+        0.15,
+        0,
+        4
+    );
+}
+
+
+/* =========================================
+   PERFIL DEL CLIENTE
+========================================= */
+
+.cliente-perfil-tarjeta {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14px;
+
+    -fx-border-color: #B92620 #E6DDD0 #E6DDD0 #E6DDD0;
+    -fx-border-width: 3px 1px 1px 1px;
+    -fx-border-radius: 14px;
+
+    -fx-effect: dropshadow(
+        gaussian,
+        rgba(0, 0, 0, 0.07),
+        10,
+        0.1,
+        0,
+        3
+    );
+}
+
+.cliente-perfil-texto {
+    -fx-font-size: 13px;
+    -fx-text-fill: #765E53;
+}
+
+.cliente-perfil-etiqueta {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #651A19;
+}
+
+.cliente-perfil-campo {
+    -fx-background-color: #FAF6F0;
+    -fx-background-radius: 9px;
+    -fx-border-color: #E6DDD0;
+    -fx-border-radius: 9px;
+    -fx-border-width: 1px;
+    -fx-padding: 11px 13px;
+    -fx-font-size: 13px;
+    -fx-text-fill: #1F1A17;
+}
+
+.cliente-perfil-campo:focused {
+    -fx-border-color: #B92620;
+    -fx-border-width: 1.5px;
+}
+
+.cliente-perfil-boton-secundario {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #651A19;
+    -fx-border-color: #C99B42;
+    -fx-border-width: 1.2px;
+    -fx-border-radius: 9px;
+    -fx-background-radius: 9px;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 12px 16px;
+    -fx-cursor: hand;
+}
+
+.cliente-perfil-boton-secundario:hover {
+    -fx-background-color: #FAF0D9;
+}
+
