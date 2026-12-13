@@ -338,3 +338,108 @@
     -fx-background-color: #DCD3C6;
     -fx-background-radius: 5px;
 }
+
+
+/* =========================================
+   CARRITO DEL CLIENTE
+========================================= */
+
+.cliente-carrito-lista {
+    -fx-background-color: transparent;
+}
+
+.cliente-carrito-producto {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: #E6DDD0;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-padding: 16px;
+}
+
+.cliente-carrito-nombre {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1E19;
+}
+
+.cliente-carrito-precio {
+    -fx-font-family: "Consolas", "Monospaced";
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #B92620;
+}
+
+.cliente-carrito-cantidad {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1E19;
+}
+
+.cliente-carrito-control {
+    -fx-background-color: #F3ECE1;
+    -fx-background-radius: 7px;
+    -fx-text-fill: #651A19;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-min-width: 30px;
+    -fx-min-height: 30px;
+    -fx-cursor: hand;
+}
+
+.cliente-carrito-control:hover {
+    -fx-background-color: #E6DDD0;
+}
+
+.cliente-carrito-eliminar {
+    -fx-background-color: transparent;
+    -fx-text-fill: #B92620;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.cliente-carrito-eliminar:hover {
+    -fx-underline: true;
+}
+
+.cliente-carrito-resumen {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: #E6DDD0;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-padding: 20px;
+}
+
+.cliente-carrito-total {
+    -fx-font-family: "Consolas", "Monospaced";
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #B92620;
+}
+
+.cliente-carrito-etiqueta {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #651A19;
+}
+
+.cliente-carrito-direccion {
+    -fx-background-color: #FAF6F0;
+    -fx-border-color: #DCD3C6;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 9px;
+    -fx-font-size: 12px;
+}
+
+.cliente-carrito-vacio {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: #E6DDD0;
+    -fx-border-radius: 10px;
+    -fx-padding: 25px;
+    -fx-font-size: 13px;
+    -fx-text-fill: #6E5849;
+}

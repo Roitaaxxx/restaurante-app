@@ -662,14 +662,22 @@ public class PanelClienteView extends BorderPane {
     }
 
     // CARRITO
+    
     private void mostrarCarrito() {
 
-        VBox contenido = new VBox(18);
+        VBox contenido = new VBox(20);
         contenido.getStyleClass().add("cliente-contenido");
         contenido.setPadding(new Insets(30));
 
         Label titulo = new Label("Mi carrito");
         titulo.getStyleClass().add("cliente-titulo-principal");
+
+        Label descripcion = new Label(
+            "Revisa tus productos antes de confirmar tu pedido."
+        );
+        descripcion.getStyleClass().add("cliente-descripcion");
+
+        contenido.getChildren().addAll(titulo, descripcion);
 
         if (carrito.isEmpty()) {
 
@@ -677,22 +685,29 @@ public class PanelClienteView extends BorderPane {
                 "Tu carrito está vacío. ¡Agrega algo delicioso!"
             );
 
-            mensaje.getStyleClass().add("cliente-descripcion");
+            mensaje.getStyleClass().add("cliente-carrito-vacio");
 
-            contenido.getChildren().addAll(titulo, mensaje);
+            contenido.getChildren().add(mensaje);
 
         } else {
+
+            VBox listaProductos = new VBox(12);
+            listaProductos.getStyleClass().add("cliente-carrito-lista");
 
             double total = 0;
 
             for (DetallePedido detalle : carrito) {
 
                 HBox fila = new HBox(15);
+                fila.getStyleClass().add("cliente-carrito-producto");
                 fila.setAlignment(Pos.CENTER_LEFT);
+
+                VBox informacion = new VBox(7);
 
                 Label nombre = new Label(
                     detalle.getProducto().getNombre()
                 );
+                nombre.getStyleClass().add("cliente-carrito-nombre");
 
                 Label precio = new Label(
                     "$" + String.format(
@@ -700,13 +715,23 @@ public class PanelClienteView extends BorderPane {
                         detalle.calcularSubtotal()
                     )
                 );
+                precio.getStyleClass().add("cliente-carrito-precio");
+
+                informacion.getChildren().addAll(nombre, precio);
+
+                Region espacio = new Region();
+                HBox.setHgrow(espacio, Priority.ALWAYS);
+
+                Button disminuir = new Button("-");
+                disminuir.getStyleClass().add("cliente-carrito-control");
 
                 Label cantidad = new Label(
                     String.valueOf(detalle.getCantidad())
                 );
+                cantidad.getStyleClass().add("cliente-carrito-cantidad");
 
-                Button disminuir = new Button("-");
                 Button aumentar = new Button("+");
+                aumentar.getStyleClass().add("cliente-carrito-control");
 
                 disminuir.setOnAction(e -> {
 
@@ -728,25 +753,18 @@ public class PanelClienteView extends BorderPane {
                     mostrarCarrito();
                 });
 
-                Label textoCantidad = new Label("Cantidad:");
+                VBox controles = new VBox(7);
 
-                VBox informacion = new VBox(5);
-                informacion.getChildren().addAll(nombre, precio);
-
-                HBox controles = new HBox(
-                    8,
-                    textoCantidad,
+                HBox cantidadControles = new HBox(
+                    7,
                     disminuir,
                     cantidad,
                     aumentar
                 );
+                cantidadControles.setAlignment(Pos.CENTER);
 
-                controles.setAlignment(Pos.CENTER);
-
-                Region espacio = new Region();
-                HBox.setHgrow(espacio, Priority.ALWAYS);
-
-                Button eliminar = new Button("Eliminar");
+                Button eliminar = new Button("ELIMINAR");
+                eliminar.getStyleClass().add("cliente-carrito-eliminar");
 
                 eliminar.setOnAction(e -> {
 
@@ -756,45 +774,45 @@ public class PanelClienteView extends BorderPane {
                     mostrarCarrito();
                 });
 
-                fila.getChildren().addAll(
-                    informacion,
-                    espacio,
-                    controles,
+                controles.setAlignment(Pos.CENTER);
+                controles.getChildren().addAll(
+                    cantidadControles,
                     eliminar
                 );
 
-                contenido.getChildren().add(fila);
+                fila.getChildren().addAll(
+                    informacion,
+                    espacio,
+                    controles
+                );
+
+                listaProductos.getChildren().add(fila);
 
                 total += detalle.calcularSubtotal();
             }
 
-            Label totalLabel = new Label(
+            VBox resumen = new VBox(15);
+            resumen.getStyleClass().add("cliente-carrito-resumen");
+
+            Label tituloResumen = new Label("Resumen del pedido");
+            tituloResumen.getStyleClass().add("cliente-subtitulo");
+
+            Label subtotal = new Label(
                 "Subtotal: $" + String.format("%,.0f", total)
             );
+            subtotal.getStyleClass().add("cliente-carrito-total");
 
-            totalLabel.getStyleClass().add("cliente-precio-producto");
-
-            contenido.getChildren().add(totalLabel);
-            Label textoDireccion = new Label("Selecciona tu dirección de entrega:");
+            Label textoDireccion = new Label(
+                "Dirección de entrega"
+            );
+            textoDireccion.getStyleClass().add("cliente-carrito-etiqueta");
 
             ComboBox<Direccion> comboDirecciones = new ComboBox<>();
 
             comboDirecciones.getItems().addAll(cliente.getDireccion());
-            System.out.println("Cliente: " + cliente.getId());
-
-            System.out.println(
-                "Cantidad de direcciones: " + cliente.getDireccion().size()
-            );
-
-            for (Direccion direccion : cliente.getDireccion()) {
-                System.out.println(
-                    direccion.getDescripcion() + " - "
-                    + direccion.getLocalidad().getNombre()
-                );
-            }
-            
             comboDirecciones.setPromptText("Selecciona una dirección");
-            comboDirecciones.setMaxWidth(350);
+            comboDirecciones.setMaxWidth(Double.MAX_VALUE);
+            comboDirecciones.getStyleClass().add("cliente-carrito-direccion");
 
             comboDirecciones.setConverter(new StringConverter<Direccion>() {
 
@@ -806,7 +824,7 @@ public class PanelClienteView extends BorderPane {
                     }
 
                     return direccion.getDescripcion() + " - "
-                            + direccion.getLocalidad().getNombre();
+                        + direccion.getLocalidad().getNombre();
                 }
 
                 @Override
@@ -816,23 +834,37 @@ public class PanelClienteView extends BorderPane {
             });
 
             Button botonConfirmar = new Button("CONFIRMAR PEDIDO");
-
             botonConfirmar.getStyleClass().add("cliente-boton-principal");
+            botonConfirmar.setMaxWidth(Double.MAX_VALUE);
 
             botonConfirmar.setOnAction(e -> {
                 confirmarPedido(comboDirecciones.getValue());
             });
 
-            contenido.getChildren().addAll(
+            resumen.getChildren().addAll(
+                tituloResumen,
+                subtotal,
                 textoDireccion,
                 comboDirecciones,
                 botonConfirmar
             );
+
+            contenido.getChildren().addAll(
+                listaProductos,
+                resumen
+            );
         }
 
+        ScrollPane desplazamiento = new ScrollPane(contenido);
+        desplazamiento.setFitToWidth(true);
+        desplazamiento.setHbarPolicy(
+            ScrollPane.ScrollBarPolicy.NEVER
+        );
+
         areaContenido.setTop(crearEncabezado());
-        areaContenido.setCenter(contenido);
+        areaContenido.setCenter(desplazamiento);
     }
+
 
     // MIS PEDIDOS
     private void mostrarMisPedidos() {
