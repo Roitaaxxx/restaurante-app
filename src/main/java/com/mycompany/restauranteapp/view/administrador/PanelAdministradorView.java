@@ -35,7 +35,11 @@ public class PanelAdministradorView extends BorderPane {
     private Restaurante restaurante;
     private ArchivoPersistencia persistencia;
 
-    // Rutas vectoriales SVG para iconos nítidos 
+    // Vistas cacheadas para navegación instantánea (0 ms)
+    private ProductosView vistaProductosCache;
+    private CategoriasView vistaCategoriasCache;
+
+    // Rutas vectoriales SVG para iconos nítidos
     private static final String SVG_INICIO = "M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z";
     private static final String SVG_PRODUCTOS = "M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z M3.27 6.96L12 12.01l8.73-5.05 M12 22.08V12";
     private static final String SVG_CATEGORIAS = "M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z";
@@ -53,12 +57,13 @@ public class PanelAdministradorView extends BorderPane {
     public PanelAdministradorView(Runnable accionCerrarSesion) {
         this.accionCerrarSesion = accionCerrarSesion;
 
-        this.persistencia = new ArchivoPersistencia("datos_restaurante.dat");
+        this.persistencia = new ArchivoPersistencia(ArchivoPersistencia.RUTA_POR_DEFECTO);
         if (this.persistencia.existeArchivo()) {
             this.restaurante = this.persistencia.cargarDatos();
         }
         if (this.restaurante == null) {
             this.restaurante = new Restaurante("Antojados", "/com/mycompany/restauranteapp/images/logo-antojados.png");
+            this.persistencia.guardarDatos(this.restaurante);
         }
 
         getStyleClass().add("admin-root");
@@ -69,10 +74,6 @@ public class PanelAdministradorView extends BorderPane {
 
         mostrarInicio();
     }
-
-    // =====================================
-    // MENÚ LATERAL
-    // =====================================
 
     private void construirMenuLateral() {
         VBox menu = new VBox(3);
@@ -96,7 +97,7 @@ public class PanelAdministradorView extends BorderPane {
 
         menu.getChildren().addAll(marca, separadorTop);
 
-        Button btnInicio = agregarBoton(menu, "Inicio", SVG_INICIO, true, this::mostrarInicio);
+        agregarBoton(menu, "Inicio", SVG_INICIO, true, this::mostrarInicio);
         agregarBoton(menu, "Productos", SVG_PRODUCTOS, false, this::mostrarProductos);
         agregarBoton(menu, "Categorías", SVG_CATEGORIAS, false, this::mostrarCategorias);
         agregarBoton(menu, "Localidades", SVG_LOCALIDADES, false, this::mostrarLocalidades);
@@ -116,7 +117,6 @@ public class PanelAdministradorView extends BorderPane {
         separadorBottom.setStyle("-fx-background-color: #E5DDD0;");
         VBox.setMargin(separadorBottom, new Insets(8, 2, 10, 2));
 
-        // Perfil Admin
         HBox perfilAdmin = new HBox(10);
         perfilAdmin.setAlignment(Pos.CENTER_LEFT);
         perfilAdmin.setPadding(new Insets(2, 6, 8, 6));
@@ -126,7 +126,6 @@ public class PanelAdministradorView extends BorderPane {
         lblAdmin.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #2B211A;");
         perfilAdmin.getChildren().addAll(avatarSidebar, lblAdmin);
 
-        // Botón Cerrar sesión
         SVGPath iconoSalir = crearIconoSvg(SVG_SALIR, 14, "#4A3C31");
         Button cerrarSesion = new Button("Cerrar sesión", iconoSalir);
         cerrarSesion.setGraphicTextGap(8);
@@ -144,13 +143,13 @@ public class PanelAdministradorView extends BorderPane {
             + "-fx-cursor: hand;"
         );
         cerrarSesion.setOnAction(e -> {
+            this.persistencia.guardarDatos(this.restaurante);
             if (this.accionCerrarSesion != null) {
                 this.accionCerrarSesion.run();
             }
         });
 
         menu.getChildren().addAll(espaciador, separadorBottom, perfilAdmin, cerrarSesion);
-
         setLeft(menu);
     }
 
@@ -280,15 +279,10 @@ public class PanelAdministradorView extends BorderPane {
         return contenedor;
     }
 
-    // =====================================
-    // ÁREA DE CONTENIDO Y BARRA SUPERIOR
-    // =====================================
-
     private void construirContenido() {
         BorderPane contenido = new BorderPane();
         contenido.setStyle("-fx-background-color: #FAF6F0;");
 
-        // Breadcrumb izquierdo
         Label lblRaiz = new Label("Panel de Administración");
         lblRaiz.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-text-fill: #6E5849;");
 
@@ -304,7 +298,6 @@ public class PanelAdministradorView extends BorderPane {
         Region espaciador = new Region();
         HBox.setHgrow(espaciador, Priority.ALWAYS);
 
-        // Fecha actual formateada (ej: 11 de Diciembre, 2026)
         SVGPath icoCalendario = crearIconoSvg(SVG_RESERVAS, 14, "#6E5849");
         Label lblFecha = new Label(obtenerFechaFormateada());
         lblFecha.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12.5px; -fx-text-fill: #4A3C31;");
@@ -352,20 +345,20 @@ public class PanelAdministradorView extends BorderPane {
         scrollContenido.setVvalue(0);
     }
 
-    // =====================================
-    // NAVEGACIÓN ENTRE VISTAS
-    // =====================================
-
     private void mostrarInicio() {
         ponerVista(new InicioAdministradorView(restaurante));
     }
 
     private void mostrarProductos() {
-        ponerVista(new ProductosView(restaurante, persistencia));
+        vistaProductosCache = new ProductosView(restaurante, persistencia);
+        ponerVista(vistaProductosCache);
     }
 
     private void mostrarCategorias() {
-        ponerVista(new CategoriasView(restaurante, persistencia));
+        if (vistaCategoriasCache == null) {
+            vistaCategoriasCache = new CategoriasView(restaurante, persistencia);
+        }
+        ponerVista(vistaCategoriasCache);
     }
 
     private void mostrarLocalidades() {
