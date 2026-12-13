@@ -33,16 +33,13 @@ import java.util.ArrayList;
 public class App extends Application {
 
     private Stage escenario;
-
-    // Instancia única de autenticación
     private final Autenticacion autenticacion = new Autenticacion();
+    private final ArchivoPersistencia persistencia = new ArchivoPersistencia(ArchivoPersistencia.RUTA_POR_DEFECTO);
 
     @Override
     public void start(Stage escenario) {
-
         this.escenario = escenario;
 
-        // Cargar fuente de la aplicación
         Font.loadFont(
             getClass().getResourceAsStream(
                 "/com/mycompany/restauranteapp/fonts/spicy_sauce.ttf"
@@ -52,7 +49,6 @@ public class App extends Application {
         // Sincronizar clientes y meseros guardados en datos_restaurante.dat
         sincronizarUsuariosGuardados();
 
-        // Calcular tamaño seguro dentro de la pantalla del portátil
         Rectangle2D limitesPantalla = Screen.getPrimary().getVisualBounds();
         double anchoSeguro = Math.min(1100, limitesPantalla.getWidth() - 80);
         double altoSeguro = Math.min(640, limitesPantalla.getHeight() - 80);
@@ -64,13 +60,11 @@ public class App extends Application {
         escenario.setHeight(altoSeguro);
         escenario.centerOnScreen();
 
-        // Mostrar portada
         mostrarPortada();
 
         escenario.show();
         escenario.setMaximized(true);
 
-        // Evitar que al restaurar la ventana (botón cuadrado) se suba fuera de pantalla
         escenario.maximizedProperty().addListener((obs, estabaMax, estaMax) -> {
             if (!estaMax) {
                 escenario.setWidth(anchoSeguro);
@@ -80,16 +74,23 @@ public class App extends Application {
         });
     }
 
-    private void sincronizarUsuariosGuardados() {
-        ArchivoPersistencia persistencia = new ArchivoPersistencia("datos_restaurante.dat");
-        if (persistencia.existeArchivo()) {
-            autenticacion.sincronizarDesdeRestaurante(persistencia.cargarDatos());
+    private Restaurante obtenerOCrearRestaurante() {
+        Restaurante r = persistencia.existeArchivo() ? persistencia.cargarDatos() : null;
+        if (r == null) {
+            r = new Restaurante("Antojados", "/com/mycompany/restauranteapp/images/logo-antojados.png");
+            persistencia.guardarDatos(r);
         }
+        return r;
     }
 
-    // =====================================
-    // CAMBIAR ESCENA MANTENIENDO TAMAÑO
-    // =====================================
+    private void sincronizarUsuariosGuardados() {
+        if (persistencia.existeArchivo()) {
+            Restaurante r = persistencia.cargarDatos();
+            if (r != null) {
+                autenticacion.sincronizarDesdeRestaurante(r);
+            }
+        }
+    }
 
     private void cambiarEscena(Parent raiz) {
         if (escenario.getScene() == null) {
@@ -106,55 +107,32 @@ public class App extends Application {
         }
     }
 
-    // =====================================
-    // MOSTRAR PORTADA
-    // =====================================
-
     private void mostrarPortada() {
-
         PortadaView portada = new PortadaView(
             () -> mostrarLogin(),
             () -> mostrarRegistro()
         );
-
         cambiarEscena(portada);
     }
 
-    // =====================================
-    // MOSTRAR LOGIN
-    // =====================================
-
     private void mostrarLogin() {
-
         LoginView login = new LoginView(
             () -> mostrarRegistro(),
             () -> mostrarPortada(),
-            (perfil, correo, contrasena) ->
-                iniciarSesion(perfil, correo, contrasena)
+            (perfil, correo, contrasena) -> iniciarSesion(perfil, correo, contrasena)
         );
-
         cambiarEscena(login);
     }
 
-    // =====================================
-    // MOSTRAR REGISTRO
-    // =====================================
-
     private void mostrarRegistro() {
-
         RegistroView registro = new RegistroView(
             () -> mostrarLogin(),
             () -> mostrarPortada(),
             (nombre, telefono, direccion, correo, contrasena) ->
                 registrarCliente(nombre, telefono, direccion, correo, contrasena)
         );
-
         cambiarEscena(registro);
     }
-
-    // =====================================
-    // REGISTRAR CLIENTE (CON ENVÍO DE CORREO)
-    // =====================================
 
     private void registrarCliente(
             String nombre,
@@ -171,49 +149,41 @@ public class App extends Application {
         );
 
         if (nuevoUsuario == null) {
-
             mostrarMensaje(
                 "Correo registrado",
                 "Ya existe una cuenta asociada a este correo."
             );
-
-        } else {
-
-            ArchivoPersistencia persistencia = new ArchivoPersistencia("datos_restaurante.dat");
-            Restaurante restaurante = persistencia.existeArchivo()
-                    ? persistencia.cargarDatos()
-                    : null;
-            if (restaurante == null) {
-                restaurante = new Restaurante("Antojados", "/com/mycompany/restauranteapp/images/logo-antojados.png");
-            }
-
-            int nuevoId = restaurante.getClientes().size() + 1;
-            ArrayList<Direccion> direcciones = new ArrayList<>();
-            direcciones.add(new Direccion(1, direccionTexto.trim(), null));
-
-            Cliente cliente = new Cliente(nuevoId, nombre.trim(), telefono.trim(), nuevoUsuario, direcciones);
-            restaurante.agregarCliente(cliente);
-            persistencia.guardarDatos(restaurante);
-
-            CorreoService.enviarBienvenidaAsync(correo.trim(), nombre.trim());
-
-            mostrarMensaje(
-                "Registro exitoso",
-                "Tu cuenta ha sido creada correctamente. Te enviamos un correo de bienvenida."
-            );
-
-            mostrarLogin();
+            return;
         }
+
+        Restaurante restaurante = obtenerOCrearRestaurante();
+
+        int nuevoId = restaurante.getClientes().stream()
+                .mapToInt(Cliente::getId)
+                .max()
+                .orElse(0) + 1;
+
+        ArrayList<Direccion> direcciones = new ArrayList<>();
+        direcciones.add(new Direccion(1, direccionTexto.trim(), null));
+
+        Cliente cliente = new Cliente(nuevoId, nombre.trim(), telefono.trim(), nuevoUsuario, direcciones);
+        restaurante.agregarCliente(cliente);
+        persistencia.guardarDatos(restaurante);
+
+        CorreoService.enviarBienvenidaAsync(correo.trim(), nombre.trim());
+
+        mostrarMensaje(
+            "Registro exitoso",
+            "Tu cuenta ha sido creada correctamente. Te enviamos un correo de bienvenida."
+        );
+
+        mostrarLogin();
     }
 
-    // =====================================
-    // INICIAR SESIÓN
-    // =====================================
-
     private void iniciarSesion(
-        LoginView.Perfil perfilSeleccionado,
-        String correo,
-        String contrasena) {
+            LoginView.Perfil perfilSeleccionado,
+            String correo,
+            String contrasena) {
 
         sincronizarUsuariosGuardados();
 
@@ -223,117 +193,68 @@ public class App extends Application {
         );
 
         if (usuario == null) {
-
             mostrarMensaje(
                 "Error de inicio de sesión",
                 "El correo o la contraseña son incorrectos, o la cuenta está inactiva."
             );
-
             return;
         }
 
         boolean perfilCorrecto = false;
-
         switch (perfilSeleccionado) {
-
             case ADMINISTRADOR:
                 perfilCorrecto = usuario.getRol() == Rol.ADMINISTRADOR;
                 break;
-
             case MESERO:
                 perfilCorrecto = usuario.getRol() == Rol.MESERO;
                 break;
-
             case CLIENTE:
                 perfilCorrecto = usuario.getRol() == Rol.CLIENTE;
                 break;
         }
 
         if (!perfilCorrecto) {
-
             mostrarMensaje(
                 "Perfil incorrecto",
                 "La cuenta no pertenece al perfil seleccionado."
             );
-
             return;
         }
 
         abrirAplicacion(usuario);
     }
 
-    // =====================================
-    // ABRIR APLICACIÓN SEGÚN EL ROL
-    // =====================================
-
     private void abrirAplicacion(Usuario usuario) {
-
         switch (usuario.getRol()) {
-
             case ADMINISTRADOR:
-
                 mostrarPanelAdministrador();
                 break;
-
             case MESERO:
-
                 mostrarPanelMesero();
                 break;
-
             case CLIENTE:
-
                 mostrarPanelCliente(usuario);
                 break;
-
             default:
-
-                mostrarMensaje(
-                    "Error",
-                    "El usuario no tiene un rol válido."
-                );
+                mostrarMensaje("Error", "El usuario no tiene un rol válido.");
                 break;
         }
     }
 
-    // =====================================
-    // PANEL ADMINISTRADOR
-    // =====================================
-
     private void mostrarPanelAdministrador() {
-
         PanelAdministradorView panel = new PanelAdministradorView(
             () -> mostrarLogin()
         );
-
         cambiarEscena(panel);
     }
-
-    // =====================================
-    // PANEL MESERO
-    // =====================================
 
     private void mostrarPanelMesero() {
-
         PanelMeseroView panel = new PanelMeseroView();
-
         cambiarEscena(panel);
     }
 
-    // =====================================
-    // PANEL CLIENTE (CON MENÚ Y DATOS DEL CLIENTE)
-    // =====================================
-
     private void mostrarPanelCliente(Usuario usuario) {
-
-        ArchivoPersistencia persistencia = new ArchivoPersistencia("datos_restaurante.dat");
-        Restaurante restauranteGuardado = persistencia.existeArchivo()
-                ? persistencia.cargarDatos()
-                : null;
-
-        if (restauranteGuardado == null) {
-            restauranteGuardado = new Restaurante("Antojados", "/com/mycompany/restauranteapp/images/logo-antojados.png");
-        }
-
+        Restaurante restauranteGuardado = obtenerOCrearRestaurante();
         Menu menuActual = restauranteGuardado.getMenu();
 
         Cliente clienteActual = null;
@@ -357,12 +278,7 @@ public class App extends Application {
         cambiarEscena(panel);
     }
 
-    // =====================================
-    // CARGAR ESTILOS CSS
-    // =====================================
-
     private void cargarEstilos(Scene escena) {
-
         var estiloGlobal = App.class.getResource("global.css");
         var estiloInicio = App.class.getResource("inicio.css");
         var estiloAutenticacion = App.class.getResource("autenticacion.css");
@@ -371,23 +287,19 @@ public class App extends Application {
         if (estiloCliente == null) {
             throw new RuntimeException("No se encontró cliente.css");
         }
-
         escena.getStylesheets().add(estiloCliente.toExternalForm());
 
         if (estiloGlobal == null) {
             throw new RuntimeException("No se encontró global.css");
         }
-
         if (estiloInicio == null) {
             throw new RuntimeException("No se encontró inicio.css");
         }
-
         if (estiloAutenticacion == null) {
             throw new RuntimeException("No se encontró autenticacion.css");
         }
 
         var estiloAdmin = App.class.getResource("administrador.css");
-
         if (estiloAdmin != null) {
             escena.getStylesheets().add(estiloAdmin.toExternalForm());
         }
@@ -396,18 +308,11 @@ public class App extends Application {
         escena.getStylesheets().add(estiloAutenticacion.toExternalForm());
     }
 
-    // =====================================
-    // MOSTRAR MENSAJES
-    // =====================================
-
     private void mostrarMensaje(String titulo, String mensaje) {
-
         Alert alerta = new Alert(Alert.AlertType.INFORMATION);
-
         alerta.setTitle(titulo);
         alerta.setHeaderText(null);
         alerta.setContentText(mensaje);
-
         alerta.showAndWait();
     }
 

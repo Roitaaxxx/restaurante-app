@@ -148,7 +148,7 @@ public class SelectorImagen extends VBox {
 
             Image imgCache = CACHE_IMAGENES.computeIfAbsent(
                 "mini_" + rutaRecurso,
-                k -> new Image(url.toExternalForm(), 42, 30, true, true, true)
+                k -> new Image(url.toExternalForm(), 84, 60, true, true, true)
             );
 
             ImageView miniatura = new ImageView(imgCache);
@@ -316,11 +316,11 @@ public class SelectorImagen extends VBox {
             try {
                 if (key.startsWith("/")) {
                     URL url = SelectorImagen.class.getResource(key);
-                    return url != null ? new Image(url.toExternalForm(), 160, 160, true, true, true) : null;
+                    return url != null ? new Image(url.toExternalForm(), 480, 480, true, true, true) : null;
                 }
                 File archivo = new File(key);
                 if (archivo.exists()) {
-                    return new Image(archivo.toURI().toString(), 160, 160, true, true, true);
+                    return new Image(archivo.toURI().toString(), 480, 480, true, true, true);
                 }
             } catch (Exception ignored) {
             }

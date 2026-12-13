@@ -15,6 +15,7 @@ import java.io.Serializable;
  * @author roita
  */
 public abstract class Pedido implements Serializable {
+    protected static final long serialVersionUID = 1L;
     protected int codigo;
     protected ArrayList<DetallePedido> detalles;
     protected EstadoPedido estado;
