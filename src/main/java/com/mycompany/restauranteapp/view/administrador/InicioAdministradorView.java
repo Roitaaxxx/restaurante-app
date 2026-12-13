@@ -1,8 +1,3 @@
-
-/**
- *
- * @author johan
- */
 package com.mycompany.restauranteapp.view.administrador;
 
 import com.mycompany.restauranteapp.model.Categoria;
@@ -41,6 +36,8 @@ public class InicioAdministradorView extends VBox {
     private static final String RUTA_COLLAGE =
             "/com/mycompany/restauranteapp/images/categorias/categorias-coll.jpeg";
 
+    private static Image imagenBannerCache = null;
+
     private static final String SVG_BARRAS = "M4 20h3V10H4v10zm6 0h3V4h-3v16zm6 0h3v-7h-3v7z";
     private static final String SVG_TENDENCIA = "M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z";
     private static final String SVG_CARRITO = "M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z";
@@ -54,7 +51,7 @@ public class InicioAdministradorView extends VBox {
         setMaxWidth(Double.MAX_VALUE);
         setStyle("-fx-background-color: #FAF6F0;");
 
-        // 1. BANNER PANORÁMICO SIN DISTORSIÓN
+        // 1. BANNER PANORÁMICO EN RESOLUCIÓN ORIGINAL (SIN REDUCCIÓN)
         StackPane bannerHero = crearBannerHero();
 
         // 2. FILA DE 4 TARJETAS MÉTRICAS CON BORDE ROJO SUPERIOR
@@ -84,7 +81,7 @@ public class InicioAdministradorView extends VBox {
     }
 
     // =====================================
-    // BANNER HERO CON RECORTE PROPORCIONAL
+    // BANNER HERO CON RECORTE PROPORCIONAL NÍTIDO
     // =====================================
 
     private StackPane crearBannerHero() {
@@ -98,7 +95,7 @@ public class InicioAdministradorView extends VBox {
         contenedor.setMaxWidth(Double.MAX_VALUE);
         contenedor.setStyle("-fx-background-color: #2A1610; -fx-background-radius: 14;");
 
-        Image imgCollage = cargarImagen(RUTA_COLLAGE);
+        Image imgCollage = obtenerImagenBannerAltaResolucion();
 
         ImageView visor = new ImageView();
         visor.setSmooth(true);
@@ -108,7 +105,6 @@ public class InicioAdministradorView extends VBox {
 
         if (imgCollage != null) {
             visor.setImage(imgCollage);
-            // Ajusta el viewport dinámicamente para recortar sin estirar ni aplastar
             contenedor.widthProperty().addListener((obs, oldW, newW) -> {
                 double w = newW.doubleValue();
                 if (w > 0 && imgCollage.getWidth() > 0 && imgCollage.getHeight() > 0) {
@@ -162,6 +158,19 @@ public class InicioAdministradorView extends VBox {
         return contenedor;
     }
 
+    private Image obtenerImagenBannerAltaResolucion() {
+        if (imagenBannerCache != null) {
+            return imagenBannerCache;
+        }
+        try (InputStream flujo = getClass().getResourceAsStream(RUTA_COLLAGE)) {
+            if (flujo != null) {
+                imagenBannerCache = new Image(flujo); // Carga en tamaño nativo completo
+            }
+        } catch (Exception ignored) {
+        }
+        return imagenBannerCache;
+    }
+
     // =====================================
     // TARJETAS DE MÉTRICAS (4 COLUMNAS)
     // =====================================
@@ -205,7 +214,6 @@ public class InicioAdministradorView extends VBox {
 
         int totalClientes = restaurante.getClientes() != null ? restaurante.getClientes().size() : 0;
 
-        // Tarjeta 1: Ventas del Día
         Label badgeVentas = new Label("Activas en caja");
         badgeVentas.setStyle(
             "-fx-background-color: #E3F3E8; "
@@ -223,7 +231,6 @@ public class InicioAdministradorView extends VBox {
                 badgeVentas
         );
 
-        // Tarjeta 2: Pedidos Activos
         Label detPedidos = new Label(pedidos.size() + " en historial");
         detPedidos.setStyle("-fx-font-size: 11px; -fx-text-fill: #7C6A5B;");
         VBox tPedidos = crearTarjetaMetrica(
@@ -234,7 +241,6 @@ public class InicioAdministradorView extends VBox {
                 detPedidos
         );
 
-        // Tarjeta 3: Mesas Ocupadas con barra de progreso
         ProgressBar barraMesas = new ProgressBar(proporcionMesas);
         barraMesas.setMaxWidth(Double.MAX_VALUE);
         barraMesas.setPrefHeight(6);
@@ -247,7 +253,6 @@ public class InicioAdministradorView extends VBox {
                 barraMesas
         );
 
-        // Tarjeta 4: Clientes Registrados
         Label detClientes = new Label("Cuentas activas en sistema");
         detClientes.setStyle("-fx-font-size: 11px; -fx-text-fill: #7C6A5B;");
         VBox tClientes = crearTarjetaMetrica(
@@ -378,7 +383,7 @@ public class InicioAdministradorView extends VBox {
                 miniatura.setMaxSize(44, 44);
                 miniatura.setStyle("-fx-background-color: #E8DEC8; -fx-background-radius: 8;");
 
-                Image imgCat = cargarImagen(cat.getRutaImagen());
+                Image imgCat = cargarMiniaturaCategoria(cat.getRutaImagen());
                 if (imgCat != null) {
                     ImageView iv = new ImageView(imgCat);
                     iv.setFitWidth(44);
@@ -506,7 +511,7 @@ public class InicioAdministradorView extends VBox {
         return tarjeta;
     }
 
-    private Image cargarImagen(String ruta) {
+    private Image cargarMiniaturaCategoria(String ruta) {
         if (ruta == null || ruta.isBlank()) {
             return null;
         }
@@ -514,9 +519,11 @@ public class InicioAdministradorView extends VBox {
         if (compatible != null) {
             return compatible;
         }
-        InputStream flujo = getClass().getResourceAsStream(ruta);
-        if (flujo != null) {
-            return new Image(flujo);
+        try (InputStream flujo = getClass().getResourceAsStream(ruta)) {
+            if (flujo != null) {
+                return new Image(flujo);
+            }
+        } catch (Exception ignored) {
         }
         return null;
     }
