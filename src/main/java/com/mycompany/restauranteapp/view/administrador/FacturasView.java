@@ -11,6 +11,7 @@ import com.mycompany.restauranteapp.model.Factura;
 import com.mycompany.restauranteapp.model.GestionDescuento;
 import com.mycompany.restauranteapp.model.Pedido;
 import com.mycompany.restauranteapp.model.Restaurante;
+import java.awt.Desktop;
 import java.io.File;
 import java.time.format.DateTimeFormatter;
 import javafx.beans.property.SimpleStringProperty;
@@ -231,13 +232,21 @@ public class FacturasView extends VBox {
 
         mostrarPlaceholderFactura();
 
-        btnGenerarPdf = new Button("Descargar Factura en PDF");
+        btnGenerarPdf = new Button("Abrir y Guardar PDF");
         btnGenerarPdf.setMaxWidth(Double.MAX_VALUE);
         btnGenerarPdf.setDisable(true);
         btnGenerarPdf.setStyle("-fx-background-color: #B92620; -fx-text-fill: #FFFFFF; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
         btnGenerarPdf.setOnAction(e -> exportarPdf());
+        HBox.setHgrow(btnGenerarPdf, Priority.ALWAYS);
 
-        tarjeta.getChildren().addAll(scrollHoja, btnGenerarPdf);
+        Button btnAbrirCarpeta = new Button("Carpeta");
+        btnAbrirCarpeta.setStyle("-fx-background-color: #FAF6F0; -fx-text-fill: #4A3C31; -fx-border-color: #DCD3C6; -fx-border-radius: 8; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10 14; -fx-cursor: hand;");
+        btnAbrirCarpeta.setOnAction(e -> abrirCarpetaFacturas());
+
+        HBox barraAcciones = new HBox(8, btnGenerarPdf, btnAbrirCarpeta);
+        barraAcciones.setAlignment(Pos.CENTER);
+
+        tarjeta.getChildren().addAll(scrollHoja, barraAcciones);
         return tarjeta;
     }
 
@@ -414,12 +423,28 @@ public class FacturasView extends VBox {
 
     private void exportarPdf() {
         if (facturaSeleccionada == null) return;
-        facturaSeleccionada.generarPDF(gestionDescuento);
-        File archivo = new File("Factura_" + facturaSeleccionada.getNumero() + ".pdf");
-        if (archivo.exists()) {
-            mostrarMensaje("Factura PDF exportada correctamente en:\n" + archivo.getAbsolutePath());
+        File archivo = facturaSeleccionada.generarPDF(gestionDescuento);
+        if (archivo != null && archivo.exists()) {
+            try {
+                if (Desktop.isDesktopSupported()) {
+                    Desktop.getDesktop().open(archivo);
+                }
+            } catch (Exception e) {
+                mostrarMensaje("Factura PDF guardada en:\n" + archivo.getAbsolutePath());
+            }
         } else {
-            mostrarMensaje("No se pudo verificar el archivo PDF generado.");
+            mostrarMensaje("No se pudo generar el archivo PDF.");
+        }
+    }
+
+    private void abrirCarpetaFacturas() {
+        try {
+            File carpeta = Factura.obtenerCarpetaFacturas();
+            if (Desktop.isDesktopSupported()) {
+                Desktop.getDesktop().open(carpeta);
+            }
+        } catch (Exception e) {
+            mostrarMensaje("Las facturas se guardan en:\n" + Factura.obtenerCarpetaFacturas().getAbsolutePath());
         }
     }
 
