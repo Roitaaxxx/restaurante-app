@@ -114,7 +114,7 @@ public class CuentaView extends VBox{
         btnPropinaPers.setStyle(estiloBotonPropina);
         btnSinPropina.setStyle(estiloBotonPropina);
         
-                // Acción botón 10%
+            
         btnPropina10.setOnAction(e -> {
             Pedido sel = comboPedidos.getValue();
             if (sel instanceof com.mycompany.restauranteapp.model.PedidoMesa) {
@@ -123,7 +123,7 @@ public class CuentaView extends VBox{
             }
         });
 
-        // Acción botón Sin propina
+        
         btnSinPropina.setOnAction(e -> {
             Pedido sel = comboPedidos.getValue();
             if (sel instanceof com.mycompany.restauranteapp.model.PedidoMesa) {
@@ -132,7 +132,7 @@ public class CuentaView extends VBox{
             }
         });
 
-        // Acción botón Personalizada
+        //Personalizada
         btnPropinaPers.setOnAction(e -> {
             Pedido sel = comboPedidos.getValue();
             if (sel instanceof com.mycompany.restauranteapp.model.PedidoMesa) {
