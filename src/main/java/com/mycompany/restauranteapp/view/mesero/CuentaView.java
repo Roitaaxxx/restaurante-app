@@ -121,7 +121,7 @@ public class CuentaView extends VBox{
         btnFacturar.setMaxWidth(Double.MAX_VALUE);
         
         btnFacturar.setOnAction(e -> {
-            // 1. Verificamos que haya un pedido seleccionado en el ComboBox
+            //Si hay pedido ene el combobox
             Pedido seleccionado = comboPedidos.getValue();
             if (seleccionado == null) {
                 Alert alert = new Alert(Alert.AlertType.WARNING, "Por favor, selecciona un pedido primero.");
@@ -129,16 +129,16 @@ public class CuentaView extends VBox{
                 return;
             }
 
-            // 2. Obtenemos la gestión de descuentos
+            
             GestionDescuento gestion = (restaurante != null) ? restaurante.getGestionDescuentos() : null;
 
-            // 3. Definimos la ruta del archivo (se guardará en la carpeta raíz del proyecto)
+            //Donde se va a crear el pdf
             String ruta = System.getProperty("user.home") + "/Desktop/factura_" + seleccionado.getCodigo() + ".pdf";
 
-            // 4. Llamamos a la clase que genera el PDF
+            //invocacion
             com.mycompany.restauranteapp.service.FacturaPDF.generar(seleccionado, gestion, ruta);
 
-            // 5. Mostramos alerta de éxito
+            //success
             Alert alert = new Alert(Alert.AlertType.INFORMATION, "Factura generada con éxito: " + ruta);
             alert.setHeaderText(null);
             alert.showAndWait();

@@ -111,6 +111,20 @@ public class MesasMeseroView extends VBox {
             lblEstado.setStyle("-fx-font-size: 14px; -fx-text-fill: " + colorTexto + ";");
 
             tarjeta.getChildren().addAll(lblCodigo, lblEstado);
+            
+                        // Interacción al hacer clic en la mesa
+            tarjeta.setOnMouseClicked(e -> {
+                if (mesa.getEstado() == EstadoMesa.Libre) {
+                    mesa.ocupar(); // La mesa pasa a Ocupada
+                    if (persistencia != null) {
+                        persistencia.guardarDatos(restaurante);
+                    }
+                    cargarMesas(); // Refrescamos las tarjetas
+                } else if (mesa.getEstado() == EstadoMesa.Ocupada) {
+                    // Opcional: si ya está ocupada, podrías llevarlo a facturar o algo
+                    System.out.println("La mesa " + mesa.getCodigo() + " ya está ocupada.");
+                }
+            });
             contenedorMesas.getChildren().add(tarjeta);
         }
     }
