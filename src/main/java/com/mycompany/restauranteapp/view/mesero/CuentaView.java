@@ -4,10 +4,106 @@
  */
 package com.mycompany.restauranteapp.view.mesero;
 
+import java.util.ArrayList;
+
+import com.mycompany.restauranteapp.model.Restaurante;
+import com.mycompany.restauranteapp.model.ArchivoPersistencia;
+
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
+import javafx.geometry.Insets;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.control.ScrollPane;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.util.StringConverter;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TableView;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.Alert;
+import javafx.scene.layout.Priority;
+import javafx.geometry.Pos;
+import javafx.scene.control.Separator;
+
 /**
  *
- * @author roita
+ * @author roita y Yo-Mar
  */
-public class CuentaView {
-    
+public class CuentaView extends VBox{
+    private final Restaurante restaurante;
+    private final ArchivoPersistencia persistencia;
+
+    public CuentaView(Restaurante restaurante, ArchivoPersistencia persistencia) {
+        this.restaurante = restaurante;
+        this.persistencia = persistencia;
+
+        setSpacing(20);
+        setPadding(new Insets(35));
+        setAlignment(Pos.TOP_LEFT);
+
+        
+        Label titulo = new Label("Facturación de Mesa");
+        titulo.getStyleClass().add("cliente-titulo-principal");
+        
+        Label descripcion = new Label("Revisa los totales, aplica propina y genera la factura.");
+        descripcion.getStyleClass().add("cliente-descripcion");
+
+        //Totales de las tarjetas
+        VBox tarjetaTotales = new VBox(15);
+        tarjetaTotales.getStyleClass().add("cliente-tarjeta"); // Usa el estilo de tarjeta de tu compañera
+        tarjetaTotales.setMaxWidth(500);
+        tarjetaTotales.setPadding(new Insets(20));
+
+        Label lblSubtotal = new Label("Subtotal: $0.00");
+        Label lblImpuestos = new Label("Impuestos (19%): $0.00");
+        
+        Separator separador = new Separator();
+        
+        Label lblTotal = new Label("Total a pagar: $0.00");
+        lblTotal.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #B92620;");
+
+        //Opciones de propina
+        Label lblPropina = new Label("Seleccione la propina:");
+        lblPropina.getStyleClass().add("cliente-subtitulo");
+        
+        HBox botonesPropina = new HBox(10);
+        Button btnPropina10 = new Button("10%");
+        Button btnPropinaPers = new Button("Personalizada");
+        Button btnSinPropina = new Button("Sin propina");
+        
+        String estiloBotonPropina = "-fx-background-color: #FAF6F0; -fx-border-color: #DCD3C6; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand;";
+        btnPropina10.setStyle(estiloBotonPropina);
+        btnPropinaPers.setStyle(estiloBotonPropina);
+        btnSinPropina.setStyle(estiloBotonPropina);
+
+        botonesPropina.getChildren().addAll(btnPropina10, btnPropinaPers, btnSinPropina);
+
+        Button btnFacturar = new Button("Generar Factura PDF");
+        btnFacturar.getStyleClass().add("cliente-boton-principal");
+        btnFacturar.setMaxWidth(Double.MAX_VALUE);
+        
+        //Boton
+        btnFacturar.setOnAction(e -> {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION, "Aquí se generaría el PDF de la factura.");
+            alert.setHeaderText(null);
+            alert.showAndWait();
+        });
+
+        //Vista
+        tarjetaTotales.getChildren().addAll(
+            lblSubtotal, 
+            lblImpuestos, 
+            separador, 
+            lblTotal, 
+            lblPropina, 
+            botonesPropina, 
+            btnFacturar
+        );
+
+        getChildren().addAll(titulo, descripcion, tarjetaTotales);
+    }
 }
+
