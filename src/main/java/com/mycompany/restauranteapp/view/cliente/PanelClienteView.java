@@ -240,36 +240,39 @@ public class PanelClienteView extends BorderPane {
     }
 
     // PANTALLA DE INICIO
+    
     private void mostrarInicio() {
 
         VBox contenido = new VBox(22);
         contenido.getStyleClass().add("cliente-contenido");
         contenido.setPadding(new Insets(30));
 
-        Label bienvenida = new Label("¡HOLA! BIENVENIDO A ANTOJADOS");
-        bienvenida.getStyleClass().add("cliente-bienvenida");
-
-        Label titulo = new Label("¿Qué se te antoja hoy?");
+        // ENCABEZADO DE LA SECCIÓN
+        Label titulo = new Label("Inicio");
         titulo.getStyleClass().add("cliente-titulo-principal");
 
         Label descripcion = new Label(
-            "Descubre nuestros productos y disfruta de algo delicioso."
+            "¡Hola! Bienvenido a ANTOJADOS. Descubre nuestros productos y disfruta de algo delicioso."
         );
         descripcion.getStyleClass().add("cliente-descripcion");
+        descripcion.setWrapText(true);
 
-        VBox banner = new VBox(10);
+        // BANNER PRINCIPAL
+        VBox banner = new VBox(12);
         banner.getStyleClass().add("cliente-banner");
-        banner.setPadding(new Insets(25));
+        banner.setPadding(new Insets(28));
 
         Label tituloBanner = new Label(
             "¡Un antojo siempre es buena idea!"
         );
         tituloBanner.getStyleClass().add("cliente-titulo-banner");
+        tituloBanner.setWrapText(true);
 
         Label textoBanner = new Label(
             "Explora nuestro menú y encuentra tu próximo favorito."
         );
         textoBanner.getStyleClass().add("cliente-texto-banner");
+        textoBanner.setWrapText(true);
 
         Button botonExplorar = new Button("EXPLORAR MENÚ  →");
         botonExplorar.getStyleClass().add("cliente-boton-principal");
@@ -284,16 +287,24 @@ public class PanelClienteView extends BorderPane {
             botonExplorar
         );
 
-        Label tituloCategorias = new Label("EXPLORA NUESTRO MENÚ");
+        // CATEGORÍAS
+        Label tituloCategorias = new Label("Explora nuestro menú");
         tituloCategorias.getStyleClass().add("cliente-subtitulo");
 
         FlowPane categorias = new FlowPane(15, 15);
+        categorias.setPrefWrapLength(700);
 
         if (menu != null && !menu.consultarCategorias().isEmpty()) {
+
             for (Categoria cat : menu.consultarCategorias()) {
-                categorias.getChildren().add(crearTarjetaCategoriaReal(cat));
+
+                categorias.getChildren().add(
+                    crearTarjetaCategoriaReal(cat)
+                );
             }
+
         } else {
+
             categorias.getChildren().addAll(
                 crearTarjetaCategoria("🍔", "Hamburguesas"),
                 crearTarjetaCategoria("🍕", "Pizzas"),
@@ -302,8 +313,8 @@ public class PanelClienteView extends BorderPane {
             );
         }
 
+        // ORGANIZAR CONTENIDO
         contenido.getChildren().addAll(
-            bienvenida,
             titulo,
             descripcion,
             banner,
@@ -313,78 +324,87 @@ public class PanelClienteView extends BorderPane {
 
         ScrollPane desplazamiento = new ScrollPane(contenido);
         desplazamiento.setFitToWidth(true);
-        desplazamiento.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        desplazamiento.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
+        desplazamiento.setHbarPolicy(
+            ScrollPane.ScrollBarPolicy.NEVER
+        );
 
         areaContenido.setTop(crearEncabezado());
         areaContenido.setCenter(desplazamiento);
     }
 
-    private VBox crearTarjetaCategoriaReal(Categoria categoria) {
+   private VBox crearTarjetaCategoriaReal(Categoria categoria) {
 
-        VBox tarjeta = new VBox(10);
+    VBox tarjeta = new VBox(12);
 
-        tarjeta.getStyleClass().add("cliente-tarjeta");
-        tarjeta.setAlignment(Pos.CENTER);
-        tarjeta.setPadding(new Insets(14));
-        tarjeta.setPrefWidth(195);
-        tarjeta.setPrefHeight(155);
-        tarjeta.setMinHeight(155);
-        tarjeta.setMaxHeight(155);
+    tarjeta.getStyleClass().addAll(
+        "cliente-tarjeta",
+        "cliente-tarjeta-categoria"
+    );
 
-        StackPane contenedorImagen = new StackPane();
-        contenedorImagen.setPrefSize(165, 105);
-        contenedorImagen.setMinSize(165, 105);
-        contenedorImagen.setMaxSize(165, 105);
+    tarjeta.setAlignment(Pos.CENTER);
+    tarjeta.setPadding(new Insets(15));
+    tarjeta.setPrefSize(205, 190);
+    tarjeta.setMinSize(205, 190);
+    tarjeta.setMaxSize(205, 190);
 
-        Image img = SelectorImagen.cargarImagenCompatible(
-            categoria.getRutaImagen()
+    // CONTENEDOR DE LA IMAGEN
+    StackPane contenedorImagen = new StackPane();
+
+    contenedorImagen.setPrefSize(175, 120);
+    contenedorImagen.setMinSize(175, 120);
+    contenedorImagen.setMaxSize(175, 120);
+
+    Image img = SelectorImagen.cargarImagenCompatible(
+        categoria.getRutaImagen()
+    );
+
+    if (img != null) {
+
+        ImageView visor = new ImageView(img);
+
+        visor.setFitWidth(175);
+        visor.setFitHeight(120);
+        visor.setPreserveRatio(true);
+        visor.setSmooth(true);
+
+        Rectangle recorte = new Rectangle(175, 120);
+        recorte.setArcWidth(16);
+        recorte.setArcHeight(16);
+
+        visor.setClip(recorte);
+
+        contenedorImagen.getChildren().add(visor);
+
+    } else {
+
+        Label emoji = new Label(
+            obtenerEmojiTexto(categoria.getNombre())
         );
 
-        if (img != null) {
+        emoji.getStyleClass().add("cliente-emoji");
 
-            ImageView visor = new ImageView(img);
-
-            visor.setFitWidth(165);
-            visor.setFitHeight(105);
-            visor.setPreserveRatio(false);
-
-            Rectangle recorte = new Rectangle(165, 105);
-            recorte.setArcWidth(14);
-            recorte.setArcHeight(14);
-
-            visor.setClip(recorte);
-
-            contenedorImagen.getChildren().add(visor);
-
-        } else {
-
-            Label emoji = new Label(
-                obtenerEmojiTexto(categoria.getNombre())
-            );
-
-            emoji.getStyleClass().add("cliente-emoji");
-
-            contenedorImagen.getChildren().add(emoji);
-        }
-
-        Label texto = new Label(categoria.getNombre());
-
-        texto.getStyleClass().add("cliente-nombre-categoria");
-        texto.setWrapText(true);
-        texto.setAlignment(Pos.CENTER);
-
-        tarjeta.getChildren().addAll(
-            contenedorImagen,
-            texto
-        );
-
-        tarjeta.setOnMouseClicked(e ->
-            mostrarSeccion(botonMenu, "Menú")
-        );
-
-        return tarjeta;
+        contenedorImagen.getChildren().add(emoji);
     }
+
+    // NOMBRE DE LA CATEGORÍA
+    Label texto = new Label(categoria.getNombre());
+
+    texto.getStyleClass().add("cliente-nombre-categoria");
+    texto.setWrapText(true);
+    texto.setAlignment(Pos.CENTER);
+
+    tarjeta.getChildren().addAll(
+        contenedorImagen,
+        texto
+    );
+
+    // ABRIR EL MENÚ AL SELECCIONAR LA TARJETA
+    tarjeta.setOnMouseClicked(e ->
+        mostrarSeccion(botonMenu, "Menú")
+    );
+
+    return tarjeta;
+}
 
 
     private VBox crearTarjetaCategoria(String emoji, String nombre) {
@@ -662,14 +682,22 @@ public class PanelClienteView extends BorderPane {
     }
 
     // CARRITO
+    
     private void mostrarCarrito() {
 
-        VBox contenido = new VBox(18);
+        VBox contenido = new VBox(20);
         contenido.getStyleClass().add("cliente-contenido");
         contenido.setPadding(new Insets(30));
 
         Label titulo = new Label("Mi carrito");
         titulo.getStyleClass().add("cliente-titulo-principal");
+
+        Label descripcion = new Label(
+            "Revisa tus productos antes de confirmar tu pedido."
+        );
+        descripcion.getStyleClass().add("cliente-descripcion");
+
+        contenido.getChildren().addAll(titulo, descripcion);
 
         if (carrito.isEmpty()) {
 
@@ -677,22 +705,29 @@ public class PanelClienteView extends BorderPane {
                 "Tu carrito está vacío. ¡Agrega algo delicioso!"
             );
 
-            mensaje.getStyleClass().add("cliente-descripcion");
+            mensaje.getStyleClass().add("cliente-carrito-vacio");
 
-            contenido.getChildren().addAll(titulo, mensaje);
+            contenido.getChildren().add(mensaje);
 
         } else {
+
+            VBox listaProductos = new VBox(12);
+            listaProductos.getStyleClass().add("cliente-carrito-lista");
 
             double total = 0;
 
             for (DetallePedido detalle : carrito) {
 
                 HBox fila = new HBox(15);
+                fila.getStyleClass().add("cliente-carrito-producto");
                 fila.setAlignment(Pos.CENTER_LEFT);
+
+                VBox informacion = new VBox(7);
 
                 Label nombre = new Label(
                     detalle.getProducto().getNombre()
                 );
+                nombre.getStyleClass().add("cliente-carrito-nombre");
 
                 Label precio = new Label(
                     "$" + String.format(
@@ -700,13 +735,23 @@ public class PanelClienteView extends BorderPane {
                         detalle.calcularSubtotal()
                     )
                 );
+                precio.getStyleClass().add("cliente-carrito-precio");
+
+                informacion.getChildren().addAll(nombre, precio);
+
+                Region espacio = new Region();
+                HBox.setHgrow(espacio, Priority.ALWAYS);
+
+                Button disminuir = new Button("-");
+                disminuir.getStyleClass().add("cliente-carrito-control");
 
                 Label cantidad = new Label(
                     String.valueOf(detalle.getCantidad())
                 );
+                cantidad.getStyleClass().add("cliente-carrito-cantidad");
 
-                Button disminuir = new Button("-");
                 Button aumentar = new Button("+");
+                aumentar.getStyleClass().add("cliente-carrito-control");
 
                 disminuir.setOnAction(e -> {
 
@@ -728,25 +773,18 @@ public class PanelClienteView extends BorderPane {
                     mostrarCarrito();
                 });
 
-                Label textoCantidad = new Label("Cantidad:");
+                VBox controles = new VBox(7);
 
-                VBox informacion = new VBox(5);
-                informacion.getChildren().addAll(nombre, precio);
-
-                HBox controles = new HBox(
-                    8,
-                    textoCantidad,
+                HBox cantidadControles = new HBox(
+                    7,
                     disminuir,
                     cantidad,
                     aumentar
                 );
+                cantidadControles.setAlignment(Pos.CENTER);
 
-                controles.setAlignment(Pos.CENTER);
-
-                Region espacio = new Region();
-                HBox.setHgrow(espacio, Priority.ALWAYS);
-
-                Button eliminar = new Button("Eliminar");
+                Button eliminar = new Button("ELIMINAR");
+                eliminar.getStyleClass().add("cliente-carrito-eliminar");
 
                 eliminar.setOnAction(e -> {
 
@@ -756,45 +794,45 @@ public class PanelClienteView extends BorderPane {
                     mostrarCarrito();
                 });
 
-                fila.getChildren().addAll(
-                    informacion,
-                    espacio,
-                    controles,
+                controles.setAlignment(Pos.CENTER);
+                controles.getChildren().addAll(
+                    cantidadControles,
                     eliminar
                 );
 
-                contenido.getChildren().add(fila);
+                fila.getChildren().addAll(
+                    informacion,
+                    espacio,
+                    controles
+                );
+
+                listaProductos.getChildren().add(fila);
 
                 total += detalle.calcularSubtotal();
             }
 
-            Label totalLabel = new Label(
+            VBox resumen = new VBox(15);
+            resumen.getStyleClass().add("cliente-carrito-resumen");
+
+            Label tituloResumen = new Label("Resumen del pedido");
+            tituloResumen.getStyleClass().add("cliente-subtitulo");
+
+            Label subtotal = new Label(
                 "Subtotal: $" + String.format("%,.0f", total)
             );
+            subtotal.getStyleClass().add("cliente-carrito-total");
 
-            totalLabel.getStyleClass().add("cliente-precio-producto");
-
-            contenido.getChildren().add(totalLabel);
-            Label textoDireccion = new Label("Selecciona tu dirección de entrega:");
+            Label textoDireccion = new Label(
+                "Dirección de entrega"
+            );
+            textoDireccion.getStyleClass().add("cliente-carrito-etiqueta");
 
             ComboBox<Direccion> comboDirecciones = new ComboBox<>();
 
             comboDirecciones.getItems().addAll(cliente.getDireccion());
-            System.out.println("Cliente: " + cliente.getId());
-
-            System.out.println(
-                "Cantidad de direcciones: " + cliente.getDireccion().size()
-            );
-
-            for (Direccion direccion : cliente.getDireccion()) {
-                System.out.println(
-                    direccion.getDescripcion() + " - "
-                    + direccion.getLocalidad().getNombre()
-                );
-            }
-            
             comboDirecciones.setPromptText("Selecciona una dirección");
-            comboDirecciones.setMaxWidth(350);
+            comboDirecciones.setMaxWidth(Double.MAX_VALUE);
+            comboDirecciones.getStyleClass().add("cliente-carrito-direccion");
 
             comboDirecciones.setConverter(new StringConverter<Direccion>() {
 
@@ -806,7 +844,7 @@ public class PanelClienteView extends BorderPane {
                     }
 
                     return direccion.getDescripcion() + " - "
-                            + direccion.getLocalidad().getNombre();
+                        + direccion.getLocalidad().getNombre();
                 }
 
                 @Override
@@ -816,23 +854,37 @@ public class PanelClienteView extends BorderPane {
             });
 
             Button botonConfirmar = new Button("CONFIRMAR PEDIDO");
-
             botonConfirmar.getStyleClass().add("cliente-boton-principal");
+            botonConfirmar.setMaxWidth(Double.MAX_VALUE);
 
             botonConfirmar.setOnAction(e -> {
                 confirmarPedido(comboDirecciones.getValue());
             });
 
-            contenido.getChildren().addAll(
+            resumen.getChildren().addAll(
+                tituloResumen,
+                subtotal,
                 textoDireccion,
                 comboDirecciones,
                 botonConfirmar
             );
+
+            contenido.getChildren().addAll(
+                listaProductos,
+                resumen
+            );
         }
 
+        ScrollPane desplazamiento = new ScrollPane(contenido);
+        desplazamiento.setFitToWidth(true);
+        desplazamiento.setHbarPolicy(
+            ScrollPane.ScrollBarPolicy.NEVER
+        );
+
         areaContenido.setTop(crearEncabezado());
-        areaContenido.setCenter(contenido);
+        areaContenido.setCenter(desplazamiento);
     }
+
 
     // MIS PEDIDOS
     private void mostrarMisPedidos() {
@@ -910,163 +962,267 @@ public class PanelClienteView extends BorderPane {
     }
     
     // PERFIL DEL CLIENTE
-    private void mostrarPerfil() {
+    
+private void mostrarPerfil() {
 
-        VBox contenido = new VBox(18);
-        contenido.getStyleClass().add("cliente-contenido");
-        contenido.setPadding(new Insets(30));
+    VBox contenido = new VBox(22);
+    contenido.getStyleClass().add("cliente-contenido");
+    contenido.setPadding(new Insets(30));
 
-        Label titulo = new Label("Mi perfil");
-        titulo.getStyleClass().add("cliente-titulo-principal");
+    // ENCABEZADO
+    Label titulo = new Label("Mi perfil");
+    titulo.getStyleClass().add("cliente-titulo-principal");
 
-        Label descripcion = new Label(
-            "Consulta y actualiza tu información personal."
-        );
-        descripcion.getStyleClass().add("cliente-descripcion");
+    Label descripcion = new Label(
+        "Administra tu información personal y tus direcciones de entrega."
+    );
+    descripcion.getStyleClass().add("cliente-descripcion");
+    descripcion.setWrapText(true);
 
-        // Campo del nombre
-        Label textoNombre = new Label("Nombre completo:");
+    // TARJETA DE INFORMACIÓN PERSONAL
+    VBox tarjetaPerfil = new VBox(16);
+    tarjetaPerfil.getStyleClass().add("cliente-perfil-tarjeta");
+    tarjetaPerfil.setPadding(new Insets(24));
+    tarjetaPerfil.setMaxWidth(650);
 
-        TextField campoNombre = new TextField(cliente.getNombre());
-        campoNombre.setPromptText("Escribe tu nombre");
-        campoNombre.setMaxWidth(400);
+    Label tituloDatos = new Label("Información personal");
+    tituloDatos.getStyleClass().add("cliente-subtitulo");
 
-        // Campo del teléfono
-        Label textoTelefono = new Label("Teléfono:");
+    Label textoDatos = new Label(
+        "Mantén tus datos actualizados para facilitar tus pedidos."
+    );
+    textoDatos.getStyleClass().add("cliente-perfil-texto");
+    textoDatos.setWrapText(true);
 
-        TextField campoTelefono = new TextField(cliente.getTelefono());
-        campoTelefono.setPromptText("Escribe tu teléfono");
-        campoTelefono.setMaxWidth(400);
+    // NOMBRE
+    Label textoNombre = new Label("Nombre completo");
+    textoNombre.getStyleClass().add("cliente-perfil-etiqueta");
 
-        // Botón para guardar
-        Button botonGuardar = new Button("GUARDAR CAMBIOS");
-        botonGuardar.getStyleClass().add("cliente-boton-principal");
+    TextField campoNombre = new TextField(cliente.getNombre());
+    campoNombre.setPromptText("Escribe tu nombre completo");
+    campoNombre.getStyleClass().add("cliente-perfil-campo");
+    campoNombre.setMaxWidth(Double.MAX_VALUE);
 
-        botonGuardar.setOnAction(e -> {
+    // TELÉFONO
+    Label textoTelefono = new Label("Teléfono");
+    textoTelefono.getStyleClass().add("cliente-perfil-etiqueta");
 
-            String nombre = campoNombre.getText().trim();
-            String telefono = campoTelefono.getText().trim();
+    TextField campoTelefono = new TextField(cliente.getTelefono());
+    campoTelefono.setPromptText("Escribe tu número de teléfono");
+    campoTelefono.getStyleClass().add("cliente-perfil-campo");
+    campoTelefono.setMaxWidth(Double.MAX_VALUE);
 
-            if (nombre.isEmpty() || telefono.isEmpty()) {
+    // BOTÓN GUARDAR
+    Button botonGuardar = new Button("GUARDAR CAMBIOS");
+    botonGuardar.getStyleClass().add("cliente-boton-principal");
+    botonGuardar.setMaxWidth(220);
 
-                mostrarMensaje(
-                    "Datos incompletos",
-                    "Debes ingresar tu nombre y teléfono."
-                );
+    botonGuardar.setOnAction(e -> {
 
-                return;
-            }
+        String nombre = campoNombre.getText().trim();
+        String telefono = campoTelefono.getText().trim();
 
-            cliente.actualizarDatos(nombre, telefono);
-
-            persistencia.guardarDatos(restaurante);
+        if (nombre.isEmpty() || telefono.isEmpty()) {
 
             mostrarMensaje(
-                "Perfil actualizado",
-                "Tus datos se guardaron correctamente."
-            );
-        });
-
-        // Acceso a las direcciones
-        Button botonDirecciones = new Button("ADMINISTRAR MIS DIRECCIONES");
-
-        botonDirecciones.getStyleClass().add("cliente-boton-agregar");
-
-        botonDirecciones.setOnAction(e -> mostrarDirecciones());
-
-        contenido.getChildren().addAll(
-            titulo,
-            descripcion,
-            textoNombre,
-            campoNombre,
-            textoTelefono,
-            campoTelefono,
-            botonGuardar,
-            botonDirecciones
-        );
-
-        ScrollPane desplazamiento = new ScrollPane(contenido);
-        desplazamiento.setFitToWidth(true);
-        desplazamiento.setHbarPolicy(
-            ScrollPane.ScrollBarPolicy.NEVER
-        );
-
-        areaContenido.setTop(crearEncabezado());
-        areaContenido.setCenter(desplazamiento);
-    }
-
-    private VBox crearTarjetaPedido(PedidoDomicilio pedido) {
-
-        VBox tarjeta = new VBox(12);
-
-        tarjeta.getStyleClass().add("cliente-tarjeta-producto");
-        tarjeta.setPadding(new Insets(20));
-
-        Label codigo = new Label(
-            "PEDIDO #" + pedido.getCodigo()
-        );
-
-        codigo.getStyleClass().add("cliente-subtitulo");
-
-        Label estado = new Label(
-            "Estado: " + pedido.getEstado()
-        );
-
-        Label facturacion = new Label(
-            pedido.isFacturado()
-            ? "Facturación: Facturado"
-            : "Facturación: Pendiente"
-        );
-
-        Label direccion = new Label(
-            "Dirección: "
-            + pedido.getDireccion().getDescripcion()
-            + " - "
-            + pedido.getDireccion().getLocalidad().getNombre()
-        );
-
-        Label tituloProductos = new Label("Productos:");
-
-        VBox listaProductos = new VBox(7);
-
-        for (DetallePedido detalle : pedido.getDetalles()) {
-
-            Label producto = new Label(
-                detalle.getCantidad()
-                + " x "
-                + detalle.getProducto().getNombre()
-                + " - $"
-                + String.format(
-                    "%,.0f",
-                    detalle.calcularSubtotal()
-                )
+                "Datos incompletos",
+                "Debes ingresar tu nombre y teléfono."
             );
 
-            listaProductos.getChildren().add(producto);
+            return;
         }
 
-        double total = pedido.calcularTotal(
-            restaurante.getGestionDescuentos()
+        cliente.actualizarDatos(nombre, telefono);
+
+        persistencia.guardarDatos(restaurante);
+
+        mostrarMensaje(
+            "Perfil actualizado",
+            "Tus datos se guardaron correctamente."
         );
+    });
 
-        Label totalPedido = new Label(
-            "TOTAL: $" + String.format("%,.0f", total)
-        );
+    tarjetaPerfil.getChildren().addAll(
+        tituloDatos,
+        textoDatos,
+        textoNombre,
+        campoNombre,
+        textoTelefono,
+        campoTelefono,
+        botonGuardar
+    );
 
-        totalPedido.getStyleClass().add("cliente-precio-producto");
+    // TARJETA DE DIRECCIONES
+    VBox tarjetaDirecciones = new VBox(13);
+    tarjetaDirecciones.getStyleClass().add("cliente-perfil-tarjeta");
+    tarjetaDirecciones.setPadding(new Insets(24));
+    tarjetaDirecciones.setMaxWidth(650);
 
-        tarjeta.getChildren().addAll(
-            codigo,
-            estado,
-            facturacion,
-            direccion,
-            tituloProductos,
-            listaProductos,
-            totalPedido
-        );
+    Label tituloDirecciones = new Label("Mis direcciones");
+    tituloDirecciones.getStyleClass().add("cliente-subtitulo");
 
-        return tarjeta;
+    Label textoDirecciones = new Label(
+        "Consulta, agrega o modifica las direcciones donde recibes tus pedidos."
+    );
+    textoDirecciones.getStyleClass().add("cliente-perfil-texto");
+    textoDirecciones.setWrapText(true);
+
+    Button botonDirecciones = new Button(
+        "ADMINISTRAR MIS DIRECCIONES"
+    );
+
+    botonDirecciones.getStyleClass().add(
+        "cliente-perfil-boton-secundario"
+    );
+
+    botonDirecciones.setMaxWidth(280);
+
+    botonDirecciones.setOnAction(e -> mostrarDirecciones());
+
+    tarjetaDirecciones.getChildren().addAll(
+        tituloDirecciones,
+        textoDirecciones,
+        botonDirecciones
+    );
+
+    // ORGANIZAR PANTALLA
+    contenido.getChildren().addAll(
+        titulo,
+        descripcion,
+        tarjetaPerfil,
+        tarjetaDirecciones
+    );
+
+    ScrollPane desplazamiento = new ScrollPane(contenido);
+    desplazamiento.setFitToWidth(true);
+    desplazamiento.setHbarPolicy(
+        ScrollPane.ScrollBarPolicy.NEVER
+    );
+
+    areaContenido.setTop(crearEncabezado());
+    areaContenido.setCenter(desplazamiento);
+}
+
+
+
+    private VBox crearTarjetaPedido(PedidoDomicilio pedido){
+    VBox tarjeta = new VBox(12);
+    tarjeta.getStyleClass().add("cliente-tarjeta-pedido");
+    tarjeta.setPadding(new Insets(20));
+
+    // INFORMACIÓN GENERAL
+    Label codigo = new Label("PEDIDO #" + pedido.getCodigo());
+    codigo.getStyleClass().add("cliente-subtitulo");
+
+    Label fecha = new Label(
+        "Fecha: " + pedido.getFecha()
+    );
+
+    Label estado = new Label(
+        "Estado: " + pedido.getEstado()
+    );
+
+    Label facturacion = new Label(
+        pedido.isFacturado()
+        ? "Facturación: Facturado"
+        : "Facturación: Pendiente"
+    );
+
+    // DIRECCIÓN DE ENTREGA
+    String nombreLocalidad = "No especificada";
+
+    if (pedido.getDireccion() != null
+            && pedido.getDireccion().getLocalidad() != null) {
+        nombreLocalidad = pedido.getDireccion().getLocalidad().getNombre();
     }
+
+    String descripcionDireccion = "No especificada";
+
+    if (pedido.getDireccion() != null) {
+        descripcionDireccion = pedido.getDireccion().getDescripcion();
+    }
+
+    Label direccion = new Label(
+        "Dirección: " + descripcionDireccion
+        + " - " + nombreLocalidad
+    );
+
+    // PRODUCTOS
+    Label tituloProductos = new Label("Productos:");
+    VBox listaProductos = new VBox(7);
+
+    for (DetallePedido detalle : pedido.getDetalles()) {
+        Label producto = new Label(
+            detalle.getCantidad()
+            + " x "
+            + detalle.getProducto().getNombre()
+            + " - $"
+            + String.format("%,.0f", detalle.calcularSubtotal())
+        );
+
+        listaProductos.getChildren().add(producto);
+    }
+
+    // DESGLOSE DE VALORES
+    double subtotal = pedido.calcularSubtotal();
+
+    double descuento = pedido.calcularDescuento(
+        restaurante.getGestionDescuentos()
+    );
+
+    double baseImponible = subtotal - descuento;
+
+    double iva = baseImponible * pedido.getIMPUESTO_IVA();
+
+    double domicilio = pedido.calcularCostoDomicilio();
+
+    double total = pedido.calcularTotal(
+        restaurante.getGestionDescuentos()
+    );
+
+    Label tituloResumen = new Label("Resumen del pedido:");
+    tituloResumen.getStyleClass().add("cliente-subtitulo");
+
+    Label valorSubtotal = new Label(
+        "Subtotal: $" + String.format("%,.0f", subtotal)
+    );
+
+    Label valorDescuento = new Label(
+        "Descuento: -$" + String.format("%,.0f", descuento)
+    );
+
+    Label valorIVA = new Label(
+        "IVA (19%): $" + String.format("%,.0f", iva)
+    );
+
+    Label valorDomicilio = new Label(
+        "Domicilio: $" + String.format("%,.0f", domicilio)
+    );
+
+    Label totalPedido = new Label(
+        "TOTAL: $" + String.format("%,.0f", total)
+    );
+    totalPedido.getStyleClass().add("cliente-precio-producto");
+
+    // ORGANIZAR TARJETA
+    tarjeta.getChildren().addAll(
+        codigo,
+        fecha,
+        estado,
+        facturacion,
+        direccion,
+        tituloProductos,
+        listaProductos,
+        tituloResumen,
+        valorSubtotal,
+        valorDescuento,
+        valorIVA,
+        valorDomicilio,
+        totalPedido
+    );
+
+    return tarjeta;
+}
 
     private void confirmarPedido(Direccion direccionSeleccionada) {
 

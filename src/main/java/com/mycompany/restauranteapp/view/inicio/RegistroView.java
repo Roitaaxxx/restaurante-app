@@ -15,6 +15,11 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
 
+import com.mycompany.restauranteapp.model.Localidad;
+import javafx.collections.FXCollections;
+import javafx.scene.control.ComboBox;
+import javafx.util.StringConverter;
+import java.util.ArrayList;
 import java.io.InputStream;
 
 public class RegistroView extends StackPane {
@@ -26,7 +31,14 @@ public class RegistroView extends StackPane {
 
     @FunctionalInterface
     public interface RegistroCompletoHandler {
-        void onRegistrarCompleto(String nombre, String telefono, String direccion, String correo, String contrasena);
+        void onRegistrarCompleto(
+                String nombre,
+                String telefono,
+                String direccion,
+                Localidad localidad,
+                String correo,
+                String contrasena
+        );
     }
 
     private static final String RUTA_FONDO = "/com/mycompany/restauranteapp/images/fondo-login.png";
@@ -38,6 +50,7 @@ public class RegistroView extends StackPane {
     private TextField campoTelefono;
     private TextField campoDireccion;
     private TextField campoCorreo;
+    private ComboBox<Localidad> campoLocalidad;
     private PasswordField campoContrasena;
     private PasswordField campoConfirmar;
     private Label lblError;
@@ -57,7 +70,23 @@ public class RegistroView extends StackPane {
         this.registroCompletoHandler = registroCompletoHandler;
         construirVista(accionLogin, accionVolver);
     }
+    
+    public RegistroView(
+        Runnable accionLogin,
+        Runnable accionVolver,
+        ArrayList<Localidad> localidades,
+        RegistroCompletoHandler registroCompletoHandler) {
 
+        this.registroHandler = null;
+        this.registroCompletoHandler = registroCompletoHandler;
+
+        construirVista(accionLogin, accionVolver);
+
+        campoLocalidad.setItems(
+                FXCollections.observableArrayList(localidades)
+        );
+    }
+    
     private void construirVista(Runnable accionLogin, Runnable accionVolver) {
         getStyleClass().add("login-root");
 
@@ -95,7 +124,27 @@ public class RegistroView extends StackPane {
         campoDireccion = new TextField();
         campoDireccion.setPromptText("Ej: Calle 45 # 12-30, Barrio Centro");
         campoDireccion.getStyleClass().add("campo-autenticacion");
+        
+        Label textoLocalidad = new Label("LOCALIDAD");
+        textoLocalidad.getStyleClass().add("etiqueta-registro");
 
+        campoLocalidad = new ComboBox<>();
+        campoLocalidad.setPromptText("Selecciona tu localidad");
+        campoLocalidad.setMaxWidth(Double.MAX_VALUE);
+        campoLocalidad.getStyleClass().add("campo-autenticacion");
+
+        campoLocalidad.setConverter(new StringConverter<Localidad>() {
+            @Override
+            public String toString(Localidad localidad) {
+                return localidad == null ? "" : localidad.getNombre();
+            }
+
+            @Override
+            public Localidad fromString(String texto) {
+                return null;
+            }
+        });
+        
         Label textoCorreo = new Label("CORREO ELECTRÓNICO");
         textoCorreo.getStyleClass().add("etiqueta-registro");
 
@@ -156,7 +205,12 @@ public class RegistroView extends StackPane {
 
         campoNombre.setOnAction(e -> campoTelefono.requestFocus());
         campoTelefono.setOnAction(e -> campoDireccion.requestFocus());
-        campoDireccion.setOnAction(e -> campoCorreo.requestFocus());
+        campoDireccion.setOnAction(e -> campoLocalidad.requestFocus());
+        campoLocalidad.setOnKeyPressed(e -> {
+            if (e.getCode() == javafx.scene.input.KeyCode.ENTER) {
+                campoCorreo.requestFocus();
+            }
+        });
         campoCorreo.setOnAction(e -> campoContrasena.requestFocus());
         campoContrasena.setOnAction(e -> campoConfirmar.requestFocus());
         campoConfirmar.setOnAction(e -> validarYRegistrar());
@@ -170,6 +224,8 @@ public class RegistroView extends StackPane {
                 campoTelefono,
                 textoDireccion,
                 campoDireccion,
+                textoLocalidad,
+                campoLocalidad,
                 textoCorreo,
                 campoCorreo,
                 textoContrasena,
@@ -257,7 +313,10 @@ public class RegistroView extends StackPane {
         String correo = campoCorreo.getText() != null ? campoCorreo.getText().trim() : "";
         String pass = campoContrasena.getText() != null ? campoContrasena.getText() : "";
         String confirmar = campoConfirmar.getText() != null ? campoConfirmar.getText() : "";
-
+        if (registroCompletoHandler != null && campoLocalidad.getValue() == null) {
+            mostrarError("Selecciona la localidad donde recibirás tus pedidos.");
+            return;
+        }
         if (nombre.isEmpty() || telefono.isEmpty() || direccion.isEmpty()
                 || correo.isEmpty() || pass.isEmpty() || confirmar.isEmpty()) {
             mostrarError("Completa todos los campos para crear tu cuenta.");
@@ -282,7 +341,14 @@ public class RegistroView extends StackPane {
         ocultarError();
 
         if (registroCompletoHandler != null) {
-            registroCompletoHandler.onRegistrarCompleto(nombre, telefono, direccion, correo, pass);
+            registroCompletoHandler.onRegistrarCompleto(
+                nombre,
+                telefono,
+                direccion,
+                campoLocalidad.getValue(),
+                correo,
+                pass
+        );
         } else if (registroHandler != null) {
             registroHandler.onRegistrar(correo, pass);
         }

@@ -17,6 +17,7 @@ import com.mycompany.restauranteapp.model.Cliente;
 import com.mycompany.restauranteapp.model.Direccion;
 import com.mycompany.restauranteapp.model.Restaurante;
 import com.mycompany.restauranteapp.model.Menu;
+import com.mycompany.restauranteapp.model.Localidad;
 
 import com.mycompany.restauranteapp.view.inicio.PortadaView;
 import com.mycompany.restauranteapp.view.inicio.LoginView;
@@ -147,21 +148,27 @@ public class App extends Application {
     }
 
     private void mostrarRegistro() {
+
+        Restaurante restaurante = obtenerOCrearRestaurante();
+
         RegistroView registro = new RegistroView(
             () -> mostrarLogin(),
             () -> mostrarPortada(),
-            (nombre, telefono, direccion, correo, contrasena) ->
-                registrarCliente(nombre, telefono, direccion, correo, contrasena)
+            restaurante.getLocalidades(),
+            (nombre, telefono, direccion, localidad, correo, contrasena) ->
+                registrarCliente(nombre, telefono, direccion, localidad, correo, contrasena)
         );
+
         cambiarEscena(registro);
     }
 
     private void registrarCliente(
-            String nombre,
-            String telefono,
-            String direccionTexto,
-            String correo,
-            String contrasena) {
+        String nombre,
+        String telefono,
+        String direccionTexto,
+        Localidad localidad,
+        String correo,
+        String contrasena) {
 
         sincronizarUsuariosGuardados();
 
@@ -186,7 +193,7 @@ public class App extends Application {
                 .orElse(0) + 1;
 
         ArrayList<Direccion> direcciones = new ArrayList<>();
-        direcciones.add(new Direccion(1, direccionTexto.trim(), null));
+        direcciones.add(new Direccion(1, direccionTexto.trim(), localidad));
 
         Cliente cliente = new Cliente(nuevoId, nombre.trim(), telefono.trim(), nuevoUsuario, direcciones);
         restaurante.agregarCliente(cliente);
@@ -271,7 +278,8 @@ public class App extends Application {
     }
 
     private void mostrarPanelMesero() {
-        PanelMeseroView panel = new PanelMeseroView();
+        Restaurante restaurante = obtenerOCrearRestaurante();
+        PanelMeseroView panel = new PanelMeseroView(restaurante, persistencia);
         cambiarEscena(panel);
     }
 
