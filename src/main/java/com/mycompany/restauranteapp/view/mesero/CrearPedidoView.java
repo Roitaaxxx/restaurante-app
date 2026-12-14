@@ -109,24 +109,32 @@ public class CrearPedidoView extends VBox {
         contenido.getChildren().addAll(colIzquierda, colDerecha);
         getChildren().addAll(titulo, descripcion, contenido);
         
-        
+        cargarProductos();
     }
     
-    private void cargarProductos(){
-        if (restaurante != null && restaurante.getMenu() != null) {
-            java.util.List<Producto> productosDisponibles = new java.util.ArrayList<>();
-            
-            for (Categoria cat : restaurante.getMenu().consultarCategorias()) {
-                java.util.List<Producto> productosDeEstaCategoria = cat.consultarProductosDisponibles();
-                
-                if (productosDeEstaCategoria != null) {
-                    productosDisponibles.addAll(productosDeEstaCategoria);
-                }
-            }
-            
-            tablaProductos.getItems().setAll(productosDisponibles);
+        private void cargarProductos() {
+        // Si no hay restaurante, no podemos hacer nada
+        if (restaurante == null || restaurante.getMenu() == null) {
+            System.out.println("El menú está vacío.");
+            return;
         }
 
+        
+        java.util.List<Producto> todosLosProductos = new java.util.ArrayList<>();
+        
+        // Recorrido de productos
+        for (Categoria cat : restaurante.getMenu().consultarCategorias()) {
+            
+            java.util.List<Producto> productosDeCategoria = cat.consultarProductosDisponibles();
+            
+            
+            if (productosDeCategoria != null) {
+                todosLosProductos.addAll(productosDeCategoria);
+            }
+        }
+        
+        //Se mete a la tabla
+        tablaProductos.getItems().setAll(todosLosProductos);
     }
 }
 
