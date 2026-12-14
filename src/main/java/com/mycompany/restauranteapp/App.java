@@ -28,6 +28,7 @@ import com.mycompany.restauranteapp.view.cliente.PanelClienteView;
 
 import com.mycompany.restauranteapp.service.CorreoService;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 
 public class App extends Application {
@@ -40,11 +41,8 @@ public class App extends Application {
     public void start(Stage escenario) {
         this.escenario = escenario;
 
-        Font.loadFont(
-            getClass().getResourceAsStream(
-                "/com/mycompany/restauranteapp/fonts/spicy_sauce.ttf"
-            ), 14
-        );
+        // Cargar las 4 fuentes reales del paquete com.mycompany.restauranteapp.fonts
+        cargarFuentesPersonalizadas();
 
         // Sincronizar clientes y meseros guardados en datos_restaurante.dat
         sincronizarUsuariosGuardados();
@@ -72,6 +70,30 @@ public class App extends Application {
                 escenario.centerOnScreen();
             }
         });
+    }
+
+    private void cargarFuentesPersonalizadas() {
+        String[] archivosFuentes = {
+            "/com/mycompany/restauranteapp/fonts/Crazy Blocks.otf",
+            "/com/mycompany/restauranteapp/fonts/Spicy Sauce.ttf",
+            "/com/mycompany/restauranteapp/fonts/mochilo.otf",
+            "/com/mycompany/restauranteapp/fonts/ragick.otf"
+        };
+
+        for (String ruta : archivosFuentes) {
+            try (InputStream is = getClass().getResourceAsStream(ruta)) {
+                if (is != null) {
+                    Font f = Font.loadFont(is, 14);
+                    if (f != null) {
+                        System.out.println("Fuente cargada -> " + ruta + " | Nombre CSS: '" + f.getFamily() + "'");
+                    }
+                } else {
+                    System.err.println("No se encontró la fuente: " + ruta);
+                }
+            } catch (Exception e) {
+                System.err.println("Error al cargar fuente " + ruta + ": " + e.getMessage());
+            }
+        }
     }
 
     private Restaurante obtenerOCrearRestaurante() {
