@@ -83,7 +83,7 @@ public class HistorialMeseroView extends VBox {
         if (restaurante != null && restaurante.getPedidos() != null) {
             for (Pedido p : restaurante.getPedidos()) {
                 
-                if (p.getEstado() == EstadoPedido.CERRADO) {
+                if (p != null) {
                     pedidosCerrados.add(p);
                 }
             }

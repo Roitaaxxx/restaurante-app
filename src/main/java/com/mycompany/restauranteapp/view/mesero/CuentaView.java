@@ -97,7 +97,7 @@ public class CuentaView extends VBox{
         
         Separator separador = new Separator();
         
-        lblTotal = new Label("TOTAL A PAGAR: $0.00");
+        lblTotal = new Label("Total a pagar: $0.00");
         lblTotal.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #B92620;");
 
         //Propina opciones
@@ -113,6 +113,46 @@ public class CuentaView extends VBox{
         btnPropina10.setStyle(estiloBotonPropina);
         btnPropinaPers.setStyle(estiloBotonPropina);
         btnSinPropina.setStyle(estiloBotonPropina);
+        
+                // Acción botón 10%
+        btnPropina10.setOnAction(e -> {
+            Pedido sel = comboPedidos.getValue();
+            if (sel instanceof com.mycompany.restauranteapp.model.PedidoMesa) {
+                ((com.mycompany.restauranteapp.model.PedidoMesa) sel).seleccionarPropina(10);
+                calcularTotales(sel);
+            }
+        });
+
+        // Acción botón Sin propina
+        btnSinPropina.setOnAction(e -> {
+            Pedido sel = comboPedidos.getValue();
+            if (sel instanceof com.mycompany.restauranteapp.model.PedidoMesa) {
+                ((com.mycompany.restauranteapp.model.PedidoMesa) sel).quitarPropina();
+                calcularTotales(sel);
+            }
+        });
+
+        // Acción botón Personalizada
+        btnPropinaPers.setOnAction(e -> {
+            Pedido sel = comboPedidos.getValue();
+            if (sel instanceof com.mycompany.restauranteapp.model.PedidoMesa) {
+                javafx.scene.control.TextInputDialog dialog = new javafx.scene.control.TextInputDialog();
+                dialog.setTitle("Propina personalizada");
+                dialog.setHeaderText(null);
+                dialog.setContentText("Ingresa el valor de la propina:");
+                
+                dialog.showAndWait().ifPresent(valor -> {
+                    try {
+                        double propina = Double.parseDouble(valor);
+                        ((com.mycompany.restauranteapp.model.PedidoMesa) sel).establecerPropina(propina);
+                        calcularTotales(sel);
+                    } catch (NumberFormatException ex) {
+                        Alert alert = new Alert(Alert.AlertType.ERROR, "Ingresa un número válido.");
+                        alert.showAndWait();
+                    }
+                });
+            }
+        });
 
         botonesPropina.getChildren().addAll(btnPropina10, btnPropinaPers, btnSinPropina);
 
@@ -184,7 +224,7 @@ public class CuentaView extends VBox{
 
             
             lblSubtotal.setText(String.format("Subtotal: $%.0f", subtotal));
-            lblImpuestos.setText(String.format("Descuento: $%.0f", descuento)); // Reutilizamos el label de impuestos
+            lblImpuestos.setText(String.format("Descuento: $%.0f", descuento));
             lblTotal.setText(String.format("Total a pagar: $%.0f", total));
 
             
