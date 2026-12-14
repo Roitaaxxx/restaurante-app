@@ -8,6 +8,7 @@ import java.util.ArrayList;
 
 import com.mycompany.restauranteapp.model.Restaurante;
 import com.mycompany.restauranteapp.model.ArchivoPersistencia;
+import com.mycompany.restauranteapp.model.Pedido;
 
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
@@ -27,6 +28,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.layout.Priority;
 import javafx.geometry.Pos;
 import javafx.scene.control.Separator;
+import javafx.scene.control.ComboBox;
 
 /**
  *
@@ -35,6 +37,11 @@ import javafx.scene.control.Separator;
 public class CuentaView extends VBox{
     private final Restaurante restaurante;
     private final ArchivoPersistencia persistencia;
+
+    private ComboBox<Pedido> comboPedidos;
+    private Label lblSubtotal;
+    private Label lblImpuestos;
+    private Label lblTotal;
 
     public CuentaView(Restaurante restaurante, ArchivoPersistencia persistencia) {
         this.restaurante = restaurante;
@@ -45,27 +52,38 @@ public class CuentaView extends VBox{
         setAlignment(Pos.TOP_LEFT);
 
         
-        Label titulo = new Label("Facturación de Mesa");
+        Label titulo = new Label("Facturacion de Mesa");
         titulo.getStyleClass().add("cliente-titulo-principal");
         
-        Label descripcion = new Label("Revisa los totales, aplica propina y genera la factura.");
+        Label descripcion = new Label("Seleccione un pedido para calcular los totales y generar la factura.");
         descripcion.getStyleClass().add("cliente-descripcion");
 
-        //Totales de las tarjetas
-        VBox tarjetaTotales = new VBox(15);
-        tarjetaTotales.getStyleClass().add("cliente-tarjeta"); // Usa el estilo de tarjeta de tu compañera
+        //Pa seleccionar el pedido
+        comboPedidos = new ComboBox<>();
+        comboPedidos.setPromptText("Seleccione un pedido para cobrar...");
+        comboPedidos.setMaxWidth(Double.MAX_VALUE);
+        comboPedidos.setPrefWidth(400);
+        
+        //Se cargan los pedidos con el combobox
+        if (restaurante != null && restaurante.getPedidos() != null) {
+            comboPedidos.getItems().setAll(restaurante.getPedidos());
+        }
+
+        
+        VBox tarjetaTotales = new VBox(15); //tarjeta de totales
+        tarjetaTotales.getStyleClass().add("cliente-tarjeta");
         tarjetaTotales.setMaxWidth(500);
         tarjetaTotales.setPadding(new Insets(20));
 
-        Label lblSubtotal = new Label("Subtotal: $0.00");
-        Label lblImpuestos = new Label("Impuestos (19%): $0.00");
+        lblSubtotal = new Label("Subtotal: $0.00");
+        lblImpuestos = new Label("Impuestos (19%): $0.00");
         
         Separator separador = new Separator();
         
-        Label lblTotal = new Label("Total a pagar: $0.00");
+        lblTotal = new Label("TOTAL A PAGAR: $0.00");
         lblTotal.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #B92620;");
 
-        //Opciones de propina
+        //Propina opciones
         Label lblPropina = new Label("Seleccione la propina:");
         lblPropina.getStyleClass().add("cliente-subtitulo");
         
@@ -85,14 +103,13 @@ public class CuentaView extends VBox{
         btnFacturar.getStyleClass().add("cliente-boton-principal");
         btnFacturar.setMaxWidth(Double.MAX_VALUE);
         
-        //Boton
         btnFacturar.setOnAction(e -> {
             Alert alert = new Alert(Alert.AlertType.INFORMATION, "Aquí se generaría el PDF de la factura.");
             alert.setHeaderText(null);
             alert.showAndWait();
         });
 
-        //Vista
+        
         tarjetaTotales.getChildren().addAll(
             lblSubtotal, 
             lblImpuestos, 
@@ -103,7 +120,45 @@ public class CuentaView extends VBox{
             btnFacturar
         );
 
-        getChildren().addAll(titulo, descripcion, tarjetaTotales);
+        getChildren().addAll(titulo, descripcion, comboPedidos, tarjetaTotales);
+
+       
+        comboPedidos.setOnAction(e -> {
+            Pedido seleccionado = comboPedidos.getValue();
+            if (seleccionado != null) {
+                calcularTotales(seleccionado);
+            }
+        });
+    }
+
+    private void calcularTotales(Pedido pedido) {
+        if (pedido == null) return;
+        
+        try {
+            com.mycompany.restauranteapp.model.GestionDescuento gestion = 
+                (restaurante != null) ? restaurante.getGestionDescuentos() : null;
+
+            
+            double subtotal = pedido.calcularSubtotal();
+            
+            //Descuentos que se tienen que tener en cuenta
+            double descuento = (gestion != null) ? pedido.calcularDescuento(gestion) : 0.0;
+            
+            
+            double total = pedido.calcularTotal(gestion);
+
+            
+            lblSubtotal.setText(String.format("Subtotal: $%.0f", subtotal));
+            lblImpuestos.setText(String.format("Descuento: $%.0f", descuento)); // Reutilizamos el label de impuestos
+            lblTotal.setText(String.format("Total a pagar: $%.0f", total));
+
+            
+        } catch (Exception ex) {
+            System.out.println("Error al calcular el total: " + ex.getMessage());
+        }
+
+        
     }
 }
+
 
