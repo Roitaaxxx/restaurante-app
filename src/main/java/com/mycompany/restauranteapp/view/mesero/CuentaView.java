@@ -64,6 +64,21 @@ public class CuentaView extends VBox{
         comboPedidos.setMaxWidth(Double.MAX_VALUE);
         comboPedidos.setPrefWidth(400);
         
+                
+        comboPedidos.setConverter(new javafx.util.StringConverter<Pedido>() {
+            @Override
+            public String toString(Pedido pedido) {
+                if (pedido == null) return "";
+                String tipo = pedido.getClass().getSimpleName().replace("Pedido", "");
+                return "Pedido #" + pedido.getCodigo() + " - " + tipo;
+            }
+
+            @Override
+            public Pedido fromString(String string) {
+                return null;
+            }
+        });
+        
         //Se cargan los pedidos con el combobox
         if (restaurante != null && restaurante.getPedidos() != null) {
             comboPedidos.getItems().setAll(restaurante.getPedidos());

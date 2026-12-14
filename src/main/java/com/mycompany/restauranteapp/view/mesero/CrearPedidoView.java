@@ -40,6 +40,7 @@ public class CrearPedidoView extends VBox {
     
      private TableView<Producto> tablaProductos;
      private ListView<String> listaCarrito;
+     private final java.util.List<Producto> productosEnCarrito = new java.util.ArrayList<>();
 
      public CrearPedidoView(Restaurante restaurante, ArchivoPersistencia persistencia) {
         this.restaurante = restaurante;
@@ -76,10 +77,15 @@ public class CrearPedidoView extends VBox {
         Button btnAgregar = new Button("Agregar al carrito");
         btnAgregar.getStyleClass().add("cliente-boton-principal");
         btnAgregar.setOnAction(e -> {
-            Producto p = tablaProductos.getSelectionModel().getSelectedItem();
-            if (p != null) {
-                listaCarrito.getItems().add(p.getNombre() + " - $" + p.getPrecio());
+            Producto seleccionado = tablaProductos.getSelectionModel().getSelectedItem();
+            if (seleccionado != null) {
+                productosEnCarrito.add(seleccionado);
+                listaCarrito.getItems().add(seleccionado.getNombre() + " - $" + seleccionado.getPrecio());
+            } else {
+                Alert alert = new Alert(Alert.AlertType.WARNING, "Selecciona un producto de la tabla primero.");
+                alert.showAndWait();
             }
+            
         });
 
         colIzquierda.getChildren().addAll(tablaProductos, btnAgregar);
@@ -99,9 +105,57 @@ public class CrearPedidoView extends VBox {
         btnConfirmar.getStyleClass().add("cliente-boton-principal");
         btnConfirmar.setMaxWidth(Double.MAX_VALUE);
         btnConfirmar.setOnAction(e -> {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION, "Pedido creado con éxito.");
-            alert.showAndWait();
-            listaCarrito.getItems().clear(); //Despejar para el siguiente cliente
+            if (productosEnCarrito.isEmpty()) {
+                Alert alert = new Alert(Alert.AlertType.WARNING, "El carrito está vacío. Agrega productos antes de confirmar.");
+                alert.showAndWait();
+                return;
+            }
+
+            try {
+                
+                com.mycompany.restauranteapp.model.Mesa mesaGenerica = 
+                    (restaurante.getMesas() != null && !restaurante.getMesas().isEmpty()) 
+                    ? restaurante.getMesas().get(0) 
+                    : new com.mycompany.restauranteapp.model.Mesa(1, 4, com.mycompany.restauranteapp.model.EstadoMesa.Libre);
+                
+                
+                int nuevoCodigo = 1;
+                if (restaurante.getPedidos() != null && !restaurante.getPedidos().isEmpty()) {
+                    nuevoCodigo = restaurante.getPedidos().stream()
+                        .mapToInt(p -> p.getCodigo()).max().orElse(0) + 1;
+                }
+
+                
+                com.mycompany.restauranteapp.model.PedidoMesa nuevoPedido = 
+                    new com.mycompany.restauranteapp.model.PedidoMesa(
+                        nuevoCodigo, 
+                        com.mycompany.restauranteapp.model.EstadoPedido.ABIERTO, 
+                        mesaGenerica, 
+                        null //mesero null por ahora
+                    );
+
+                //+pedido-carrito
+                for (Producto p : productosEnCarrito) {
+                    nuevoPedido.agregarProducto(p, 1); 
+                }
+
+                
+                restaurante.agregarPedido(nuevoPedido);
+                if (persistencia != null) {
+                    persistencia.guardarDatos(restaurante);
+                }
+
+                Alert alert = new Alert(Alert.AlertType.INFORMATION, "Pedido #" + nuevoCodigo + " creado con éxito.");
+                alert.showAndWait();
+                
+                
+                productosEnCarrito.clear();
+                listaCarrito.getItems().clear();
+                
+            } catch (Exception ex) {
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Error al guardar el pedido: " + ex.getMessage());
+                alert.showAndWait();
+            }
         });
 
         colDerecha.getChildren().addAll(lblCarrito, listaCarrito, btnConfirmar);
@@ -113,7 +167,7 @@ public class CrearPedidoView extends VBox {
     }
     
         private void cargarProductos() {
-        // Si no hay restaurante, no podemos hacer nada
+       
         if (restaurante == null || restaurante.getMenu() == null) {
             System.out.println("El menú está vacío.");
             return;
