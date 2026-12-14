@@ -278,9 +278,13 @@ public class App extends Application {
     }
 
     private void mostrarPanelMesero() {
-        Restaurante restaurante = obtenerOCrearRestaurante();
-        PanelMeseroView panel = new PanelMeseroView(restaurante, persistencia);
-        cambiarEscena(panel);
+    Restaurante restauranteGuardado = obtenerOCrearRestaurante();
+    PanelMeseroView panel = new PanelMeseroView(
+            restauranteGuardado,
+            persistencia,
+            () -> mostrarPortada()
+    );
+    cambiarEscena(panel);
     }
 
     private void mostrarPanelCliente(Usuario usuario) {

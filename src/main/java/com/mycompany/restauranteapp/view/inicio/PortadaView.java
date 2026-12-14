@@ -1,11 +1,12 @@
-
 package com.mycompany.restauranteapp.view.inicio;
 
 import java.net.URL;
-
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -17,7 +18,12 @@ import javafx.scene.layout.VBox;
 
 public class PortadaView extends StackPane {
 
+    private final Runnable accionLogin;
+    private final Runnable accionRegistro;
+
     public PortadaView(Runnable accionLogin, Runnable accionRegistro) {
+        this.accionLogin = accionLogin;
+        this.accionRegistro = accionRegistro;
 
         // Fondo fotografico de toda la portada
         crearFondo();
@@ -143,9 +149,11 @@ public class PortadaView extends StackPane {
 
         Label menu = new Label("Menú");
         menu.getStyleClass().add("opcion-menu");
+        menu.setOnMouseClicked(e -> mostrarModalMenuGeneral());
 
         Label nosotros = new Label("Nosotros");
         nosotros.getStyleClass().add("opcion-menu");
+        nosotros.setOnMouseClicked(e -> mostrarModalNosotros());
 
         HBox navegacion = new HBox(
             30,
@@ -288,31 +296,36 @@ public class PortadaView extends StackPane {
             crearTarjetaProducto(
                 "/com/mycompany/restauranteapp/images/hamburguesa-1.png",
                 "🍔",
-                "Hamburguesas"
+                "Hamburguesas",
+                "Carne artesanal a la parrilla, pan brioche sellado, queso fundido, tocineta crocante y salsas de la casa."
             ),
 
             crearTarjetaProducto(
                 "/com/mycompany/restauranteapp/images/pizza.png",
                 "🍕",
-                "Pizzas"
+                "Pizzas",
+                "Masa fresca horneada al momento con queso mozzarella, pepperoni, carnes maduradas y vegetales seleccionados."
             ),
 
             crearTarjetaProducto(
                 "/com/mycompany/restauranteapp/images/perro-caliente.png",
                 "🌭",
-                "Perros calientes"
+                "Perros calientes",
+                "Salchicha americana o suiza premium, cebolla caramelizada, papas cabello de ángel y salsas artesanales."
             ),
 
             crearTarjetaProducto(
                 "/com/mycompany/restauranteapp/images/hamburguesa-2.png",
                 "🍔",
-                "Especiales"
+                "Especiales",
+                "Combos dobles de la casa con papas rústicas y bebida fría para compartir o disfrutar sin límites."
             ),
 
             crearTarjetaProducto(
                 "/com/mycompany/restauranteapp/images/papas.png",
                 "🍟",
-                "Acompañantes"
+                "Acompañantes",
+                "Papas a la francesa crocantes, aros de cebolla, nuggets dorados y bebidas refrescantes."
             )
         );
 
@@ -334,7 +347,8 @@ public class PortadaView extends StackPane {
     private VBox crearTarjetaProducto(
         String ruta,
         String emoji,
-        String nombre
+        String nombre,
+        String detalleCategoria
     ) {
 
         StackPane imagen = crearImagen(
@@ -357,8 +371,114 @@ public class PortadaView extends StackPane {
 
         tarjeta.setAlignment(Pos.CENTER);
         tarjeta.getStyleClass().add("tarjeta-producto");
+        tarjeta.setOnMouseClicked(e -> mostrarModalCategoria(nombre, detalleCategoria));
 
         return tarjeta;
+    }
+
+    // =========================================
+    // VENTANAS EMERGENTES DE PORTADA
+    // =========================================
+
+    private void mostrarModalMenuGeneral() {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Carta — Restaurante Antojados");
+        dialog.setHeaderText(null);
+
+        VBox caja = new VBox(12);
+        caja.setPadding(new Insets(20));
+        caja.setPrefWidth(430);
+        caja.setStyle("-fx-background-color: #FAF6F0;");
+
+        Label tit = new Label("Nuestras Especialidades");
+        tit.setStyle("-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #651A19;");
+
+        Label desc = new Label(
+            "• Hamburguesas Artesanales: Clásica, Doble Queso, Tocineta BBQ.\n"
+            + "• Pizzas al Horno: Pepperoni, Hawaiana, Carnes de la Casa.\n"
+            + "• Perros Calientes: Súper Antojado, Suizo Especial.\n"
+            + "• Especiales y Combos: Combos con papas y bebida.\n"
+            + "• Acompañantes: Papas francesas, aros de cebolla y bebidas.\n\n"
+            + "Inicia sesión o regístrate gratis para ver precios en vivo y pedir a domicilio."
+        );
+        desc.setWrapText(true);
+        desc.setStyle("-fx-font-size: 13px; -fx-text-fill: #2B1E16;");
+
+        caja.getChildren().addAll(tit, desc);
+        dialog.getDialogPane().setContent(caja);
+
+        ButtonType btnPedir = new ButtonType("Iniciar Sesión para Pedir", ButtonBar.ButtonData.OK_DONE);
+        ButtonType btnCerrar = new ButtonType("Cerrar", ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialog.getDialogPane().getButtonTypes().addAll(btnPedir, btnCerrar);
+
+        dialog.showAndWait().ifPresent(res -> {
+            if (res == btnPedir && accionLogin != null) {
+                accionLogin.run();
+            }
+        });
+    }
+
+    private void mostrarModalNosotros() {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Sobre Nosotros — Antojados");
+        dialog.setHeaderText(null);
+
+        VBox caja = new VBox(12);
+        caja.setPadding(new Insets(20));
+        caja.setPrefWidth(430);
+        caja.setStyle("-fx-background-color: #FAF6F0;");
+
+        Label tit = new Label("Restaurante Antojados — Algo más que un antojo");
+        tit.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #651A19;");
+
+        Label desc = new Label(
+            "Somos un restaurante de comidas rápidas artesanales en Cartagena de Indias, "
+            + "comprometido con ingredientes frescos, recetas propias y atención ágil tanto en salón como a domicilio.\n\n"
+            + "• Horario de atención: Lunes a Domingo de 12:00 m. a 11:00 p.m.\n"
+            + "• Servicio en mesa y domicilios por localidades.\n"
+            + "• Promociones especiales según el día de la semana."
+        );
+        desc.setWrapText(true);
+        desc.setStyle("-fx-font-size: 13px; -fx-text-fill: #2B1E16;");
+
+        caja.getChildren().addAll(tit, desc);
+        dialog.getDialogPane().setContent(caja);
+        dialog.getDialogPane().getButtonTypes().add(new ButtonType("Entendido", ButtonBar.ButtonData.OK_DONE));
+        dialog.showAndWait();
+    }
+
+    private void mostrarModalCategoria(String categoria, String detalle) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle(categoria + " — Antojados");
+        dialog.setHeaderText(null);
+
+        VBox caja = new VBox(12);
+        caja.setPadding(new Insets(20));
+        caja.setPrefWidth(400);
+        caja.setStyle("-fx-background-color: #FAF6F0;");
+
+        Label tit = new Label("Categoría: " + categoria);
+        tit.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #651A19;");
+
+        Label desc = new Label(detalle + "\n\n¿Deseas ingresar o crear tu cuenta para ordenar?");
+        desc.setWrapText(true);
+        desc.setStyle("-fx-font-size: 13px; -fx-text-fill: #2B1E16;");
+
+        caja.getChildren().addAll(tit, desc);
+        dialog.getDialogPane().setContent(caja);
+
+        ButtonType btnLogin = new ButtonType("Iniciar Sesión", ButtonBar.ButtonData.OK_DONE);
+        ButtonType btnReg = new ButtonType("Registrarse", ButtonBar.ButtonData.OTHER);
+        ButtonType btnCerrar = new ButtonType("Cerrar", ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialog.getDialogPane().getButtonTypes().addAll(btnLogin, btnReg, btnCerrar);
+
+        dialog.showAndWait().ifPresent(res -> {
+            if (res == btnLogin && accionLogin != null) {
+                accionLogin.run();
+            } else if (res == btnReg && accionRegistro != null) {
+                accionRegistro.run();
+            }
+        });
     }
 
     // =========================================
