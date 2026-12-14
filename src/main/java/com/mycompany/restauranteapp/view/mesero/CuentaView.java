@@ -29,6 +29,8 @@ import javafx.scene.layout.Priority;
 import javafx.geometry.Pos;
 import javafx.scene.control.Separator;
 import javafx.scene.control.ComboBox;
+import com.mycompany.restauranteapp.model.GestionDescuento;
+import com.mycompany.restauranteapp.service.FacturaPDF;
 
 /**
  *
@@ -119,7 +121,25 @@ public class CuentaView extends VBox{
         btnFacturar.setMaxWidth(Double.MAX_VALUE);
         
         btnFacturar.setOnAction(e -> {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION, "Aquí se generaría el PDF de la factura.");
+            // 1. Verificamos que haya un pedido seleccionado en el ComboBox
+            Pedido seleccionado = comboPedidos.getValue();
+            if (seleccionado == null) {
+                Alert alert = new Alert(Alert.AlertType.WARNING, "Por favor, selecciona un pedido primero.");
+                alert.showAndWait();
+                return;
+            }
+
+            // 2. Obtenemos la gestión de descuentos
+            GestionDescuento gestion = (restaurante != null) ? restaurante.getGestionDescuentos() : null;
+
+            // 3. Definimos la ruta del archivo (se guardará en la carpeta raíz del proyecto)
+            String ruta = System.getProperty("user.home") + "/Desktop/factura_" + seleccionado.getCodigo() + ".pdf";
+
+            // 4. Llamamos a la clase que genera el PDF
+            com.mycompany.restauranteapp.service.FacturaPDF.generar(seleccionado, gestion, ruta);
+
+            // 5. Mostramos alerta de éxito
+            Alert alert = new Alert(Alert.AlertType.INFORMATION, "Factura generada con éxito: " + ruta);
             alert.setHeaderText(null);
             alert.showAndWait();
         });
