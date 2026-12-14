@@ -16,7 +16,7 @@ import javafx.scene.layout.VBox;
 public class PanelBaseView extends BorderPane {
 
     private final String nombreRol;
-    private final VBox contenido;
+    protected final VBox contenido;
 
     public PanelBaseView(String nombreRol, String nombreUsuario, String... opciones) {
 
@@ -71,7 +71,7 @@ public class PanelBaseView extends BorderPane {
         }
     }
 
-    private void mostrarSeccion(String seccion) {
+    protected void mostrarSeccion(String seccion) {
 
         contenido.getChildren().clear();
 

@@ -35,11 +35,9 @@ public class PanelAdministradorView extends BorderPane {
     private Restaurante restaurante;
     private ArchivoPersistencia persistencia;
 
-    // Vistas cacheadas para navegación instantánea (0 ms)
     private ProductosView vistaProductosCache;
     private CategoriasView vistaCategoriasCache;
 
-    // Rutas vectoriales SVG para iconos nítidos
     private static final String SVG_INICIO = "M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z";
     private static final String SVG_PRODUCTOS = "M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z M3.27 6.96L12 12.01l8.73-5.05 M12 22.08V12";
     private static final String SVG_CATEGORIAS = "M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z";
@@ -67,7 +65,6 @@ public class PanelAdministradorView extends BorderPane {
         }
 
         getStyleClass().add("admin-root");
-        setStyle("-fx-background-color: #FAF6F0;");
 
         construirMenuLateral();
         construirContenido();
@@ -81,18 +78,14 @@ public class PanelAdministradorView extends BorderPane {
         menu.setPrefWidth(225);
         menu.setMinWidth(225);
         menu.setMaxWidth(225);
-        menu.setStyle(
-            "-fx-background-color: #F4EFE6; "
-            + "-fx-border-color: transparent #E5DDD0 transparent transparent; "
-            + "-fx-border-width: 1;"
-        );
+        menu.getStyleClass().add("admin-sidebar");
 
         VBox marca = crearEncabezadoMarca();
         marca.setPadding(new Insets(4, 0, 14, 0));
 
         Region separadorTop = new Region();
         separadorTop.setPrefHeight(1);
-        separadorTop.setStyle("-fx-background-color: #E5DDD0;");
+        separadorTop.setStyle("-fx-background-color: #E6DDD0;");
         VBox.setMargin(separadorTop, new Insets(0, 4, 10, 4));
 
         menu.getChildren().addAll(marca, separadorTop);
@@ -114,7 +107,7 @@ public class PanelAdministradorView extends BorderPane {
 
         Region separadorBottom = new Region();
         separadorBottom.setPrefHeight(1);
-        separadorBottom.setStyle("-fx-background-color: #E5DDD0;");
+        separadorBottom.setStyle("-fx-background-color: #E6DDD0;");
         VBox.setMargin(separadorBottom, new Insets(8, 2, 10, 2));
 
         HBox perfilAdmin = new HBox(10);
@@ -123,25 +116,14 @@ public class PanelAdministradorView extends BorderPane {
 
         StackPane avatarSidebar = crearAvatarCircular(28);
         Label lblAdmin = new Label("Administrador(a)");
-        lblAdmin.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #2B211A;");
+        lblAdmin.getStyleClass().add("cliente-nombre-usuario");
         perfilAdmin.getChildren().addAll(avatarSidebar, lblAdmin);
 
-        SVGPath iconoSalir = crearIconoSvg(SVG_SALIR, 14, "#4A3C31");
+        SVGPath iconoSalir = crearIconoSvg(SVG_SALIR, 14, "#2B1E19");
         Button cerrarSesion = new Button("Cerrar sesión", iconoSalir);
         cerrarSesion.setGraphicTextGap(8);
         cerrarSesion.setMaxWidth(Double.MAX_VALUE);
-        cerrarSesion.setStyle(
-            "-fx-background-color: #FFFFFF; "
-            + "-fx-border-color: #DCD3C6; "
-            + "-fx-border-radius: 8; "
-            + "-fx-background-radius: 8; "
-            + "-fx-padding: 8 12; "
-            + "-fx-font-family: 'Segoe UI', sans-serif; "
-            + "-fx-font-size: 12.5px; "
-            + "-fx-font-weight: bold; "
-            + "-fx-text-fill: #2B211A; "
-            + "-fx-cursor: hand;"
-        );
+        cerrarSesion.getStyleClass().add("admin-boton-cerrar");
         cerrarSesion.setOnAction(e -> {
             this.persistencia.guardarDatos(this.restaurante);
             if (this.accionCerrarSesion != null) {
@@ -154,7 +136,7 @@ public class PanelAdministradorView extends BorderPane {
     }
 
     private VBox crearEncabezadoMarca() {
-        VBox caja = new VBox(2);
+        VBox caja = new VBox(3);
         caja.setAlignment(Pos.CENTER);
 
         InputStream flujoLogo = getClass().getResourceAsStream(
@@ -169,20 +151,12 @@ public class PanelAdministradorView extends BorderPane {
         }
 
         Label logo = new Label("ANTOJADOS");
-        logo.setStyle(
-            "-fx-font-family: 'Georgia', 'Times New Roman', serif; "
-            + "-fx-font-size: 21px; "
-            + "-fx-font-weight: bold; "
-            + "-fx-text-fill: #2B1E16;"
-        );
+        logo.getStyleClass().add("admin-logo");
+        logo.setStyle("-fx-font-family: 'Ragick', 'Segoe UI'; -fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #651A19;");
 
         Label eslogan = new Label("ALGO MÁS QUE UN ANTOJO");
-        eslogan.setStyle(
-            "-fx-font-family: 'Segoe UI', sans-serif; "
-            + "-fx-font-size: 8.5px; "
-            + "-fx-font-weight: bold; "
-            + "-fx-text-fill: #7C6A5B;"
-        );
+        eslogan.getStyleClass().add("admin-eslogan");
+        eslogan.setStyle("-fx-font-family: 'Segoe UI', 'System'; -fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #6E5849;");
 
         caja.getChildren().addAll(logo, eslogan);
         return caja;
@@ -222,30 +196,13 @@ public class PanelAdministradorView extends BorderPane {
     }
 
     private void aplicarEstiloBotonMenu(Button boton, SVGPath icono, boolean activo) {
+        boton.getStyleClass().removeAll("admin-menu-boton", "admin-menu-activo");
         if (activo) {
             icono.setFill(Color.web("#FFFFFF"));
-            boton.setStyle(
-                "-fx-background-color: #B92620; "
-                + "-fx-text-fill: #FFFFFF; "
-                + "-fx-font-family: 'Segoe UI', sans-serif; "
-                + "-fx-font-size: 13px; "
-                + "-fx-font-weight: bold; "
-                + "-fx-background-radius: 8; "
-                + "-fx-padding: 8 12; "
-                + "-fx-cursor: hand;"
-            );
+            boton.getStyleClass().add("admin-menu-activo");
         } else {
             icono.setFill(Color.web("#5A4B3F"));
-            boton.setStyle(
-                "-fx-background-color: transparent; "
-                + "-fx-text-fill: #2F251E; "
-                + "-fx-font-family: 'Segoe UI', sans-serif; "
-                + "-fx-font-size: 13px; "
-                + "-fx-font-weight: normal; "
-                + "-fx-background-radius: 8; "
-                + "-fx-padding: 8 12; "
-                + "-fx-cursor: hand;"
-            );
+            boton.getStyleClass().add("admin-menu-boton");
         }
     }
 
@@ -281,16 +238,16 @@ public class PanelAdministradorView extends BorderPane {
 
     private void construirContenido() {
         BorderPane contenido = new BorderPane();
-        contenido.setStyle("-fx-background-color: #FAF6F0;");
+        contenido.getStyleClass().add("admin-contenido");
 
         Label lblRaiz = new Label("Panel de Administración");
-        lblRaiz.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-text-fill: #6E5849;");
+        lblRaiz.getStyleClass().add("admin-descripcion");
 
         Label lblFlecha = new Label("  ›  ");
         lblFlecha.setStyle("-fx-font-size: 14px; -fx-text-fill: #C99B42; -fx-font-weight: bold;");
 
         lblSeccionActual = new Label("Inicio");
-        lblSeccionActual.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #2B211A;");
+        lblSeccionActual.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #2B211A;");
 
         HBox miga = new HBox(lblRaiz, lblFlecha, lblSeccionActual);
         miga.setAlignment(Pos.CENTER_LEFT);
@@ -300,7 +257,7 @@ public class PanelAdministradorView extends BorderPane {
 
         SVGPath icoCalendario = crearIconoSvg(SVG_RESERVAS, 14, "#6E5849");
         Label lblFecha = new Label(obtenerFechaFormateada());
-        lblFecha.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 12.5px; -fx-text-fill: #4A3C31;");
+        lblFecha.setStyle("-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #4A3C31;");
 
         HBox cajaFecha = new HBox(7, icoCalendario, lblFecha);
         cajaFecha.setAlignment(Pos.CENTER);
@@ -317,11 +274,7 @@ public class PanelAdministradorView extends BorderPane {
         HBox barraSuperior = new HBox(miga, espaciador, derechaHeader);
         barraSuperior.setAlignment(Pos.CENTER_LEFT);
         barraSuperior.setPadding(new Insets(12, 26, 10, 26));
-        barraSuperior.setStyle(
-            "-fx-background-color: #FAF6F0; "
-            + "-fx-border-color: transparent transparent #EAE2D6 transparent; "
-            + "-fx-border-width: 1;"
-        );
+        barraSuperior.getStyleClass().add("admin-encabezado");
 
         scrollContenido = new ScrollPane();
         scrollContenido.setFitToWidth(true);

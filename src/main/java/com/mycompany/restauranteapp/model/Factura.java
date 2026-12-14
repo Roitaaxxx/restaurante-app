@@ -10,8 +10,12 @@ import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import java.awt.Color;
+import java.io.File;
 import java.io.FileOutputStream;
 import java.io.Serializable;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -38,6 +42,15 @@ public class Factura implements Serializable {
 
     public Pedido getPedido() {
         return pedido;
+    }
+
+    public static File obtenerCarpetaFacturas() {
+        Path carpeta = Paths.get(System.getProperty("user.home"), "Downloads", "Facturas_Antojados");
+        try {
+            Files.createDirectories(carpeta);
+        } catch (Exception ignored) {
+        }
+        return carpeta.toFile();
     }
 
     /**
@@ -103,12 +116,15 @@ public class Factura implements Serializable {
     }
 
     /**
-     * Genera un archivo PDF profesional con tabla y encabezado estilizado.
+     * Genera el PDF en Descargas/Facturas_Antojados y devuelve el archivo creado.
      */
-    public void generarPDF(GestionDescuento gestion) {
+    public File generarPDF(GestionDescuento gestion) {
+        File carpeta = obtenerCarpetaFacturas();
+        File archivoDestino = new File(carpeta, String.format("Factura_FAC-%04d.pdf", numero));
+
         Document documento = new Document(PageSize.A5, 28, 28, 30, 30);
         try {
-            PdfWriter.getInstance(documento, new FileOutputStream("Factura_" + numero + ".pdf"));
+            PdfWriter.getInstance(documento, new FileOutputStream(archivoDestino));
             documento.open();
 
             Font fontTitulo = new Font(Font.HELVETICA, 16, Font.BOLD, new Color(138, 28, 24));
@@ -200,13 +216,15 @@ public class Factura implements Serializable {
             documento.add(pPie);
 
             documento.close();
+            return archivoDestino;
         } catch (Exception e) {
             e.printStackTrace();
+            return null;
         }
     }
 
-    public void generarPDF() {
-        generarPDF(null);
+    public File generarPDF() {
+        return generarPDF(null);
     }
 
     @Override
