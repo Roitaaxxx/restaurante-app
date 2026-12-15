@@ -1,7 +1,3 @@
-/**
- *
- * @author johan
- */
 package com.mycompany.restauranteapp.view.administrador;
 
 import com.mycompany.restauranteapp.model.ArchivoPersistencia;
@@ -23,6 +19,13 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.SVGPath;
 
+/**
+ * Vista administrativa para agendar, reprogramar, cancelar y eliminar reservas de mesas.
+ *
+ * <p>Intención: Proveer al Administrador control sobre la agenda de {@code Reserva},
+ * validando formatos horarios ISO ({@code HH:mm}), calculando métricas de reservas activas
+ * y programadas para la fecha actual, y permitiendo anular sin borrar el registro histórico.</p>
+ */
 public class ReservasView extends VBox {
 
     private final Restaurante restaurante;
@@ -297,6 +300,10 @@ public class ReservasView extends VBox {
         btnCancelarReserva.setManaged(!yaCancelada);
     }
 
+    /**
+     * Valida fecha, formato horario {@code LocalTime} (24h) y cantidad de comensales antes
+     * de registrar o reprogramar la reserva.
+     */
     private void guardarOActualizar() {
         LocalDate fecha = pickerFecha.getValue();
         String horaTxt = campoHora.getText().trim();
@@ -345,6 +352,10 @@ public class ReservasView extends VBox {
         limpiarCampos();
     }
 
+    /**
+     * Marca la reserva seleccionada como cancelada mediante el sufijo estándar del modelo
+     * conservando su trazabilidad en la tabla histórica.
+     */
     private void cancelarSeleccionada() {
         if (reservaSeleccionada != null) {
             reservaSeleccionada.cancelarReserva();
@@ -425,3 +436,6 @@ public class ReservasView extends VBox {
         alerta.showAndWait();
     }
 }
+
+
+

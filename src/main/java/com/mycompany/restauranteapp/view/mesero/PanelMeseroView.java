@@ -26,6 +26,14 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.SVGPath;
 
+/**
+ * Contenedor principal de navegación para el rol de Mesero ({@code BorderPane}).
+ *
+ * <p>Intención: Orquestar los 5 submódulos operativos del servicio en salón
+ * ({@code InicioMeseroView}, {@code MesasMeseroView}, {@code CrearPedidoView},
+ * {@code CuentaView} e {@code HistorialMeseroView}) mediante una barra lateral fija con
+ * iconos SVG, encabezado con miga de pan dinámica y persistencia automática al cerrar sesión.</p>
+ */
 public class PanelMeseroView extends BorderPane {
 
     private final Restaurante restaurante;
@@ -302,6 +310,9 @@ public class PanelMeseroView extends BorderPane {
         scrollContenido.setVvalue(0);
     }
 
+    /**
+     * Carga el tablero resumen inicial del mesero ({@code InicioMeseroView}).
+     */
     public void mostrarInicio() {
         seleccionarBotonLateral(btnMenuInicio, icoMenuInicio, "Inicio");
         ponerVista(new InicioMeseroView(
@@ -313,6 +324,9 @@ public class PanelMeseroView extends BorderPane {
         ));
     }
 
+    /**
+     * Carga la vista interactiva de tarjetas de mesas del salón ({@code MesasMeseroView}).
+     */
     public void mostrarMesas() {
         seleccionarBotonLateral(btnMenuMesas, icoMenuMesas, "Mis mesas");
         ponerVista(new MesasMeseroView(
@@ -323,16 +337,25 @@ public class PanelMeseroView extends BorderPane {
         ));
     }
 
+    /**
+     * Abre el formulario de toma/edición de pedido con una {@code Mesa} preseleccionada opcional.
+     */
     public void abrirPedidoParaMesa(Mesa mesaPreseleccionada) {
         seleccionarBotonLateral(btnMenuPedido, icoMenuPedido, "Pedido por mesa");
         ponerVista(new CrearPedidoView(restaurante, persistencia, mesaPreseleccionada));
     }
 
+    /**
+     * Abre la vista de liquidación y facturación PDF con un {@code PedidoMesa} preseleccionado opcional.
+     */
     public void abrirCuentaParaPedido(PedidoMesa pedidoPreseleccionado) {
         seleccionarBotonLateral(btnMenuCuentas, icoMenuCuentas, "Cuentas y factura");
         ponerVista(new CuentaView(restaurante, persistencia, pedidoPreseleccionado));
     }
 
+    /**
+     * Carga la tabla de historial de pedidos atendidos en salón ({@code HistorialMeseroView}).
+     */
     public void mostrarHistorial() {
         seleccionarBotonLateral(btnMenuHistorial, icoMenuHistorial, "Historial");
         ponerVista(new HistorialMeseroView(restaurante, persistencia));

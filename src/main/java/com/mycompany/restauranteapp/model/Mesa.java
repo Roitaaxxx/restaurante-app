@@ -1,21 +1,22 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.restauranteapp.model;
 
-import java.io.Serializable; 
+import java.io.Serializable;
 
 /**
+ * Entidad del dominio que modela una mesa física dentro del salón del restaurante.
  *
- * @author user LaMar
+ * <p>Intención: Encapsular el identificador numérico ({@code codigo}), el aforo máximo
+ * ({@code capacidad}) y el estado operativo ({@code EstadoMesa}), controlando las
+ * transiciones de disponibilidad entre {@code Libre}, {@code Ocupada} y {@code Facturando}
+ * mediante métodos de dominio explícitos.</p>
  */
 public class Mesa implements Serializable {
+
     private int codigo;
     private int capacidad;
     private EstadoMesa estado;
 
-    public Mesa() { //Constructor vacío o por defecto (para instanciar en el respectivo caso)
+    public Mesa() {
     }
 
     public Mesa(int codigo, int capacidad, EstadoMesa estado) {
@@ -47,37 +48,39 @@ public class Mesa implements Serializable {
     public void setEstado(EstadoMesa estado) {
         this.estado = estado;
     }
-    
-    
-    public void ocupar(){
+
+    /**
+     * Cambia el estado de la mesa a {@code Ocupada} al asignarle una comanda activa en salón.
+     */
+    public void ocupar() {
         this.estado = EstadoMesa.Ocupada;
     }
-    
-    
-    public void liberar(){ //Devolver al estado libre
+
+    /**
+     * Restaura el estado de la mesa a {@code Libre} una vez liquidada y cerrada su cuenta.
+     */
+    public void liberar() {
         this.estado = EstadoMesa.Libre;
     }
-    
-    
-    public boolean estaDisponible(){
-        if (this.estado == EstadoMesa.Libre){ //Si se ve que la mesa se encuentra libre, la mesa esta disponible
-            return true;
-        }
-        else{
-            return false; //Si se ve que la mesa esta ocupada o en proceso de facturacion, la mesa NO está disponible
-        }
+
+    /**
+     * Evalúa si la mesa puede recibir nuevos comensales ({@code true} únicamente cuando
+     * su estado es {@code EstadoMesa.Libre}).
+     */
+    public boolean estaDisponible() {
+        return this.estado == EstadoMesa.Libre;
     }
-    
-    
-    public void iniciarFacturacion(){ //Estado en el que se encuentra la mesa en el momento en el que la facturación tiene lugar
-        this.estado = EstadoMesa.Facturando; 
+
+    /**
+     * Marca la mesa en estado {@code Facturando} durante el proceso de liquidación de cuenta
+     * y emisión de comprobante PDF.
+     */
+    public void iniciarFacturacion() {
+        this.estado = EstadoMesa.Facturando;
     }
-    
-    
+
     @Override
-    public String toString(){
-        return "Mesa \nCodigo de la mesa "+codigo+ "\nCapacidad de la mesa"+ capacidad +"\nEstado de mesa"+ estado;
+    public String toString() {
+        return "Mesa #" + codigo + " | Capacidad: " + capacidad + " | Estado: " + estado;
     }
-   
-    
 }

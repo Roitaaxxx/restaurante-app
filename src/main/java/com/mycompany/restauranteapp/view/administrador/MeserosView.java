@@ -1,8 +1,3 @@
-
-/**
- *
- * @author johan
- */
 package com.mycompany.restauranteapp.view.administrador;
 
 import com.mycompany.restauranteapp.model.ArchivoPersistencia;
@@ -23,6 +18,13 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.SVGPath;
 
+/**
+ * Vista administrativa para el alta, edición y control de nómina del equipo de meseros.
+ *
+ * <p>Intención: Gestionar los perfiles de {@code Mesero} y sus credenciales de acceso
+ * ({@code Usuario} con {@code Rol.MESERO}), calcular la nómina mensual consolidada y
+ * despachar correos de bienvenida con credenciales iniciales de manera asíncrona.</p>
+ */
 public class MeserosView extends VBox {
 
     private final Restaurante restaurante;
@@ -299,6 +301,12 @@ public class MeserosView extends VBox {
         btnGuardar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
     }
 
+    /**
+     * Valida credenciales (longitud mínima de contraseña y unicidad de correo) y salario.
+     *
+     * <p>En registros nuevos, dispara {@code CorreoService.enviarBienvenidaMeseroAsync} en segundo
+     * plano para notificar sus credenciales sin congelar el hilo gráfico de JavaFX.</p>
+     */
     private void guardarOActualizar() {
         String nombre = campoNombre.getText().trim();
         String correo = campoCorreo.getText().trim();

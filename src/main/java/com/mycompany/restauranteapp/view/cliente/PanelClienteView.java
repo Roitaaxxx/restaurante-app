@@ -41,6 +41,14 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
 import javafx.util.StringConverter;
 
+/**
+ * Interfaz principal de autogestión para los clientes registrados de Antojados.
+ *
+ * <p>Intención: Proveer una experiencia visualmente homologada con los módulos de
+ * Administración y Mesero para explorar el catálogo por categorías, administrar un
+ * carrito temporal en memoria, formalizar pedidos a domicilio con direcciones
+ * asociadas a localidades, consultar historial y actualizar datos del perfil.</p>
+ */
 public class PanelClienteView extends BorderPane {
 
     private BorderPane areaContenido;
@@ -59,8 +67,15 @@ public class PanelClienteView extends BorderPane {
     private Runnable accionCerrarSesion;
 
     private Menu menu;
+
+    /**
+     * Colección temporal de ítems seleccionados durante la sesión del cliente.
+     * Solo se convierte en un PedidoDomicilio persistido cuando el usuario confirma
+     * explícitamente la orden con una dirección válida.
+     */
     private ArrayList<DetallePedido> carrito;
 
+    // Rutas vectoriales SVG para mantener nitidez independiente de la resolución de pantalla
     private static final String SVG_INICIO = "M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z";
     private static final String SVG_MENU = "M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z";
     private static final String SVG_CARRITO = "M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z";
@@ -95,6 +110,10 @@ public class PanelClienteView extends BorderPane {
         construirVista();
     }
 
+    /**
+     * Se conservan ambas clases CSS ("cliente-root" y "admin-root") para heredar
+     * la estructura del sidebar unificado sin perder los estilos propios de tarjetas del cliente.
+     */
     private void construirVista() {
         getStyleClass().addAll("cliente-root", "admin-root");
 
@@ -107,9 +126,10 @@ public class PanelClienteView extends BorderPane {
         mostrarInicio();
     }
 
-    // =========================================
-    // MENU LATERAL UNIFICADO
-    // =========================================
+    /**
+     * Construye el menú lateral izquierdo con identidad de marca, navegación activa,
+     * perfil del cliente autenticado y guardado preventivo al cerrar sesión.
+     */
     private VBox crearMenuLateral() {
         VBox menuLateral = new VBox(4);
         menuLateral.setPadding(new Insets(18, 14, 16, 14));
@@ -175,6 +195,7 @@ public class PanelClienteView extends BorderPane {
         botonCerrar.getStyleClass().add("admin-boton-cerrar");
         botonCerrar.setMaxWidth(Double.MAX_VALUE);
 
+        // Garantiza la persistencia en disco antes de regresar a la portada
         botonCerrar.setOnAction(e -> {
             if (persistencia != null && restaurante != null) {
                 persistencia.guardarDatos(restaurante);
@@ -283,9 +304,6 @@ public class PanelClienteView extends BorderPane {
         return contenedor;
     }
 
-    // =========================================
-    // NAVEGACIÓN
-    // =========================================
     private void mostrarSeccion(Button boton, SVGPath icono, String seccion) {
         seleccionarBoton(boton, icono, seccion);
 
@@ -326,9 +344,10 @@ public class PanelClienteView extends BorderPane {
         }
     }
 
-    // =========================================
-    // PANTALLA DE INICIO
-    // =========================================
+    /**
+     * Renderiza la vista inicial del cliente con saludo personalizado, banner promocional
+     * con mosaico fotográfico de productos reales y accesos directos por categoría.
+     */
     private void mostrarInicio() {
         VBox contenido = new VBox(22);
         contenido.getStyleClass().add("cliente-contenido");
@@ -345,7 +364,6 @@ public class PanelClienteView extends BorderPane {
         descripcion.getStyleClass().add("cliente-descripcion");
         descripcion.setWrapText(true);
 
-        // BANNER PRINCIPAL CON MOSAICO DE FOTOS Y CONTRASTE NÍTIDO
         StackPane banner = new StackPane();
         banner.setPrefHeight(165);
         banner.setMaxHeight(165);
@@ -388,6 +406,7 @@ public class PanelClienteView extends BorderPane {
             }
         }
 
+        // Velo degradado que garantiza contraste alto para las tipografías claras
         Region velo = new Region();
         velo.setStyle(
             "-fx-background-color: linear-gradient(to right, rgba(30, 12, 9, 0.90) 0%, rgba(58, 20, 16, 0.76) 55%, rgba(30, 12, 9, 0.58) 100%);"
@@ -455,7 +474,6 @@ public class PanelClienteView extends BorderPane {
 
         banner.getChildren().addAll(velo, contenidoBanner);
 
-        // CATEGORÍAS
         Label tituloCategorias = new Label("Explora nuestro menú");
         tituloCategorias.getStyleClass().add("cliente-subtitulo");
 
@@ -555,9 +573,10 @@ public class PanelClienteView extends BorderPane {
         return tarjeta;
     }
 
-    // =========================================
-    // PANTALLA DEL MENU
-    // =========================================
+    /**
+     * Despliega el catálogo interactivo con botones dinámicos de filtrado por categoría
+     * y tarjetas de producto conectadas al carrito de compras.
+     */
     private void mostrarMenu() {
         VBox contenido = new VBox(20);
         contenido.getStyleClass().add("cliente-contenido");
@@ -707,6 +726,10 @@ public class PanelClienteView extends BorderPane {
         return tarjeta;
     }
 
+    /**
+     * Agrega un producto al carrito agrupando cantidades si el identificador ya existe,
+     * evitando líneas duplicadas para el mismo artículo.
+     */
     private void agregarProductoAlCarrito(Producto producto) {
         for (DetallePedido detalle : carrito) {
             if (detalle.getProducto().getId() == producto.getId()) {
@@ -734,9 +757,10 @@ public class PanelClienteView extends BorderPane {
         return "🍽️";
     }
 
-    // =========================================
-    // CARRITO
-    // =========================================
+    /**
+     * Renderiza el carrito activo con controles de incremento/decremento de unidades
+     * y selector de direcciones asociadas al cliente para calcular el domicilio.
+     */
     private void mostrarCarrito() {
         VBox contenido = new VBox(20);
         contenido.getStyleClass().add("cliente-contenido");
@@ -878,9 +902,10 @@ public class PanelClienteView extends BorderPane {
         areaContenido.setCenter(desplazamiento);
     }
 
-    // =========================================
-    // MIS PEDIDOS
-    // =========================================
+    /**
+     * Filtra los pedidos registrados en Restaurante aplicando instanceof PedidoDomicilio
+     * para mostrar únicamente las órdenes pertenecientes al cliente autenticado.
+     */
     private void mostrarMisPedidos() {
         VBox contenido = new VBox(20);
         contenido.getStyleClass().add("cliente-contenido");
@@ -923,9 +948,6 @@ public class PanelClienteView extends BorderPane {
         areaContenido.setCenter(desplazamiento);
     }
 
-    // =========================================
-    // PERFIL DEL CLIENTE
-    // =========================================
     private void mostrarPerfil() {
         VBox contenido = new VBox(22);
         contenido.getStyleClass().add("cliente-contenido");
@@ -1033,6 +1055,10 @@ public class PanelClienteView extends BorderPane {
         areaContenido.setCenter(desplazamiento);
     }
 
+    /**
+     * Construye el desglose financiero de un PedidoDomicilio delegando el cálculo
+     * polimórfico de descuentos, IVA (19%), recargo por localidad y total a la entidad del modelo.
+     */
     private VBox crearTarjetaPedido(PedidoDomicilio pedido) {
         VBox tarjeta = new VBox(12);
         tarjeta.getStyleClass().add("cliente-tarjeta-pedido");
@@ -1106,6 +1132,11 @@ public class PanelClienteView extends BorderPane {
         return tarjeta;
     }
 
+    /**
+     * Valida las reglas de negocio antes de registrar un PedidoDomicilio:
+     * existencia de ítems, selección de dirección con localidad válida y disponibilidad
+     * vigente de cada producto, generando un consecutivo único y persistiendo en disco.
+     */
     private void confirmarPedido(Direccion direccionSeleccionada) {
         if (carrito.isEmpty()) {
             mostrarMensaje("Carrito vacío", "Agrega productos antes de confirmar.");
@@ -1138,6 +1169,7 @@ public class PanelClienteView extends BorderPane {
             return;
         }
 
+        // Calcula el siguiente código secuencial evitando colisiones con pedidos en salón o domicilio
         int codigo = 1;
         for (Pedido pedidoExistente : restaurante.getPedidos()) {
             if (pedidoExistente.getCodigo() >= codigo) {
@@ -1178,9 +1210,6 @@ public class PanelClienteView extends BorderPane {
         botonCarrito.setText("Mi carrito (" + cantidadTotal + ")");
     }
 
-    // =========================================
-    // ENCABEZADO SUPERIOR UNIFICADO
-    // =========================================
     private HBox crearEncabezado(String seccion) {
         Label lblRaiz = new Label("Panel de Cliente");
         lblRaiz.getStyleClass().add("admin-descripcion");

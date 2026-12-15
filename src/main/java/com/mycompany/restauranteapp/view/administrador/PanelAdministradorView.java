@@ -24,6 +24,14 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.SVGPath;
 
+/**
+ * Contenedor maestro (Shell SPA) del módulo de Administración.
+ *
+ * <p>Intención: Proveer la estructura de navegación fija del panel administrativo sobre
+ * un {@code BorderPane}: barra lateral izquierda con las 11 secciones operativas y botón
+ * de cierre de sesión, barra superior con miga de pan dinámica y fecha localizada, y un
+ * área central desplazable ({@code ScrollPane}) donde se inyectan las subvistas.</p>
+ */
 public class PanelAdministradorView extends BorderPane {
 
     private ScrollPane scrollContenido;
@@ -52,6 +60,10 @@ public class PanelAdministradorView extends BorderPane {
     private static final String SVG_SALIR = "M10 17l5-5-5-5v3H3v4h7v3zm9-14H12v2h7v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z";
     private static final String SVG_CAMPANA = "M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z";
 
+    /**
+     * Inicializa el panel administrativo cargando el estado del restaurante desde disco
+     * (o creando una instancia base si es el primer arranque) y mostrando el dashboard inicial.
+     */
     public PanelAdministradorView(Runnable accionCerrarSesion) {
         this.accionCerrarSesion = accionCerrarSesion;
 
@@ -162,6 +174,10 @@ public class PanelAdministradorView extends BorderPane {
         return caja;
     }
 
+    /**
+     * Registra un botón de navegación lateral gestionando el estado activo exclusivo
+     * (color de fondo, icono SVG y actualización de la miga de pan superior).
+     */
     private Button agregarBoton(VBox menu, String texto, String svgData, boolean inicialActivo, Runnable accion) {
         SVGPath icono = crearIconoSvg(svgData, 15, inicialActivo ? "#FFFFFF" : "#5A4B3F");
 
@@ -293,6 +309,10 @@ public class PanelAdministradorView extends BorderPane {
         return hoy.getDayOfMonth() + " de " + mes + ", " + hoy.getYear();
     }
 
+    /**
+     * Reemplaza el nodo activo en el contenedor central restableciendo el desplazamiento vertical
+     * al inicio de la vista.
+     */
     private void ponerVista(Node vista) {
         scrollContenido.setContent(vista);
         scrollContenido.setVvalue(0);
@@ -303,6 +323,7 @@ public class PanelAdministradorView extends BorderPane {
     }
 
     private void mostrarProductos() {
+        // Se reconstruye para reflejar cualquier categoría recién creada en CategoriasView
         vistaProductosCache = new ProductosView(restaurante, persistencia);
         ponerVista(vistaProductosCache);
     }

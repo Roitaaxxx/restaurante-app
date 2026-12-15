@@ -27,6 +27,14 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
+/**
+ * Vista de liquidación, gestión de propinas y facturación PDF para cuentas de mesa.
+ *
+ * <p>Intención: Permitir al mesero consultar el desglose de consumo de las mesas con
+ * cuenta abierta, aplicar propina (sugerida 10%, personalizada en pesos o sin propina),
+ * calcular descuentos del día e IVA (19%), cerrar la orden liberando la {@code Mesa} y
+ * generar/abrir automáticamente el comprobante oficial mediante {@code Factura}.</p>
+ */
 public class CuentaView extends VBox {
 
     private final Restaurante restaurante;
@@ -199,6 +207,10 @@ public class CuentaView extends VBox {
         comboMesasConCuenta.getItems().addAll(porMesa.values());
     }
 
+    /**
+     * Renderiza el detalle línea por línea del pedido y actualiza las etiquetas de subtotal,
+     * descuento promocional, base gravable con IVA (19%), propina y total final.
+     */
     private void calcularTotales(PedidoMesa pedido) {
         if (pedido == null) return;
 
@@ -228,6 +240,11 @@ public class CuentaView extends VBox {
         lblTotal.setText(String.format("Total a pagar: $%,.0f COP", total));
     }
 
+    /**
+     * Cierra todas las órdenes abiertas asociadas a la mesa, cambia el estado de la {@code Mesa}
+     * a libre, genera el archivo PDF de {@code Factura}, persiste los datos y abre el documento
+     * con el visor predeterminado del sistema operativo.
+     */
     private void cerrarCuentaYFacturar() {
         PedidoMesa seleccionado = comboMesasConCuenta.getValue();
         if (seleccionado == null) {

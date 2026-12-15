@@ -14,6 +14,15 @@ import jakarta.mail.internet.MimeMultipart;
 import java.util.Date;
 import java.util.Properties;
 
+/**
+ * Servicio de infraestructura encargado de las notificaciones transaccionales por correo electrónico.
+ *
+ * <p>Intención: Desacoplar el envío SMTP (Jakarta Mail sobre servidor STARTTLS de Gmail)
+ * de la interfaz gráfica JavaFX, ejecutando las transmisiones en hilos secundarios
+ * ({@code Thread}) para evitar bloqueos en el hilo de eventos de la UI ({@code JavaFX Application Thread})
+ * y enviando mensajes multiparte ({@code multipart/alternative}) con respaldo en texto plano
+ * y diseño HTML corporativo.</p>
+ */
 public class CorreoService {
 
     private static final String CORREO_REMITENTE = "antojados.restaurante25@gmail.com";
@@ -21,6 +30,13 @@ public class CorreoService {
 
     private static final String URL_BANNER = "https://i.postimg.cc/g2pptsRh/bienvenida-antojados.jpg";
 
+    /**
+     * Dispara de forma asíncrona el correo de bienvenida tras el registro exitoso de un cliente.
+     *
+     * <p>Justificación: Al ejecutarse en un hilo independiente no-demonio ({@code setDaemon(false)}),
+     * la ventana de JavaFX responde inmediatamente al usuario mientras la entrega SMTP concluye
+     * en segundo plano sin interrumpirse prematuramente.</p>
+     */
     public static void enviarBienvenidaAsync(String correoDestino, String nombreCliente) {
         Thread hiloEnvio = new Thread(() -> {
             try {
@@ -35,6 +51,10 @@ public class CorreoService {
         hiloEnvio.start();
     }
 
+    /**
+     * Dispara de forma asíncrona la notificación de alta operativa y entrega de credenciales
+     * temporales cuando el Administrador registra un nuevo mesero.
+     */
     public static void enviarBienvenidaMeseroAsync(String correoDestino, String nombreMesero, String contrasenaTemporal) {
         Thread hiloEnvio = new Thread(() -> {
             try {
@@ -49,6 +69,9 @@ public class CorreoService {
         hiloEnvio.start();
     }
 
+    /**
+     * Construye el cuerpo HTML corporativo y su alternativa en texto plano para nuevos clientes.
+     */
     private static void enviarBienvenidaCliente(String correoDestino, String nombreCliente) throws Exception {
         String asunto = "Registro exitoso en Antojados — " + nombreCliente;
 
@@ -120,6 +143,9 @@ public class CorreoService {
         enviarCorreoLimpio(correoDestino, asunto, textoPlano, html);
     }
 
+    /**
+     * Construye la plantilla HTML con las credenciales de acceso asignadas al personal de salón.
+     */
     private static void enviarBienvenidaMesero(String correoDestino, String nombreMesero, String contrasena) throws Exception {
         String asunto = "Habilitación de acceso en Antojados — " + nombreMesero;
 
@@ -194,6 +220,11 @@ public class CorreoService {
         enviarCorreoLimpio(correoDestino, asunto, textoPlano, html);
     }
 
+    /**
+     * Configura la sesión SMTP autenticada mediante STARTTLS (puerto 587) y ensambla un
+     * mensaje {@code multipart/alternative} con codificación UTF-8 para evitar bloqueo por spam
+     * y garantizar compatibilidad con clientes de correo que no renderizan HTML.
+     */
     private static void enviarCorreoLimpio(String correoDestino, String asunto, String textoPlano, String html) throws Exception {
         Properties props = new Properties();
         props.put("mail.smtp.auth", "true");

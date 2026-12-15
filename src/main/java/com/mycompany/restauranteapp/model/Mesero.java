@@ -1,27 +1,35 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.restauranteapp.model;
 
-import java.io.Serializable; 
+import java.io.Serializable;
 
 /**
+ * Entidad del dominio que representa a un empleado de atención en salón.
  *
- * @author LaMar
+ * <p>Intención: Encapsular los datos laborales y remunerativos del mesero (salario base
+ * y acumulado de propinas voluntarias) junto con su asociación a {@code Usuario},
+ * permitiendo gestionar su nómina operativa y controlar su acceso al sistema.</p>
  */
 public class Mesero implements Serializable {
+
     private static final long serialVersionUID = 1L;
     private int id;
     private String nombre;
     private double salario;
+
+    /**
+     * Acumulador de propinas voluntarias recaudadas en los pedidos de salón atendidos.
+     */
     private double propinas;
+
+    /**
+     * Cuenta de acceso asociada al mesero, generada por el Administrador y notificada por correo.
+     */
     private Usuario usuario;
 
-    public Mesero() { //Constructor vacío/por defecto para posible necesaria carga de datos despues
+    public Mesero() {
     }
 
-    public Mesero(int id, String nombre, double salario, Usuario usuario) { //Constructor con parametros
+    public Mesero(int id, String nombre, double salario, Usuario usuario) {
         this.id = id;
         this.nombre = nombre;
         this.salario = salario;
@@ -59,26 +67,30 @@ public class Mesero implements Serializable {
     public void setUsuario(Usuario usuario) {
         this.usuario = usuario;
     }
-    
-    
-    public void agregarPropina(double valor){
-        propinas += valor; //Se le agrega al valor de lo que gana, la propina
+
+    /**
+     * Incrementa el saldo acumulado de propinas del mesero al cerrar cuentas con servicio voluntario.
+     */
+    public void agregarPropina(double valor) {
+        propinas += valor;
     }
-    
-    
-    public void actualizarSalarario(double nuevoSalario){
+
+    /**
+     * Modifica la asignación salarial base del empleado desde el módulo de Administración.
+     */
+    public void actualizarSalarario(double nuevoSalario) {
         salario = nuevoSalario;
     }
-    
-    
-    public double calcularSueldoTotal(){
+
+    /**
+     * Calcula la remuneración total consolidada sumando el salario base más las propinas acumuladas.
+     */
+    public double calcularSueldoTotal() {
         return salario + propinas;
     }
-    
-    
+
     @Override
-    public String toString(){
-        return "Mesero ID: "+ id + "\nNombre: "+ nombre + "\nSalario: "+ salario + "\nUsuario: "+ usuario;
+    public String toString() {
+        return "Mesero ID: " + id + " | Nombre: " + nombre + " | Salario: $" + salario;
     }
-    
 }

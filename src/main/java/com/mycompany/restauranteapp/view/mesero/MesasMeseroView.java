@@ -19,6 +19,14 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+/**
+ * Vista interactiva de tarjetas del salón para el seguimiento en tiempo real de las mesas.
+ *
+ * <p>Intención: Renderizar una cuadrícula adaptable ({@code FlowPane}) donde cada tarjeta
+ * refleja visualmente el estado de una {@code Mesa} ({@code Libre}, {@code Ocupada} o
+ * {@code Facturando}), su cuenta activa y consumo acumulado, ofreciendo acciones directas
+ * para abrir/editar pedidos o transicionar al módulo de facturación.</p>
+ */
 public class MesasMeseroView extends VBox {
 
     private final Restaurante restaurante;
@@ -71,6 +79,9 @@ public class MesasMeseroView extends VBox {
         getChildren().add(barra);
     }
 
+    /**
+     * Localiza el {@code PedidoMesa} vigente (no cerrado) vinculado a la mesa consultada.
+     */
     private PedidoMesa buscarPedidoAbierto(Mesa mesa) {
         if (mesa == null || restaurante == null || restaurante.getPedidos() == null) return null;
         for (Pedido p : restaurante.getPedidos()) {
@@ -84,6 +95,10 @@ public class MesasMeseroView extends VBox {
         return null;
     }
 
+    /**
+     * Reconstruye las tarjetas de cada {@code Mesa} aplicando códigos de color por estado
+     * y configurando los botones de flujo operativo correspondientes.
+     */
     private void cargarMesas() {
         contenedorMesas.getChildren().clear();
 

@@ -1,8 +1,3 @@
-
-/**
- *
- * @author johan
- */
 package com.mycompany.restauranteapp.view.administrador;
 
 import com.mycompany.restauranteapp.model.ArchivoPersistencia;
@@ -22,6 +17,13 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
 
+/**
+ * Vista administrativa para el CRUD completo de las categorías gastronómicas de la carta.
+ *
+ * <p>Intención: Permitir al Administrador crear, editar y eliminar secciones del {@code Menu}
+ * sincronizando en tiempo real el formulario lateral, la tabla interactiva ({@code TableView}),
+ * los indicadores clave (KPIs) superiores y la persistencia binaria en disco.</p>
+ */
 public class CategoriasView extends VBox {
 
     private final Restaurante restaurante;
@@ -56,6 +58,7 @@ public class CategoriasView extends VBox {
 
         construirCabeceraYMetricas();
 
+        // Distribución responsiva 36% formulario / 64% tabla mediante GridPane porcentual
         GridPane cuerpo = new GridPane();
         cuerpo.setHgap(16);
         cuerpo.setMinWidth(0);
@@ -129,6 +132,10 @@ public class CategoriasView extends VBox {
         return tarjeta;
     }
 
+    /**
+     * Construye el formulario dual (alta/edición) conectando el campo de nombre con
+     * {@code SelectorImagen} para sugerir recursos gráficos acordes a lo que digita el usuario.
+     */
     private VBox construirPanelFormulario() {
         VBox tarjeta = new VBox(12);
         tarjeta.setPadding(new Insets(16, 18, 18, 18));
@@ -172,6 +179,10 @@ public class CategoriasView extends VBox {
         return tarjeta;
     }
 
+    /**
+     * Construye la tabla de categorías con renderizado personalizado de miniaturas redondeadas
+     * (y avatar con inicial de respaldo si no hay imagen), contador de platos y botones SVG de acción.
+     */
     private VBox construirPanelTabla() {
         VBox tarjeta = new VBox(12);
         tarjeta.setPadding(new Insets(16, 18, 18, 18));
@@ -299,6 +310,10 @@ public class CategoriasView extends VBox {
         return tarjeta;
     }
 
+    /**
+     * Carga los datos de la fila seleccionada en el formulario y cambia su estado visual
+     * a modo edición (botón dorado).
+     */
     private void seleccionarCategoria(Categoria sel) {
         categoriaSeleccionada = sel;
         campoNombre.setText(sel.getNombre());
@@ -310,6 +325,10 @@ public class CategoriasView extends VBox {
         btnGuardar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
     }
 
+    /**
+     * Ejecuta la creación o actualización validando campos obligatorios y unicidad del nombre
+     * en el {@code Menu} antes de persistir en disco.
+     */
     private void guardarOActualizar() {
         String nombre = campoNombre.getText().trim();
         String desc = campoDescripcion.getText().trim();
@@ -414,4 +433,3 @@ public class CategoriasView extends VBox {
         alerta.showAndWait();
     }
 }
-

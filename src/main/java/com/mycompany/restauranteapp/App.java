@@ -32,20 +32,45 @@ import com.mycompany.restauranteapp.service.CorreoService;
 import java.io.InputStream;
 import java.util.ArrayList;
 
+/**
+ * Controlador principal y punto de entrada de la aplicación JavaFX Restaurante Antojados.
+ *
+ * <p>Intención: Orquestar el ciclo de vida de la ventana ({@code Stage}), inicializar los
+ * recursos tipográficos y estilos CSS globales, coordinar la navegación desacoplada entre
+ * las vistas de cada rol (Portada, Administrador, Mesero y Cliente) y garantizar que la
+ * autenticación y la persistencia binaria ({@code datos_restaurante.dat}) permanezcan
+ * sincronizadas en cada transición.</p>
+ */
 public class App extends Application {
 
     private Stage escenario;
+
+    /**
+     * Gestor central de credenciales y roles en memoria. Se sincroniza contra el
+     * archivo serializado antes de cada validación o registro para reflejar cambios
+     * hechos desde el módulo de Administración (ej. creación o desactivación de meseros).
+     */
     private final Autenticacion autenticacion = new Autenticacion();
+
+    /**
+     * Manejador único de lectura/escritura sobre el archivo binario por defecto,
+     * evitando múltiples instancias concurrentes apuntando al mismo recurso en disco.
+     */
     private final ArchivoPersistencia persistencia = new ArchivoPersistencia(ArchivoPersistencia.RUTA_POR_DEFECTO);
 
+    /**
+     * Configura la ventana principal adaptándose dinámicamente a la resolución del monitor
+     * del usuario y registra un listener sobre {@code maximizedProperty} para restaurar
+     * dimensiones proporcionales centradas cuando se desmaximiza la ventana.
+     */
     @Override
     public void start(Stage escenario) {
         this.escenario = escenario;
 
-        // Cargar las 4 fuentes reales del paquete com.mycompany.restauranteapp.fonts
+        // Las fuentes deben cargarse antes de construir la escena para que CSS las reconozca
         cargarFuentesPersonalizadas();
 
-        // Sincronizar clientes y meseros guardados en datos_restaurante.dat
+        // Recupera en memoria los clientes y meseros persistidos en ejecuciones previas
         sincronizarUsuariosGuardados();
 
         Rectangle2D limitesPantalla = Screen.getPrimary().getVisualBounds();
@@ -73,6 +98,10 @@ public class App extends Application {
         });
     }
 
+    /**
+     * Registra en el motor gráfico de JavaFX las tipografías embebidas en resources
+     * para mantener la identidad visual de la marca sin depender de fuentes instaladas en el SO.
+     */
     private void cargarFuentesPersonalizadas() {
         String[] archivosFuentes = {
             "/com/mycompany/restauranteapp/fonts/Crazy Blocks.otf",
@@ -97,6 +126,10 @@ public class App extends Application {
         }
     }
 
+    /**
+     * Recupera el grafo completo de objetos del restaurante desde disco o inicializa
+     * una instancia base con datos semilla si es la primera ejecución del sistema.
+     */
     private Restaurante obtenerOCrearRestaurante() {
         Restaurante r = persistencia.existeArchivo() ? persistencia.cargarDatos() : null;
         if (r == null) {
@@ -106,6 +139,10 @@ public class App extends Application {
         return r;
     }
 
+    /**
+     * Actualiza la tabla interna de usuarios de {@code Autenticacion} con los registros
+     * almacenados en {@code Restaurante}, manteniendo consistencia entre el modelo y el login.
+     */
     private void sincronizarUsuariosGuardados() {
         if (persistencia.existeArchivo()) {
             Restaurante r = persistencia.cargarDatos();
@@ -115,6 +152,12 @@ public class App extends Application {
         }
     }
 
+    /**
+     * Reemplaza el nodo raíz ({@code setRoot}) de la escena existente en lugar de instanciar
+     * una {@code Scene} nueva en cada navegación.
+     * Justificación: Preserva el estado maximizado de la ventana, evita parpadeos visuales y
+     * mantiene cargadas las hojas de estilo CSS sin duplicar recursos en memoria.
+     */
     private void cambiarEscena(Parent raiz) {
         if (escenario.getScene() == null) {
             Rectangle2D limites = Screen.getPrimary().getVisualBounds();
@@ -148,7 +191,6 @@ public class App extends Application {
     }
 
     private void mostrarRegistro() {
-
         Restaurante restaurante = obtenerOCrearRestaurante();
 
         RegistroView registro = new RegistroView(
@@ -162,6 +204,13 @@ public class App extends Application {
         cambiarEscena(registro);
     }
 
+    /**
+     * Ejecuta el alta transaccional de un nuevo cliente:
+     * 1) Valida unicidad del correo electrónico.
+     * 2) Genera un ID autoincremental seguro y crea la entidad Cliente con su primera Dirección.
+     * 3) Persiste en {@code datos_restaurante.dat} y dispara el correo de bienvenida de forma
+     *    asíncrona ({@code enviarBienvenidaAsync}) para no congelar el hilo gráfico de JavaFX.
+     */
     private void registrarCliente(
         String nombre,
         String telefono,
@@ -209,6 +258,11 @@ public class App extends Application {
         mostrarLogin();
     }
 
+    /**
+     * Valida en dos etapas el acceso al sistema: primero verifica credenciales y estado
+     * activo de la cuenta, y segundo comprueba que el rol del usuario coincida con el
+     * perfil seleccionado en la interfaz para evitar escalamiento o acceso cruzado entre módulos.
+     */
     private void iniciarSesion(
             LoginView.Perfil perfilSeleccionado,
             String correo,
@@ -253,6 +307,9 @@ public class App extends Application {
         abrirAplicacion(usuario);
     }
 
+    /**
+     * Enruta al usuario autenticado hacia el módulo correspondiente según su {@code Rol}.
+     */
     private void abrirAplicacion(Usuario usuario) {
         switch (usuario.getRol()) {
             case ADMINISTRADOR:
@@ -278,15 +335,20 @@ public class App extends Application {
     }
 
     private void mostrarPanelMesero() {
-    Restaurante restauranteGuardado = obtenerOCrearRestaurante();
-    PanelMeseroView panel = new PanelMeseroView(
+        Restaurante restauranteGuardado = obtenerOCrearRestaurante();
+        PanelMeseroView panel = new PanelMeseroView(
             restauranteGuardado,
             persistencia,
             () -> mostrarPortada()
-    );
-    cambiarEscena(panel);
+        );
+        cambiarEscena(panel);
     }
 
+    /**
+     * Resuelve la entidad de dominio {@code Cliente} asociada al {@code Usuario} autenticado
+     * antes de construir {@code PanelClienteView}, garantizando que el perfil, direcciones
+     * e historial de pedidos correspondan exactamente al cliente en sesión.
+     */
     private void mostrarPanelCliente(Usuario usuario) {
         Restaurante restauranteGuardado = obtenerOCrearRestaurante();
         Menu menuActual = restauranteGuardado.getMenu();
@@ -312,6 +374,12 @@ public class App extends Application {
         cambiarEscena(panel);
     }
 
+    /**
+     * Carga en cascada todas las hojas de estilo CSS de la aplicación.
+     * Justificación: Se registran todos los CSS en la escena raíz para que cualquier cambio
+     * dinámico de vista ({@code setRoot}) conserve inmediatamente las reglas visuales sin
+     * flashes de contenido sin estilo, validando tempranamente la existencia de cada archivo.
+     */
     private void cargarEstilos(Scene escena) {
         var estiloGlobal = App.class.getResource("global.css");
         var estiloInicio = App.class.getResource("inicio.css");

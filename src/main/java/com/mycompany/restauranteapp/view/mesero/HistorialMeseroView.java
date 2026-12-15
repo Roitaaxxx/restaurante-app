@@ -23,6 +23,14 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+/**
+ * Vista de consulta histórica de comandas atendidas en salón ({@code PedidoMesa}).
+ *
+ * <p>Intención: Mostrar al mesero el registro completo de órdenes de mesa con filtrado
+ * por estado ({@code Todos los pedidos}, {@code Solo Cerrados}, {@code Solo Abiertos}),
+ * resumiendo en cada fila los productos consumidos, la fecha formateada y el total calculado
+ * con descuentos vigentes.</p>
+ */
 public class HistorialMeseroView extends VBox {
 
     private final Restaurante restaurante;
@@ -130,6 +138,10 @@ public class HistorialMeseroView extends VBox {
         getChildren().addAll(barraSuperior, tarjetaTabla);
     }
 
+    /**
+     * Filtra los pedidos de tipo {@code PedidoMesa} del restaurante según el criterio
+     * seleccionado en el desplegable y actualiza las filas de la tabla.
+     */
     private void cargarHistorial() {
         ObservableList<PedidoMesa> lista = FXCollections.observableArrayList();
         String filtro = comboFiltro.getValue();

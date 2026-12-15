@@ -12,7 +12,12 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 
 /**
- * @author johan
+ * Gestor de persistencia binaria mediante serialización de objetos en Java.
+ *
+ * <p>Intención: Asegurar que el grafo completo de objetos del dominio (contenido en la
+ * instancia raíz {@code Restaurante}) se guarde y recupere de forma íntegra entre sesiones
+ * sin depender de un motor de base de datos externo, incorporando escritura atómica y
+ * respaldo automático para evitar pérdida de datos ante fallos de E/S.</p>
  */
 public class ArchivoPersistencia {
 
@@ -27,6 +32,14 @@ public class ArchivoPersistencia {
         this.rutaDatos = (rutaDatos == null || rutaDatos.isBlank()) ? RUTA_POR_DEFECTO : rutaDatos;
     }
 
+    /**
+     * Serializa el estado completo de {@code Restaurante} siguiendo un protocolo seguro en 3 fases
+     * (escritura temporal {@code .tmp}, copia de respaldo {@code .bak} y reemplazo atómico).
+     *
+     * <p>Justificación: Escribir directamente sobre el archivo principal puede dejarlo truncado
+     * o corrupto si ocurre un cierre abrupto durante la serialización; el archivo temporal y el
+     * respaldo garantizan recuperación ante fallos.</p>
+     */
     public void guardarDatos(Restaurante r) {
         if (r == null) return;
 
@@ -60,6 +73,10 @@ public class ArchivoPersistencia {
         }
     }
 
+    /**
+     * Recupera el objeto {@code Restaurante} desde el archivo principal y, en caso de daño
+     * o ausencia del mismo, recurre automáticamente a la copia de seguridad {@code .bak}.
+     */
     public Restaurante cargarDatos() {
         Path principal = Paths.get(rutaDatos).toAbsolutePath();
         Restaurante r = intentarLeer(principal);
@@ -77,6 +94,10 @@ public class ArchivoPersistencia {
         return null;
     }
 
+    /**
+     * Deserializa un flujo binario hacia una instancia de {@code Restaurante}, encapsulando
+     * excepciones de lectura o incompatibilidad de versiones serializadas ({@code ClassNotFoundException}).
+     */
     private Restaurante intentarLeer(Path archivoPath) {
         if (archivoPath == null || !Files.exists(archivoPath)) {
             return null;
@@ -92,6 +113,9 @@ public class ArchivoPersistencia {
         }
     }
 
+    /**
+     * Comprueba si existe al menos una fuente válida de persistencia (principal o respaldo).
+     */
     public boolean existeArchivo() {
         File archivo = new File(rutaDatos);
         File respaldo = new File(rutaDatos + ".bak");

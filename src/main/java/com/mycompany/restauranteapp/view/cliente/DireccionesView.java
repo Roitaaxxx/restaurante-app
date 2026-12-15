@@ -1,13 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.restauranteapp.view.cliente;
-
-/**
- *
- * @author roita
- */
 
 import com.mycompany.restauranteapp.model.Cliente;
 import com.mycompany.restauranteapp.model.Direccion;
@@ -32,6 +23,14 @@ import javafx.scene.layout.VBox;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.util.StringConverter;
 
+/**
+ * Vista de cliente para gestionar sus direcciones de entrega registradas.
+ *
+ * <p>Intención: Permitir al {@code Cliente} autenticado asociar nuevas ubicaciones
+ * ({@code Direccion}) vinculadas a una {@code Localidad} configurada en el restaurante,
+ * visualizar su listado en una tabla reactiva y eliminar direcciones obsoletas,
+ * sincronizando cada cambio con {@code ArchivoPersistencia}.</p>
+ */
 public class DireccionesView extends VBox {
 
     private Cliente cliente;
@@ -181,6 +180,10 @@ public class DireccionesView extends VBox {
         );
     }
 
+    /**
+     * Valida la descripción y localidad seleccionadas, calcula un identificador secuencial
+     * único dentro de las direcciones del cliente y persiste la nueva {@code Direccion}.
+     */
     private void agregarDireccion() {
 
         String descripcion = campoDescripcion.getText().trim();
@@ -223,6 +226,10 @@ public class DireccionesView extends VBox {
         mostrarMensaje("La dirección se registró correctamente.");
     }
 
+    /**
+     * Remueve la dirección seleccionada tanto del perfil del {@code Cliente} como de la
+     * lista observable de la tabla y guarda el estado actualizado en disco.
+     */
     private void eliminarDireccion() {
 
         Direccion seleccionada =
@@ -254,4 +261,3 @@ public class DireccionesView extends VBox {
         alerta.showAndWait();
     }
 }
-

@@ -1,8 +1,3 @@
-
-/**
- *
- * @author johan
- */
 package com.mycompany.restauranteapp.view.administrador;
 
 import com.mycompany.restauranteapp.model.ArchivoPersistencia;
@@ -26,6 +21,13 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.SVGPath;
 import javafx.util.StringConverter;
 
+/**
+ * Vista administrativa para configurar y auditar las políticas promocionales del restaurante.
+ *
+ * <p>Intención: Permitir al Administrador definir reglas de descuento vinculadas a un
+ * {@code DayOfWeek} y a una {@code Categoria} específica del menú, garantizando unicidad
+ * por combinación día/categoría y persistiendo la configuración en {@code GestionDescuento}.</p>
+ */
 public class DescuentosView extends VBox {
 
     private final Restaurante restaurante;
@@ -147,6 +149,11 @@ public class DescuentosView extends VBox {
         return tarjeta;
     }
 
+    /**
+     * Construye el formulario de reglas promocionales empleando {@code StringConverter}
+     * localizado al español ({@code Locale("es", "CO")}) para presentar los valores de
+     * {@code DayOfWeek} y las entidades {@code Categoria} de forma legible al administrador.
+     */
     private VBox construirPanelFormulario() {
         VBox tarjeta = new VBox(11);
         tarjeta.setPadding(new Insets(16, 18, 18, 18));
@@ -352,6 +359,10 @@ public class DescuentosView extends VBox {
         btnGuardar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
     }
 
+    /**
+     * Valida rango numérico del porcentaje (1..100) y evita conflictos de reglas duplicadas
+     * para un mismo par ({@code dia}, {@code categoria}) antes de guardar en persistencia.
+     */
     private void guardarOActualizar() {
         String nombre = campoNombre.getText().trim();
         DayOfWeek dia = comboDia.getValue();

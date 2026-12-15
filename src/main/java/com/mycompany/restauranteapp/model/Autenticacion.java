@@ -2,14 +2,24 @@ package com.mycompany.restauranteapp.model;
 
 import java.util.ArrayList;
 
+/**
+ * Servicio de dominio encargado de la gestión de credenciales, registro y control de acceso.
+ *
+ * <p>Intención: Centralizar la validación de identidad y autorización por {@code Rol}
+ * ({@code ADMINISTRADOR}, {@code MESERO}, {@code CLIENTE}), manteniendo sincronizadas
+ * las cuentas persistidas en {@code Restaurante} con el proceso de inicio de sesión.</p>
+ */
 public class Autenticacion {
 
     private final ArrayList<Usuario> usuarios;
 
+    /**
+     * Inicializa el repositorio de credenciales con una cuenta maestra de Administrador
+     * por defecto para garantizar el primer acceso administrativo al sistema.
+     */
     public Autenticacion() {
         this.usuarios = new ArrayList<>();
 
-        // Crear administrador inicial
         Usuario administrador = new Usuario(
             1,
             "admin@antojados.com",
@@ -21,8 +31,14 @@ public class Autenticacion {
         usuarios.add(administrador);
     }
 
+    /**
+     * Reconstruye la lista de usuarios activos a partir del estado persistido en {@code Restaurante}.
+     *
+     * <p>Justificación: Conserva al administrador base y recarga los clientes y meseros
+     * guardados en disco evitando registros duplicados cuando se crean o desactivan cuentas
+     * desde el panel administrativo durante la ejecución.</p>
+     */
     public void sincronizarDesdeRestaurante(Restaurante restaurante) {
-        // Conservar solo el administrador inicial y reconstruir desde el archivo
         usuarios.removeIf(u -> u.getRol() != Rol.ADMINISTRADOR);
 
         if (restaurante == null) {
@@ -46,8 +62,11 @@ public class Autenticacion {
         }
     }
 
+    /**
+     * Registra una nueva cuenta con rol {@code CLIENTE} garantizando la unicidad del correo
+     * electrónico en todo el sistema antes de instanciar el usuario.
+     */
     public Usuario registrarCliente(String correo, String contrasena) {
-
         if (buscarUsuario(correo) != null) {
             return null;
         }
@@ -63,18 +82,21 @@ public class Autenticacion {
         );
 
         usuarios.add(nuevoCliente);
-
         return nuevoCliente;
     }
 
+    /**
+     * Verifica la existencia del correo, el estado habilitado de la cuenta ({@code isActivo()})
+     * y la coincidencia exacta de contraseña antes de conceder acceso.
+     */
     public Usuario validarCredenciales(String correo, String contrasena) {
-
         Usuario usuario = buscarUsuario(correo);
 
         if (usuario == null) {
             return null;
         }
 
+        // Bloquea el acceso a cuentas deshabilitadas por el administrador sin borrar su historial
         if (!usuario.isActivo()) {
             return null;
         }
@@ -86,17 +108,17 @@ public class Autenticacion {
         return null;
     }
 
+    /**
+     * Realiza búsqueda insensible a mayúsculas/minúsculas ({@code equalsIgnoreCase}) por correo
+     * electrónico para evitar duplicidad de cuentas por variaciones tipográficas.
+     */
     public Usuario buscarUsuario(String correo) {
-
         if (correo == null || correo.isEmpty()) {
             return null;
         }
 
         for (Usuario user : usuarios) {
-
-            if (user.getCorreo() != null &&
-                user.getCorreo().equalsIgnoreCase(correo)) {
-
+            if (user.getCorreo() != null && user.getCorreo().equalsIgnoreCase(correo)) {
                 return user;
             }
         }
@@ -104,8 +126,11 @@ public class Autenticacion {
         return null;
     }
 
+    /**
+     * Comprueba que un usuario autenticado y activo posea el privilegio {@code Rol} requerido
+     * para operar sobre un módulo específico.
+     */
     public boolean verificarPermiso(Usuario usuario, Rol rol) {
-
         if (usuario == null || rol == null) {
             return false;
         }

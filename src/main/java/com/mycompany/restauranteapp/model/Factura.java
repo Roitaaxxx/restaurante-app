@@ -19,6 +19,14 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * Entidad encargada de la emisión de comprobantes comerciales en texto y formato PDF.
+ *
+ * <p>Intención: Transformar cualquier instancia concreta de {@code Pedido} ({@code PedidoMesa}
+ * o {@code PedidoDomicilio}) en un documento fiscal formal mediante OpenPDF, aprovechando el
+ * polimorfismo del modelo para desglosar subtotales, promociones vigentes, IVA del 19% y
+ * cargos adicionales (propina o tarifa de domicilio).</p>
+ */
 public class Factura implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -44,6 +52,10 @@ public class Factura implements Serializable {
         return pedido;
     }
 
+    /**
+     * Resuelve de forma multiplataforma la ruta {@code Downloads/Facturas_Antojados} del usuario
+     * y crea el directorio si aún no existe, evitando rutas absolutas rígidas dependientes de un equipo.
+     */
     public static File obtenerCarpetaFacturas() {
         Path carpeta = Paths.get(System.getProperty("user.home"), "Downloads", "Facturas_Antojados");
         try {
@@ -54,7 +66,11 @@ public class Factura implements Serializable {
     }
 
     /**
-     * Genera el detalle completo en formato tirilla de factura alineada.
+     * Construye una representación tabular en texto plano (estilo tirilla POS) del comprobante.
+     *
+     * <p>Justificación: Permite previsualizar el desglose exacto de la cuenta en interfaz o
+     * consola sin depender de un visor PDF externo, deduciendo los cargos extra (propina o
+     * domicilio) mediante la diferencia polimórfica entre {@code calcularTotal()} y la base gravable.</p>
      */
     public String generarComprobanteTexto(GestionDescuento gestion) {
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -87,6 +103,7 @@ public class Factura implements Serializable {
                 sb.append(String.format("     (V. Unit: $%,.0f)\n", det.getPrecioUnitario()));
             }
 
+            // Liquidación financiera: descuento -> base gravable -> IVA 19% -> cargos específicos de subclase
             double subtotal = pedido.calcularSubtotal();
             double descuento = (gestion != null) ? pedido.calcularDescuento(gestion) : 0.0;
             double baseGravable = Math.max(0, subtotal - descuento);
@@ -116,7 +133,11 @@ public class Factura implements Serializable {
     }
 
     /**
-     * Genera el PDF en Descargas/Facturas_Antojados y devuelve el archivo creado.
+     * Genera y exporta el documento PDF oficial en formato media carta ({@code PageSize.A5})
+     * aplicando la paleta corporativa borgoña/verde de Antojados.
+     *
+     * <p>Justificación: Emplea {@code PdfPTable} con anchos relativos proporcionales para
+     * garantizar alineación contable de cantidades, valores unitarios y subtotales.</p>
      */
     public File generarPDF(GestionDescuento gestion) {
         File carpeta = obtenerCarpetaFacturas();

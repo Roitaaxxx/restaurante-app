@@ -1,63 +1,64 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.restauranteapp.model;
 
 import java.io.Serializable;
 
 /**
+ * Subclase concreta de {@code Pedido} especializada en el consumo presencial en salón.
  *
- * @author johan
+ * <p>Intención: Asociar la orden con una {@code Mesa} física y el {@code Mesero}
+ * responsable de su atención, especializando el cálculo total para gestionar el
+ * servicio voluntario (propina porcentual o monto fijo) durante el cierre de cuenta.</p>
  */
-public class PedidoMesa extends Pedido implements Serializable
-{
-    //Atributos
+public class PedidoMesa extends Pedido implements Serializable {
+
     private Mesa mesa;
     private double propina;
     private Mesero mesero;
-    
-    //Constructor
-    public PedidoMesa(int codigo, EstadoPedido estado, Mesa mesa, Mesero mesero) 
-    {
+
+    public PedidoMesa(int codigo, EstadoPedido estado, Mesa mesa, Mesero mesero) {
         super(codigo, estado);
         this.mesa = mesa;
         this.mesero = mesero;
         this.propina = 0.0;
     }
-    
-    //Método #1 (SELECCIONAR PROPINA)
-    public void seleccionarPropina(double porcentaje) 
-    {
+
+    /**
+     * Calcula y asigna la propina voluntaria aplicando un porcentaje sobre el subtotal consumido.
+     */
+    public void seleccionarPropina(double porcentaje) {
         this.propina = calcularSubtotal() * (porcentaje / 100.0);
     }
-    
-    //Método #2 (ESTABLECER PROPINA)
-    public void establecerPropina(double valor) 
-    {
+
+    /**
+     * Permite fijar manualmente un valor monetario de propina validando que no sea negativo.
+     */
+    public void establecerPropina(double valor) {
         if (valor >= 0) {
             this.propina = valor;
         }
     }
-    
-    //Método #3 (QUITAR PROPINA)
-    public void quitarPropina() 
-    {
+
+    /**
+     * Restablece la propina a cero cuando el comensal decide no incluir servicio voluntario.
+     */
+    public void quitarPropina() {
         this.propina = 0.0;
     }
-    
-    //Método Abstracto 
+
+    /**
+     * Implementación polimórfica del cálculo total para salón:
+     * deduce promociones vigentes, calcula el IVA del 19% sobre la base imponible y
+     * adiciona la propina voluntaria configurada al final de la cuenta.
+     */
     @Override
-    public double calcularTotal(GestionDescuento gestion) 
-    {
+    public double calcularTotal(GestionDescuento gestion) {
         double subtotal = calcularSubtotal();
         double descuento = (gestion != null) ? calcularDescuento(gestion) : 0.0;
         double baseImponible = subtotal - descuento;
         double iva = baseImponible * IMPUESTO_IVA;
         return baseImponible + iva + propina;
     }
-    
-    //Getters and Setters
+
     public Mesa getMesa() {
         return mesa;
     }

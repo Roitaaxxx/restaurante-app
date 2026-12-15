@@ -19,8 +19,19 @@ import javafx.scene.shape.Rectangle;
 
 import java.io.InputStream;
 
+/**
+ * Pantalla de inicio de sesión con selección de perfil ({@code Administrador}, {@code Mesero} o {@code Cliente}).
+ *
+ * <p>Intención: Proveer una interfaz de autenticación con fondo responsivo (escalado tipo
+ * <i>cover</i>), validación sintáctica básica de credenciales (presencia de campos y formato
+ * de correo electrónico) y delegación del evento de autenticación al controlador principal
+ * mediante la interfaz funcional {@link LoginHandler}.</p>
+ */
 public class LoginView extends StackPane {
 
+    /**
+     * Roles disponibles en el selector de perfil de acceso.
+     */
     public enum Perfil {
         ADMINISTRADOR("Administrador"),
         MESERO("Mesero"),
@@ -37,6 +48,9 @@ public class LoginView extends StackPane {
         }
     }
 
+    /**
+     * Callback invocado cuando el formulario supera las validaciones locales de entrada.
+     */
     @FunctionalInterface
     public interface LoginHandler {
         void onLogin(Perfil perfilSeleccionado, String correo, String contrasena);
@@ -121,6 +135,10 @@ public class LoginView extends StackPane {
         }
     }
 
+    /**
+     * Escala proporcionalmente la imagen de fondo tomando el factor máximo entre ancho y alto
+     * para cubrir todo el contenedor sin dejar bordes vacíos ni distorsionar la relación de aspecto.
+     */
     private void ajustarFondo(ImageView fondoView, Image imagen) {
         double anchoPantalla = getWidth() > 0 ? getWidth() : 1200;
         double altoPantalla = getHeight() > 0 ? getHeight() : 750;
@@ -249,6 +267,10 @@ public class LoginView extends StackPane {
         );
     }
 
+    /**
+     * Valida que los campos no estén vacíos y que el correo tenga formato básico
+     * antes de invocar al {@link LoginHandler} con el perfil activo.
+     */
     private void validarYEnviar() {
         String correo = txtCorreo.getText() != null ? txtCorreo.getText().trim() : "";
         String contrasena = pfContrasena.getText() != null ? pfContrasena.getText() : "";

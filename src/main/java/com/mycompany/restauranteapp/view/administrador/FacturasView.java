@@ -1,8 +1,3 @@
-
-/**
- *
- * @author johan
- */
 package com.mycompany.restauranteapp.view.administrador;
 
 import com.mycompany.restauranteapp.model.DetallePedido;
@@ -22,6 +17,14 @@ import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
+/**
+ * Vista administrativa de auditoría contable y emisión de comprobantes PDF.
+ *
+ * <p>Intención: Consolidar todas las órdenes finalizadas ({@code EstadoPedido.CERRADO}),
+ * calcular el recaudo total acumulado, renderizar una vista previa visual tipo recibo
+ * oficial de caja y permitir su exportación e impresión inmediata en formato PDF
+ * mediante {@code java.awt.Desktop}.</p>
+ */
 public class FacturasView extends VBox {
 
     private final Restaurante restaurante;
@@ -259,13 +262,16 @@ public class FacturasView extends VBox {
         hojaFactura.getChildren().add(lblVacio);
     }
 
+    /**
+     * Construye visualmente el comprobante tipo tirilla POS dentro de la tarjeta lateral,
+     * desglosando ítems, subtotal, descuentos aplicados, IVA del 19% y cargos adicionales.
+     */
     private void renderizarHojaFactura(Factura fac) {
         hojaFactura.getChildren().clear();
         hojaFactura.setAlignment(Pos.TOP_LEFT);
 
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy • HH:mm");
 
-        // Encabezado del Restaurante
         VBox headerEmpresa = new VBox(2);
         headerEmpresa.setAlignment(Pos.CENTER);
 
@@ -279,7 +285,6 @@ public class FacturasView extends VBox {
 
         Separator sep1 = new Separator();
 
-        // Metadatos de Factura
         Pedido p = fac.getPedido();
         String modalidad = (p != null) ? p.getClass().getSimpleName().replace("Pedido", "") : "N/A";
         int codigoOrden = (p != null) ? p.getCodigo() : 0;
@@ -304,7 +309,6 @@ public class FacturasView extends VBox {
 
         Separator sep2 = new Separator();
 
-        // Cabecera de columnas de ítems
         HBox headerCols = new HBox();
         Label hCant = new Label("CANT");
         hCant.setPrefWidth(42);
@@ -350,7 +354,6 @@ public class FacturasView extends VBox {
 
         Separator sep3 = new Separator();
 
-        // Bloque de Totales
         VBox bloqueTotales = new VBox(4);
         if (p != null) {
             double subtotal = p.calcularSubtotal();
@@ -407,6 +410,10 @@ public class FacturasView extends VBox {
         return fila;
     }
 
+    /**
+     * Filtra los pedidos en estado {@code CERRADO}, les asigna un consecutivo de facturación
+     * y actualiza los indicadores globales de emisión y recaudo.
+     */
     private void cargarFacturasDePedidosCerrados() {
         datosTabla.clear();
         int consecutivo = 1001;

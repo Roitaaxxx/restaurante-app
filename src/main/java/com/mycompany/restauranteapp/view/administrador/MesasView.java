@@ -1,8 +1,3 @@
-
-/**
- *
- * @author johan
- */
 package com.mycompany.restauranteapp.view.administrador;
 
 import com.mycompany.restauranteapp.model.ArchivoPersistencia;
@@ -21,6 +16,13 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.SVGPath;
 
+/**
+ * Vista administrativa para gestionar el inventario físico y estado de las mesas del salón.
+ *
+ * <p>Intención: Permitir al Administrador dar de alta nuevas mesas con código único
+ * (o autogenerado), modificar su capacidad de comensales y cambiar manualmente su
+ * {@code EstadoMesa} ({@code Libre}, {@code Ocupada}, {@code Reservada}).</p>
+ */
 public class MesasView extends VBox {
 
     private final Restaurante restaurante;
@@ -98,7 +100,6 @@ public class MesasView extends VBox {
         Region espaciador = new Region();
         HBox.setHgrow(espaciador, Priority.ALWAYS);
 
-        // 3 Tarjetas de métricas compactas (mismo estilo del Inicio)
         HBox kpis = new HBox(12);
         kpis.setAlignment(Pos.CENTER_RIGHT);
 
@@ -317,6 +318,10 @@ public class MesasView extends VBox {
         return tarjeta;
     }
 
+    /**
+     * Carga la mesa seleccionada en el formulario bloqueando su código identificador
+     * para evitar colisiones con reservas o pedidos en curso asociados a ese número.
+     */
     private void seleccionarMesa(Mesa m) {
         mesaSeleccionada = m;
         campoCodigo.setText(String.valueOf(m.getCodigo()));
@@ -329,6 +334,10 @@ public class MesasView extends VBox {
         btnGuardar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
     }
 
+    /**
+     * Registra una mesa nueva o actualiza la seleccionada validando capacidad entera positiva
+     * y unicidad del código numérico (autogenerado si el campo se deja vacío).
+     */
     private void guardarMesa() {
         String capTxt = campoCapacidad.getText().trim();
         if (capTxt.isEmpty()) {
@@ -351,13 +360,11 @@ public class MesasView extends VBox {
         EstadoMesa estado = comboEstado.getValue() != null ? comboEstado.getValue() : EstadoMesa.Libre;
 
         if (mesaSeleccionada != null) {
-            // Actualización
             mesaSeleccionada.setCapacidad(capacidad);
             mesaSeleccionada.setEstado(estado);
             tablaMesas.refresh();
             mostrarMensaje("Mesa #" + mesaSeleccionada.getCodigo() + " actualizada con éxito.");
         } else {
-            // Nueva Mesa
             int codigo;
             String codTxt = campoCodigo.getText().trim();
             if (codTxt.isEmpty()) {

@@ -15,6 +15,14 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.SVGPath;
 
+/**
+ * Vista administrativa para gestionar las zonas de cobertura de domicilios y sus tarifas.
+ *
+ * <p>Intención: Permitir al Administrador crear, editar y eliminar instancias de
+ * {@code Localidad} en {@code Restaurante}, validando que los nombres de barrio/zona
+ * sean únicos y manteniendo actualizados en tiempo real los KPIs de cobertura y tarifa
+ * promedio de envío.</p>
+ */
 public class LocalidadesView extends VBox {
 
     private final ArrayList<Localidad> localidades;
@@ -261,6 +269,10 @@ public class LocalidadesView extends VBox {
         btnGuardar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
     }
 
+    /**
+     * Valida que el costo de envío sea un número estrictamente positivo y que no exista
+     * otra localidad con el mismo nombre (insensible a mayúsculas) antes de persistir.
+     */
     private void guardarOActualizar() {
         String nombre = campoNombre.getText().trim();
         if (nombre.isEmpty() || campoValor.getText().trim().isEmpty()) {

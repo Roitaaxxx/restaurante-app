@@ -31,11 +31,23 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
 
+/**
+ * Dashboard ejecutivo principal del módulo de Administración.
+ *
+ * <p>Intención: Ofrecer una vista panorámica inmediata del estado operativo y financiero
+ * del restaurante mediante un banner de cabecera de alta nitidez, cuatro indicadores KPI
+ * consolidados (ventas totales, pedidos activos, ocupación de mesas y base de clientes),
+ * un resumen visual de categorías destacadas y una tabla con las últimas órdenes.</p>
+ */
 public class InicioAdministradorView extends VBox {
 
     private static final String RUTA_COLLAGE =
             "/com/mycompany/restauranteapp/images/categorias/categorias-coll.jpeg";
 
+    /**
+     * Caché estática de la imagen panorámica para evitar decodificarla desde disco
+     * cada vez que el administrador navega de regreso al dashboard principal.
+     */
     private static Image imagenBannerCache = null;
 
     private static final String SVG_BARRAS = "M4 20h3V10H4v10zm6 0h3V4h-3v16zm6 0h3v-7h-3v7z";
@@ -51,13 +63,10 @@ public class InicioAdministradorView extends VBox {
         setMaxWidth(Double.MAX_VALUE);
         setStyle("-fx-background-color: #FAF6F0;");
 
-        // 1. BANNER PANORÁMICO EN RESOLUCIÓN ORIGINAL (SIN REDUCCIÓN)
         StackPane bannerHero = crearBannerHero();
-
-        // 2. FILA DE 4 TARJETAS MÉTRICAS CON BORDE ROJO SUPERIOR
         GridPane filaResumen = crearFilaMetricas(restaurante);
 
-        // 3. FILA INFERIOR (38% CATEGORÍAS DESTACADAS | 62% PEDIDOS RECIENTES)
+        // Distribución inferior: 38% categorías destacadas | 62% tabla de pedidos recientes
         GridPane filaInferior = new GridPane();
         filaInferior.setHgap(16);
         filaInferior.setMinWidth(0);
@@ -80,10 +89,13 @@ public class InicioAdministradorView extends VBox {
         getChildren().addAll(bannerHero, filaResumen, filaInferior);
     }
 
-    // =====================================
-    // BANNER HERO CON RECORTE PROPORCIONAL NÍTIDO
-    // =====================================
-
+    /**
+     * Construye el banner panorámico calculando dinámicamente un {@code Rectangle2D} de recorte
+     * centrado ({@code viewport}) según el ancho actual de la ventana.
+     *
+     * <p>Justificación: Simula el comportamiento CSS {@code object-fit: cover}, evitando
+     * que la fotografía se deforme o estire al maximizar o redimensionar el {@code Stage}.</p>
+     */
     private StackPane crearBannerHero() {
         double altoBanner = 215.0;
 
@@ -164,17 +176,18 @@ public class InicioAdministradorView extends VBox {
         }
         try (InputStream flujo = getClass().getResourceAsStream(RUTA_COLLAGE)) {
             if (flujo != null) {
-                imagenBannerCache = new Image(flujo); // Carga en tamaño nativo completo
+                imagenBannerCache = new Image(flujo);
             }
         } catch (Exception ignored) {
         }
         return imagenBannerCache;
     }
 
-    // =====================================
-    // TARJETAS DE MÉTRICAS (4 COLUMNAS)
-    // =====================================
-
+    /**
+     * Agrega en tiempo real los indicadores de negocio recorriendo las colecciones maestras
+     * de {@code Restaurante} (ventas brutas con descuentos aplicados, comandas abiertas,
+     * porcentaje de ocupación en salón y total de cuentas de cliente).
+     */
     private GridPane crearFilaMetricas(Restaurante restaurante) {
         GridPane fila = new GridPane();
         fila.setHgap(14);
@@ -313,10 +326,6 @@ public class InicioAdministradorView extends VBox {
         return tarjeta;
     }
 
-    // =====================================
-    // BLOQUE IZQUIERDO: CATEGORÍAS DESTACADAS
-    // =====================================
-
     private VBox crearBloqueCategorias(Restaurante restaurante) {
         VBox tarjeta = new VBox(12);
         tarjeta.setMinWidth(0);
@@ -418,10 +427,10 @@ public class InicioAdministradorView extends VBox {
         return tarjeta;
     }
 
-    // =====================================
-    // BLOQUE DERECHO: TABLA DE PEDIDOS RECIENTES
-    // =====================================
-
+    /**
+     * Presenta las últimas 5 órdenes registradas en el restaurante con insignias de estado
+     * cromáticas que distinguen pedidos activos ({@code ABIERTO}) de cerrados ({@code CERRADO}).
+     */
     private VBox crearBloquePedidos(Restaurante restaurante) {
         VBox tarjeta = new VBox(12);
         tarjeta.setMinWidth(0);

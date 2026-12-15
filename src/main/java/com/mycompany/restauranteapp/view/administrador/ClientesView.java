@@ -1,8 +1,3 @@
-
-/**
- *
- * @author roita
- */
 package com.mycompany.restauranteapp.view.administrador;
 
 import com.mycompany.restauranteapp.model.ArchivoPersistencia;
@@ -20,6 +15,14 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.SVGPath;
 
+/**
+ * Vista administrativa para la consulta, búsqueda y gestión de clientes registrados.
+ *
+ * <p>Intención: Permitir al Administrador inspeccionar el directorio de consumidores,
+ * filtrar registros en tiempo real por nombre, correo o teléfono, actualizar sus datos de
+ * contacto y habilitar o suspender lógicamente su cuenta ({@code Usuario}) sin romper
+ * la integridad referencial de pedidos históricos.</p>
+ */
 public class ClientesView extends VBox {
 
     private final Restaurante restaurante;
@@ -130,6 +133,10 @@ public class ClientesView extends VBox {
         return tarjeta;
     }
 
+    /**
+     * Construye la ficha lateral de edición manteniendo el correo electrónico como campo de solo
+     * lectura para preservar la identidad única de autenticación del cliente.
+     */
     private VBox construirPanelFormulario() {
         VBox tarjeta = new VBox(12);
         tarjeta.setPadding(new Insets(16, 18, 18, 18));
@@ -303,6 +310,10 @@ public class ClientesView extends VBox {
         btnGuardar.setDisable(false);
     }
 
+    /**
+     * Filtra dinámicamente los registros visibles en la tabla evaluando coincidencias
+     * parciales insensibles a mayúsculas en nombre, teléfono o correo electrónico.
+     */
     private void filtrarTabla(String filtro) {
         if (filtro == null || filtro.trim().isEmpty()) {
             datosTabla.setAll(restaurante.getClientes());
@@ -321,6 +332,10 @@ public class ClientesView extends VBox {
         }
     }
 
+    /**
+     * Persiste las modificaciones del cliente seleccionado: actualiza sus datos de contacto,
+     * sincroniza su dirección principal y activa o suspende su credencial de inicio de sesión.
+     */
     private void modificarCliente() {
         if (clienteSeleccionado == null) return;
 

@@ -22,13 +22,27 @@ import javafx.util.StringConverter;
 import java.util.ArrayList;
 import java.io.InputStream;
 
+/**
+ * Pantalla de registro de nuevos clientes con soporte para datos personales, dirección y localidad.
+ *
+ * <p>Intención: Capturar y validar los datos necesarios para crear una cuenta de {@code Cliente}
+ * (nombre, teléfono, dirección inicial, {@code Localidad} de cobertura, correo y contraseña
+ * confirmada de mínimo 6 caracteres), despachando el resultado hacia {@link RegistroCompletoHandler}
+ * o {@link RegistroHandler}.</p>
+ */
 public class RegistroView extends StackPane {
 
+    /**
+     * Handler simplificado para registro únicamente con credenciales.
+     */
     @FunctionalInterface
     public interface RegistroHandler {
         void onRegistrar(String correo, String contrasena);
     }
 
+    /**
+     * Handler completo con datos de perfil y ubicación inicial del cliente.
+     */
     @FunctionalInterface
     public interface RegistroCompletoHandler {
         void onRegistrarCompleto(
@@ -279,6 +293,9 @@ public class RegistroView extends StackPane {
         }
     }
 
+    /**
+     * Escala proporcionalmente la imagen de fondo para cubrir toda la ventana sin bandas vacías.
+     */
     private void ajustarFondo(ImageView fondo, Image imagen) {
         double anchoPantalla = getWidth() > 0 ? getWidth() : 1200;
         double altoPantalla = getHeight() > 0 ? getHeight() : 750;
@@ -306,6 +323,10 @@ public class RegistroView extends StackPane {
         return encabezado;
     }
 
+    /**
+     * Verifica campos obligatorios, selección de localidad, formato de correo, longitud mínima
+     * y coincidencia de contraseñas antes de ejecutar el handler de registro configurado.
+     */
     private void validarYRegistrar() {
         String nombre = campoNombre.getText() != null ? campoNombre.getText().trim() : "";
         String telefono = campoTelefono.getText() != null ? campoTelefono.getText().trim() : "";

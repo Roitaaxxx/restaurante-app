@@ -1,8 +1,3 @@
-
-/**
- *
- * @author johan
- */
 package com.mycompany.restauranteapp.view.administrador;
 
 import java.awt.image.BufferedImage;
@@ -34,6 +29,15 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javax.imageio.ImageIO;
 
+/**
+ * Componente visual reutilizable para seleccionar, copiar o capturar fotografías de productos y categorías.
+ *
+ * <p>Intención: Ofrecer 4 mecanismos de carga de imagen (explorador de archivos local,
+ * arrastrar y soltar, pegado desde el portapapeles con {@code Ctrl+V} incluyendo capturas en
+ * memoria o URLs remotas, y galería de recursos empaquetados filtrable), normalizando
+ * el almacenamiento en {@code imagenes_app/<subcarpeta>} y manteniendo una caché estática
+ * concurrente ({@code CACHE_IMAGENES}) para evitar recargas de disco en tablas y tarjetas.</p>
+ */
 public class SelectorImagen extends VBox {
 
     private static final String CARPETA_LOCAL = "imagenes_app";
@@ -129,6 +133,10 @@ public class SelectorImagen extends VBox {
         filtrarSugerencias("");
     }
 
+    /**
+     * Filtra los botones de miniaturas empaquetadas en el classpath que coincidan con el
+     * término ingresado; si no hay coincidencias, restablece el catálogo completo.
+     */
     public void filtrarSugerencias(String textoBusqueda) {
         contenedorSugerencias.getChildren().clear();
         String filtro = textoBusqueda == null ? "" : textoBusqueda.trim().toLowerCase();
@@ -259,6 +267,10 @@ public class SelectorImagen extends VBox {
         }
     }
 
+    /**
+     * Serializa un objeto {@code javafx.scene.image.Image} en memoria a formato PNG en disco
+     * leyendo sus píxeles ARGB mediante {@code PixelReader} (sin requerir {@code javafx.embed.swing}).
+     */
     private void guardarImagenFX(Image img) throws Exception {
         Path carpeta = Paths.get(CARPETA_LOCAL, subcarpeta);
         Files.createDirectories(carpeta);
@@ -308,6 +320,11 @@ public class SelectorImagen extends VBox {
         return rutaImagenActual;
     }
 
+    /**
+     * Resuelve y decodifica de forma asíncrona (con límite de 480x480 px) una imagen desde el
+     * classpath interno (rutas iniciadas con {@code /}) o desde el sistema de archivos local,
+     * almacenando el resultado en {@code CACHE_IMAGENES}.
+     */
     public static Image cargarImagenCompatible(String ruta) {
         if (ruta == null || ruta.isBlank()) {
             return null;

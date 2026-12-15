@@ -1,20 +1,24 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.restauranteapp.model;
 
-import java.io.Serializable; 
+import java.io.Serializable;
 
 /**
+ * Entidad del dominio que representa una zona geográfica de cobertura para domicilios.
  *
- * @author LaMar
+ * <p>Intención: Encapsular el nombre del sector o localidad junto con su tarifa de
+ * envío asociada ({@code valorDomicilio}), permitiendo que el Administrador actualice
+ * los costos logísticos por zona y que {@code PedidoDomicilio} calcule automáticamente
+ * el recargo correspondiente según la dirección del cliente.</p>
  */
 public class Localidad implements Serializable {
+
     private String nombre;
     private double valorDomicilio;
 
-    public Localidad() { //Constructor vacío/por defecto en caso de potencial posterior cargar de datos mas tarde
+    /**
+     * Constructor por defecto requerido para serialización e instanciación flexible.
+     */
+    public Localidad() {
     }
 
     public Localidad(String nombre, double valorDomicilio) {
@@ -37,16 +41,16 @@ public class Localidad implements Serializable {
     public void setValorDomicilio(double valorDomicilio) {
         this.valorDomicilio = valorDomicilio;
     }
-    
-    
-    public void modificarValor(double nuevoValor){ //El administrador actualiza el precio del domicilio en esa zona x
-        valorDomicilio = nuevoValor; // nuevoValor es lo que mete el administrador y se guarda en localidad despues
+
+    /**
+     * Actualiza la tarifa de envío asignada a esta localidad desde el panel administrativo.
+     */
+    public void modificarValor(double nuevoValor) {
+        valorDomicilio = nuevoValor;
     }
-    
-    
+
     @Override
-    public String toString(){
-        return "Nombre de zona/localidad"+ nombre +"\nValor del domicilio"+ valorDomicilio +"$";
+    public String toString() {
+        return "Localidad: " + nombre + " | Valor del domicilio: $" + valorDomicilio;
     }
-    
 }

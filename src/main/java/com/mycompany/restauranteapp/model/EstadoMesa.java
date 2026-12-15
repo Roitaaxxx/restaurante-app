@@ -1,12 +1,11 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Enum.java to edit this template
- */
 package com.mycompany.restauranteapp.model;
 
 /**
+ * Enumeración que define el ciclo de vida operativo de una mesa en el salón.
  *
- * @author LaMar
+ * <p>Intención: Restringir los estados posibles de una {@code Mesa} a valores
+ * tipados y seguros en tiempo de compilación, evitando cadenas de texto libres
+ * que puedan provocar inconsistencias al asignar o liberar mesas.</p>
  */
 public enum EstadoMesa {
     Libre, Ocupada, Facturando

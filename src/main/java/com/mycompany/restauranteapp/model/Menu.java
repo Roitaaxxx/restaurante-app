@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.restauranteapp.model;
 
 import java.io.Serializable;
@@ -9,37 +5,42 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * Entidad raíz de la carta gastronómica del restaurante.
  *
- * @author johan
+ * <p>Intención: Actuar como contenedor principal de composición sobre las instancias
+ * de {@code Categoria}, centralizando las operaciones de registro, eliminación y
+ * búsqueda insensible a mayúsculas/minúsculas para toda la aplicación.</p>
  */
-public class Menu implements Serializable
-{
-    //Atributo
+public class Menu implements Serializable {
+
+    /**
+     * Colección encapsulada de categorías que estructuran la oferta comercial.
+     */
     private List<Categoria> categorias;
-    
-    //Constructor
-    public Menu() 
-    {
+
+    public Menu() {
         this.categorias = new ArrayList<>();
     }
-    
-    //Método #1 (AGREGAR CATEGORÍA)
-    public void agregarCategoria(Categoria categoria) 
-    {
+
+    /**
+     * Registra una nueva categoría verificando que no sea nula y evitando duplicados
+     * dentro de la carta.
+     */
+    public void agregarCategoria(Categoria categoria) {
         if (categoria != null && !categorias.contains(categoria)) {
             categorias.add(categoria);
         }
     }
-    
-    //Método #2 (ELIMINAR CATEGORÍA)
-    public void eliminarCategoria(Categoria categoria) 
-    {
+
+    public void eliminarCategoria(Categoria categoria) {
         categorias.remove(categoria);
     }
-    
-    //Método #3 (BUSCAR CATEGORÍA)
-    public Categoria buscarCategoria(String nombre) 
-    {
+
+    /**
+     * Localiza una categoría por nombre comparando sin distinción entre mayúsculas y
+     * minúsculas ({@code equalsIgnoreCase}) para evitar fallos en búsquedas o filtros.
+     */
+    public Categoria buscarCategoria(String nombre) {
         if (nombre == null) {
             return null;
         }
@@ -50,11 +51,8 @@ public class Menu implements Serializable
         }
         return null;
     }
-    
-    //Método #4 (CONSULTAR CATEGORIAS)
-    public List<Categoria> consultarCategorias()
-    {
-        return categorias; 
+
+    public List<Categoria> consultarCategorias() {
+        return categorias;
     }
-    
 }

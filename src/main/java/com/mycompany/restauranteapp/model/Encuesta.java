@@ -1,39 +1,36 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.restauranteapp.model;
 
 import java.io.Serializable;
 
 /**
+ * Entidad del dominio destinada a capturar las preferencias gastronómicas y rango de
+ * presupuesto de los clientes.
  *
- * @author johan
+ * <p>Intención: Estructurar criterios de recomendación comercial (categoría preferida,
+ * producto favorito y banda de precios mínima/máxima) para apoyar decisiones sobre el
+ * catálogo y promociones del restaurante.</p>
  */
-public class Encuesta implements Serializable
-{
-    //Atributos
+public class Encuesta implements Serializable {
+
     private String preferencia;
     private String tipoProducto;
     private double precioMinimo;
     private double precioMaximo;
-    
-    //Constructor 
-    public Encuesta(String preferencia, String tipoProducto, double precioMinimo, double precioMaximo) 
-    {
+
+    public Encuesta(String preferencia, String tipoProducto, double precioMinimo, double precioMaximo) {
         this.preferencia = preferencia;
         this.tipoProducto = tipoProducto;
         this.precioMinimo = precioMinimo;
         this.precioMaximo = precioMaximo;
     }
-    
-    //Método (REGISTRAR PREFERENCIA)
-    public void registrarPreferencia(String preferencia) 
-    {
+
+    /**
+     * Registra o actualiza la preferencia principal expresada por el comensal.
+     */
+    public void registrarPreferencia(String preferencia) {
         this.preferencia = preferencia;
     }
-    
-    //Getters and Setters
+
     public String getPreferencia() {
         return preferencia;
     }
@@ -61,14 +58,12 @@ public class Encuesta implements Serializable
     public void setPrecioMaximo(double precioMaximo) {
         this.precioMaximo = precioMaximo;
     }
-    
-    //Método (TO STRING)
+
     @Override
-    public String toString() 
-    {
-        return "Encuesta \nPreferencia: " + preferencia +
-               "\nTipo de producto: " + tipoProducto +
-               "\nPrecio minimo: $" + precioMinimo +
-               "\nPrecio maximo: $" + precioMaximo;
+    public String toString() {
+        return "Encuesta \nPreferencia: " + preferencia
+                + "\nTipo de producto: " + tipoProducto
+                + "\nPrecio minimo: $" + precioMinimo
+                + "\nPrecio maximo: $" + precioMaximo;
     }
 }

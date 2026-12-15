@@ -1,33 +1,44 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.restauranteapp.model;
+
 import java.util.ArrayList;
 import java.io.Serializable;
+
 /**
+ * Entidad del dominio que representa a un consumidor registrado en Restaurante Antojados.
  *
- * @author LaMar
+ * <p>Intención: Encapsular los datos personales de contacto del cliente, asociarlo con
+ * sus credenciales de acceso ({@code Usuario}) y administrar una colección flexible de
+ * múltiples direcciones de entrega ({@code Direccion}) para pedidos a domicilio.</p>
  */
 public class Cliente implements Serializable {
+
     private static final long serialVersionUID = 1L;
     private int id;
     private String nombre;
     private String telefono;
+
+    /**
+     * Asociación con la cuenta de autenticación que habilita el inicio de sesión del cliente.
+     */
     private Usuario usuario;
+
+    /**
+     * Lista de direcciones registradas por el cliente; permite seleccionar distintos puntos
+     * de entrega con tarifas de domicilio según su {@code Localidad}.
+     */
     private ArrayList<Direccion> direccion;
 
     public Cliente() {
         this.direccion = new ArrayList<>();
     }
 
-    public Cliente(int id, String nombre, String telefono, Usuario usuario, ArrayList<Direccion> direccion) { //Constructor con parametros
+    public Cliente(int id, String nombre, String telefono, Usuario usuario, ArrayList<Direccion> direccion) {
         this.id = id;
         this.nombre = nombre;
         this.telefono = telefono;
         this.usuario = usuario;
-        this.direccion = (direccion != null)
-        ? direccion : new ArrayList<>();
+        // Garantiza que la colección nunca sea nula incluso si se construye sin direcciones previas
+        this.direccion = (direccion != null) ? direccion : new ArrayList<>();
     }
 
     public int getId() {
@@ -69,33 +80,41 @@ public class Cliente implements Serializable {
     public void setDireccion(ArrayList<Direccion> direccion) {
         this.direccion = direccion;
     }
-    
-    
-    public void actualizarDatos(String nombre, String telefono){
+
+    /**
+     * Actualiza de forma controlada los datos básicos de contacto del cliente desde su perfil.
+     */
+    public void actualizarDatos(String nombre, String telefono) {
         this.nombre = nombre;
-        this.telefono = telefono; //Uso la palabra reservada this porque los parametros se llama exactamente igual
+        this.telefono = telefono;
     }
-    
-    
-    public void agregarDireccion(Direccion nuevaDireccion){ //Validacion, que coja por ramas y no se crashee
-          if (nuevaDireccion !=  null){ //La direccion solo se va a agregar si no hay nada/no es nula
-              direccion.add(nuevaDireccion);
-          }
-    }
-    
-    
-    public void eliminarDireccion(Direccion direccionAEliminar){ //Validacion, verificacion de que se puede proceder
-        if (direccion.contains(direccionAEliminar)){ //Se revisa si la direccion esta en la lista
-            direccion.remove(direccionAEliminar); //Al confirmar/verificar que efectuvamente es así se elimina la direaccion
+
+    /**
+     * Incorpora una nueva dirección de entrega validando que la referencia no sea nula
+     * para preservar la integridad de la colección en tiempo de ejecución.
+     */
+    public void agregarDireccion(Direccion nuevaDireccion) {
+        if (nuevaDireccion != null) {
+            direccion.add(nuevaDireccion);
         }
     }
-    
-    
-    @Override
-    public String toString(){
-        String nombreDir = (direccion.isEmpty()) ? "Ninguna" : direccion.get(0).getDescripcion(); //Escoge la primera direccion porque no se bien que poner exactamente
-        return "Cliente \nID de cliente: "+ id + "\nNombre: "+ nombre + "\nTelefono: "+ telefono + "Direccion principal: "+nombreDir;
+
+    /**
+     * Elimina una dirección existente previa verificación de pertenencia en la lista del cliente.
+     */
+    public void eliminarDireccion(Direccion direccionAEliminar) {
+        if (direccion.contains(direccionAEliminar)) {
+            direccion.remove(direccionAEliminar);
+        }
     }
-    
-    
+
+    /**
+     * Genera una representación textual resumida del cliente mostrando su dirección principal
+     * o un indicador por defecto si aún no tiene direcciones registradas.
+     */
+    @Override
+    public String toString() {
+        String nombreDir = (direccion.isEmpty()) ? "Ninguna" : direccion.get(0).getDescripcion();
+        return "Cliente \nID de cliente: " + id + "\nNombre: " + nombre + "\nTelefono: " + telefono + "\nDireccion principal: " + nombreDir;
+    }
 }

@@ -16,8 +16,19 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+/**
+ * Pantalla inicial (Landing Page) de la aplicación Restaurante Antojados.
+ *
+ * <p>Intención: Presentar la identidad visual de la marca, exhibir una galería
+ * interactiva de las categorías gastronómicas y actuar como punto de entrada
+ * desacoplado hacia los flujos de autenticación y registro de clientes.</p>
+ */
 public class PortadaView extends StackPane {
 
+    /**
+     * Callbacks de navegación inyectados desde App.java para mantener bajo acoplamiento:
+     * la portada dispara la intención sin depender directamente de las escenas destino.
+     */
     private final Runnable accionLogin;
     private final Runnable accionRegistro;
 
@@ -25,22 +36,15 @@ public class PortadaView extends StackPane {
         this.accionLogin = accionLogin;
         this.accionRegistro = accionRegistro;
 
-        // Fondo fotografico de toda la portada
+        // Se superponen tres capas en StackPane: fondo fotográfico, velo oscuro y contenido
         crearFondo();
 
-        // Contenido principal
         VBox contenido = new VBox(25);
         contenido.getStyleClass().add("contenido-portada");
         contenido.setPadding(new Insets(25, 45, 25, 45));
 
-        // Secciones de la portada
         HBox encabezado = crearEncabezado();
-
-        HBox seccionPrincipal = crearSeccionPrincipal(
-            accionLogin,
-            accionRegistro
-        );
-
+        HBox seccionPrincipal = crearSeccionPrincipal(accionLogin, accionRegistro);
         VBox galeria = crearGaleria();
 
         contenido.getChildren().addAll(
@@ -49,58 +53,46 @@ public class PortadaView extends StackPane {
             galeria
         );
 
-        // El contenido ocupa toda la ventana
-        contenido.setMaxSize(
-            Double.MAX_VALUE,
-            Double.MAX_VALUE
-        );
-
+        contenido.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         getChildren().add(contenido);
     }
 
-    // =========================================
-    // FONDO PRINCIPAL
-    // =========================================
-
+    /**
+     * Carga el fondo fotográfico vinculando sus dimensiones dinámicamente al tamaño
+     * de la ventana (property binding) para evitar bordes vacíos al maximizar.
+     * Incluye respaldo cromático sólido si el recurso gráfico no está disponible.
+     */
     private void crearFondo() {
-
         URL recurso = getClass().getResource(
             "/com/mycompany/restauranteapp/images/antojados-fondo-portada.png"
         );
 
         if (recurso != null) {
-
             Image imagen = new Image(recurso.toExternalForm());
-
             ImageView fondo = new ImageView(imagen);
 
             fondo.fitWidthProperty().bind(widthProperty());
             fondo.fitHeightProperty().bind(heightProperty());
-
             fondo.setPreserveRatio(false);
             fondo.setSmooth(true);
 
             getChildren().add(fondo);
-
         } else {
-
             setStyle("-fx-background-color: #651A19;");
         }
 
-        // Capa oscura para integrar la imagen
+        // Capa semitransparente que garantiza contraste suficiente para las tipografías claras
         Region capaOscura = new Region();
         capaOscura.getStyleClass().add("capa-fondo");
-
         getChildren().add(capaOscura);
     }
 
-    // =========================================
-    // ENCABEZADO
-    // =========================================
-
+    /**
+     * Construye la barra superior con logotipo y enlaces interactivos.
+     * Los enlaces "Menú" y "Nosotros" abren diálogos informativos sin obligar
+     * al visitante a crear una cuenta previamente.
+     */
     private HBox crearEncabezado() {
-
-        // Logotipo
         StackPane logo = new StackPane();
 
         URL recursoLogo = getClass().getResource(
@@ -108,26 +100,17 @@ public class PortadaView extends StackPane {
         );
 
         if (recursoLogo != null) {
-
-            Image imagenLogo = new Image(
-                recursoLogo.toExternalForm()
-            );
-
+            Image imagenLogo = new Image(recursoLogo.toExternalForm());
             ImageView vistaLogo = new ImageView(imagenLogo);
-
             vistaLogo.setFitWidth(65);
             vistaLogo.setFitHeight(55);
             vistaLogo.setPreserveRatio(true);
-
             logo.getChildren().add(vistaLogo);
-
         } else {
-
             Label provisional = new Label("🍔");
             logo.getChildren().add(provisional);
         }
 
-        // Nombre de la marca
         Label nombre = new Label("ANTOJADOS");
         nombre.getStyleClass().add("nombre-logo");
 
@@ -140,12 +123,8 @@ public class PortadaView extends StackPane {
         HBox identidad = new HBox(12, logo, marca);
         identidad.setAlignment(Pos.CENTER_LEFT);
 
-        // Navegación
         Label inicio = new Label("Inicio");
-        inicio.getStyleClass().addAll(
-            "opcion-menu",
-            "opcion-activa"
-        );
+        inicio.getStyleClass().addAll("opcion-menu", "opcion-activa");
 
         Label menu = new Label("Menú");
         menu.getStyleClass().add("opcion-menu");
@@ -155,119 +134,69 @@ public class PortadaView extends StackPane {
         nosotros.getStyleClass().add("opcion-menu");
         nosotros.setOnMouseClicked(e -> mostrarModalNosotros());
 
-        HBox navegacion = new HBox(
-            30,
-            inicio,
-            menu,
-            nosotros
-        );
-
+        HBox navegacion = new HBox(30, inicio, menu, nosotros);
         navegacion.setAlignment(Pos.CENTER);
 
         Region espacio = new Region();
         HBox.setHgrow(espacio, Priority.ALWAYS);
 
-        HBox encabezado = new HBox(
-            20,
-            identidad,
-            espacio,
-            navegacion
-        );
-
+        HBox encabezado = new HBox(20, identidad, espacio, navegacion);
         encabezado.setAlignment(Pos.CENTER_LEFT);
         encabezado.getStyleClass().add("encabezado");
 
         return encabezado;
     }
 
-    // =========================================
-    // SECCION PRINCIPAL
-    // =========================================
-
+    /**
+     * Construye el bloque hero izquierdo manteniendo un espaciador flexible a la derecha
+     * para dejar visible el elemento visual principal de la fotografía de fondo.
+     */
     private HBox crearSeccionPrincipal(
         Runnable accionLogin,
         Runnable accionRegistro
     ) {
-
-        // Texto superior
         Label etiqueta = new Label("MÁS QUE UN ANTOJO");
         etiqueta.getStyleClass().add("etiqueta-principal");
 
-        // Primera parte del titulo
         Label tituloUno = new Label("ANTOJATE QUE TE");
         tituloUno.getStyleClass().add("titulo-principal");
 
-        // Segunda parte del titulo
         Label tituloDos = new Label("CONVIENE");
         tituloDos.getStyleClass().add("titulo-destacado");
 
         VBox titulo = new VBox(0, tituloUno, tituloDos);
         titulo.setAlignment(Pos.CENTER_LEFT);
 
-        // Descripcion
         Label descripcion = new Label(
             "Hamburguesas, pizzas, perros calientes y mucho más.\n"
             + "Descubre sabores preparados para convertir cada\n"
             + "antojo en una experiencia inolvidable."
         );
-
         descripcion.getStyleClass().add("descripcion-principal");
 
-        // Boton de inicio de sesion
-        Button iniciarSesion = new Button(
-            "INICIAR SESIÓN   →"
-        );
-
+        Button iniciarSesion = new Button("INICIAR SESIÓN   →");
         iniciarSesion.getStyleClass().add("boton-principal");
         iniciarSesion.setOnAction(e -> accionLogin.run());
 
-        // Boton de registro
-        Button registrarse = new Button(
-            "REGISTRARSE   →"
-        );
-
+        Button registrarse = new Button("REGISTRARSE   →");
         registrarse.getStyleClass().add("boton-secundario");
         registrarse.setOnAction(e -> accionRegistro.run());
 
-        HBox botones = new HBox(
-            15,
-            iniciarSesion,
-            registrarse
-        );
-
+        HBox botones = new HBox(15, iniciarSesion, registrarse);
         botones.setAlignment(Pos.CENTER_LEFT);
 
-        // Eslogan
-        Label eslogan = new Label(
-            "ALGO MÁS QUE UN ANTOJO"
-        );
-
+        Label eslogan = new Label("ALGO MÁS QUE UN ANTOJO");
         eslogan.getStyleClass().add("eslogan-principal");
 
-        // Contenedor de textos
-        VBox textos = new VBox(
-            17,
-            etiqueta,
-            titulo,
-            descripcion,
-            botones,
-            eslogan
-        );
-
+        VBox textos = new VBox(17, etiqueta, titulo, descripcion, botones, eslogan);
         textos.setAlignment(Pos.CENTER_LEFT);
         textos.setMaxWidth(570);
         textos.setPrefWidth(570);
 
-        // Espacio libre para dejar visible la hamburguesa
         Region espacio = new Region();
         HBox.setHgrow(espacio, Priority.ALWAYS);
 
-        HBox principal = new HBox(
-            10,
-            textos,
-            espacio
-        );
-
+        HBox principal = new HBox(10, textos, espacio);
         principal.setAlignment(Pos.CENTER_LEFT);
         principal.setPrefHeight(390);
         principal.setMinHeight(350);
@@ -276,51 +205,42 @@ public class PortadaView extends StackPane {
         return principal;
     }
 
-    // =========================================
-    // GALERIA DE PRODUCTOS
-    // =========================================
-
+    /**
+     * Genera la galería inferior de tarjetas por línea de producto.
+     * Cada tarjeta funciona como disparador interactivo hacia su ficha descriptiva.
+     */
     private VBox crearGaleria() {
-
-        Label tituloGaleria = new Label(
-            "DESCUBRE NUESTROS ANTOJOS"
-        );
-
+        Label tituloGaleria = new Label("DESCUBRE NUESTROS ANTOJOS");
         tituloGaleria.getStyleClass().add("titulo-galeria");
 
         HBox productos = new HBox(14);
         productos.setAlignment(Pos.CENTER_LEFT);
 
         productos.getChildren().addAll(
-
             crearTarjetaProducto(
                 "/com/mycompany/restauranteapp/images/hamburguesa-1.png",
                 "🍔",
                 "Hamburguesas",
                 "Carne artesanal a la parrilla, pan brioche sellado, queso fundido, tocineta crocante y salsas de la casa."
             ),
-
             crearTarjetaProducto(
                 "/com/mycompany/restauranteapp/images/pizza.png",
                 "🍕",
                 "Pizzas",
                 "Masa fresca horneada al momento con queso mozzarella, pepperoni, carnes maduradas y vegetales seleccionados."
             ),
-
             crearTarjetaProducto(
                 "/com/mycompany/restauranteapp/images/perro-caliente.png",
                 "🌭",
                 "Perros calientes",
                 "Salchicha americana o suiza premium, cebolla caramelizada, papas cabello de ángel y salsas artesanales."
             ),
-
             crearTarjetaProducto(
                 "/com/mycompany/restauranteapp/images/hamburguesa-2.png",
                 "🍔",
                 "Especiales",
                 "Combos dobles de la casa con papas rústicas y bebida fría para compartir o disfrutar sin límites."
             ),
-
             crearTarjetaProducto(
                 "/com/mycompany/restauranteapp/images/papas.png",
                 "🍟",
@@ -329,20 +249,11 @@ public class PortadaView extends StackPane {
             )
         );
 
-        VBox galeria = new VBox(
-            12,
-            tituloGaleria,
-            productos
-        );
-
+        VBox galeria = new VBox(12, tituloGaleria, productos);
         galeria.setAlignment(Pos.CENTER_LEFT);
 
         return galeria;
     }
-
-    // =========================================
-    // TARJETAS DE PRODUCTOS
-    // =========================================
 
     private VBox crearTarjetaProducto(
         String ruta,
@@ -350,25 +261,13 @@ public class PortadaView extends StackPane {
         String nombre,
         String detalleCategoria
     ) {
-
-        StackPane imagen = crearImagen(
-            ruta,
-            125,
-            82,
-            emoji
-        );
-
+        StackPane imagen = crearImagen(ruta, 125, 82, emoji);
         imagen.getStyleClass().add("imagen-producto");
 
         Label texto = new Label(nombre);
         texto.getStyleClass().add("nombre-producto");
 
-        VBox tarjeta = new VBox(
-            8,
-            imagen,
-            texto
-        );
-
+        VBox tarjeta = new VBox(8, imagen, texto);
         tarjeta.setAlignment(Pos.CENTER);
         tarjeta.getStyleClass().add("tarjeta-producto");
         tarjeta.setOnMouseClicked(e -> mostrarModalCategoria(nombre, detalleCategoria));
@@ -376,10 +275,10 @@ public class PortadaView extends StackPane {
         return tarjeta;
     }
 
-    // =========================================
-    // VENTANAS EMERGENTES DE PORTADA
-    // =========================================
-
+    /**
+     * Despliega un resumen comercial de la carta y convierte el interés del visitante
+     * en una acción directa hacia el inicio de sesión mediante ButtonType.OK_DONE.
+     */
     private void mostrarModalMenuGeneral() {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Carta — Restaurante Antojados");
@@ -418,6 +317,9 @@ public class PortadaView extends StackPane {
         });
     }
 
+    /**
+     * Presenta la información institucional del establecimiento (ubicación, horario y modalidades).
+     */
     private void mostrarModalNosotros() {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Sobre Nosotros — Antojados");
@@ -481,44 +383,32 @@ public class PortadaView extends StackPane {
         });
     }
 
-    // =========================================
-    // CARGA DE IMAGENES
-    // =========================================
-
+    /**
+     * Carga segura de recursos gráficos con fallback a emoji tipográfico si falta el archivo PNG.
+     */
     private StackPane crearImagen(
         String ruta,
         double ancho,
         double alto,
         String emoji
     ) {
-
         StackPane contenedor = new StackPane();
-
         contenedor.setMinSize(ancho, alto);
         contenedor.setPrefSize(ancho, alto);
 
         URL recurso = getClass().getResource(ruta);
 
         if (recurso != null) {
-
-            Image imagen = new Image(
-                recurso.toExternalForm()
-            );
-
+            Image imagen = new Image(recurso.toExternalForm());
             ImageView vista = new ImageView(imagen);
-
             vista.setFitWidth(ancho);
             vista.setFitHeight(alto);
             vista.setPreserveRatio(true);
             vista.setSmooth(true);
-
             contenedor.getChildren().add(vista);
-
         } else {
-
             Label icono = new Label(emoji);
             icono.getStyleClass().add("emoji-producto");
-
             contenedor.getChildren().add(icono);
         }
 

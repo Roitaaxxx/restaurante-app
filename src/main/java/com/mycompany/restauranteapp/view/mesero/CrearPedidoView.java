@@ -27,6 +27,15 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
+/**
+ * Vista operativa del mesero para abrir comandas nuevas o editar cuentas activas por mesa.
+ *
+ * <p>Intención: Permitir seleccionar una {@code Mesa} (o recibirla preseleccionada desde el mapa
+ * del salón), filtrar el catálogo de productos disponibles por categoría y administrar un carrito
+ * editable en memoria ({@code itemsCarrito}). Al guardar, si la mesa ya posee un {@code PedidoMesa}
+ * abierto actualiza sus líneas; de lo contrario crea uno nuevo, marca la mesa como ocupada y
+ * persiste los cambios.</p>
+ */
 public class CrearPedidoView extends VBox {
 
     private final Restaurante restaurante;
@@ -199,6 +208,9 @@ public class CrearPedidoView extends VBox {
         this(restaurante, persistencia, null);
     }
 
+    /**
+     * Busca en el historial del restaurante un {@code PedidoMesa} no cerrado asociado a la mesa indicada.
+     */
     private PedidoMesa buscarPedidoAbiertoDeMesa(Mesa mesa) {
         if (mesa == null || restaurante == null || restaurante.getPedidos() == null) return null;
         for (Pedido p : restaurante.getPedidos()) {
@@ -214,6 +226,10 @@ public class CrearPedidoView extends VBox {
         return null;
     }
 
+    /**
+     * Sincroniza la tabla del carrito clonando las líneas de consumo si la mesa seleccionada
+     * ya tiene una cuenta abierta, o inicializando una orden vacía si está libre.
+     */
     private void cargarPedidoDeMesaSeleccionada() {
         itemsCarrito.clear();
         Mesa mesa = comboMesas.getValue();
@@ -300,6 +316,10 @@ public class CrearPedidoView extends VBox {
         lblSubtotalParcial.setText(String.format("Subtotal actual: $%,.0f", total));
     }
 
+    /**
+     * Crea o actualiza el {@code PedidoMesa} activo con los ítems actuales del carrito,
+     * cambia el estado de la mesa a ocupada cuando corresponde y guarda en persistencia.
+     */
     private void guardarPedidoMesa() {
         Mesa mesaSeleccionada = comboMesas.getValue();
         if (mesaSeleccionada == null) {

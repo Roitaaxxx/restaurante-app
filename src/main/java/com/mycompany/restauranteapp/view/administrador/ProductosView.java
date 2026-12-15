@@ -1,8 +1,3 @@
-
-/**
- *
- * @author johan
- */
 package com.mycompany.restauranteapp.view.administrador;
 
 import com.mycompany.restauranteapp.model.ArchivoPersistencia;
@@ -24,6 +19,13 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
 import javafx.util.StringConverter;
 
+/**
+ * Vista administrativa para el mantenimiento integral del catálogo de platos ({@code Producto}).
+ *
+ * <p>Intención: Permitir crear, editar, reasignar de categoría, marcar como disponible/agotado
+ * y eliminar productos del {@code Menu}, integrando el componente {@code SelectorImagen}
+ * con filtrado automático de sugerencias según el nombre del plato digitado.</p>
+ */
 public class ProductosView extends VBox {
 
     private final Restaurante restaurante;
@@ -350,6 +352,10 @@ public class ProductosView extends VBox {
         return tarjeta;
     }
 
+    /**
+     * Aplana todos los productos de las categorías del menú en la tabla observable
+     * asegurando que cada instancia tenga su referencia inversa a {@code Categoria}.
+     */
     private void cargarProductos() {
         datosTabla.clear();
         for (Categoria cat : restaurante.getMenu().consultarCategorias()) {
@@ -377,6 +383,10 @@ public class ProductosView extends VBox {
         btnGuardar.setStyle("-fx-background-color: #C99B42; -fx-text-fill: #1F1A17; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10; -fx-cursor: hand;");
     }
 
+    /**
+     * Persiste un producto nuevo o actualiza el seleccionado; si durante la edición
+     * cambia su categoría, mueve la referencia desde la categoría anterior hacia la nueva.
+     */
     private void guardarOActualizar() {
         Categoria cat = comboCategoria.getValue();
         if (cat == null) {
@@ -518,3 +528,8 @@ public class ProductosView extends VBox {
         alerta.showAndWait();
     }
 }
+
+
+
+
+

@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.restauranteapp.service;
 
 import com.lowagie.text.Document;
@@ -12,12 +8,20 @@ import com.mycompany.restauranteapp.model.Pedido;
 import com.mycompany.restauranteapp.model.DetallePedido;
 import com.mycompany.restauranteapp.model.GestionDescuento;
 import java.io.FileOutputStream;
-import com.lowagie.text.Document;
+
 /**
+ * Utilidad auxiliar de exportación directa de un {@code Pedido} a archivo PDF.
  *
- * @author Yo-Mar
+ * <p>Intención: Proveer un mecanismo ligero de generación de comprobantes en una ruta
+ * personalizada usando OpenPDF ({@code com.lowagie.text}) cuando no se requiere instanciar
+ * la entidad completa {@code model.Factura}.</p>
  */
 public class FacturaPDF {
+
+    /**
+     * Genera un documento PDF tabular con el detalle de productos, subtotal, descuentos
+     * aplicados y total final calculado polimórficamente según el tipo de pedido.
+     */
     public static void generar(Pedido pedido, GestionDescuento gestion, String rutaArchivo) {
         try {
             Document document = new Document();

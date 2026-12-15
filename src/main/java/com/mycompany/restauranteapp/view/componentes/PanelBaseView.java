@@ -1,8 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
 package com.mycompany.restauranteapp.view.componentes;
 
 import javafx.geometry.Insets;
@@ -13,6 +8,14 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+/**
+ * Plantilla estructural base ({@code BorderPane}) para los paneles principales por rol.
+ *
+ * <p>Intención: Proveer una disposición unificada con {@code MenuLateral} a la izquierda,
+ * una barra superior con el nombre, rol e inicial de avatar del usuario autenticado,
+ * y un área central ({@code contenido}) extensible mediante sobreescritura de
+ * {@link #mostrarSeccion(String)} por cada vista específica de rol.</p>
+ */
 public class PanelBaseView extends BorderPane {
 
     private final String nombreRol;
@@ -71,6 +74,10 @@ public class PanelBaseView extends BorderPane {
         }
     }
 
+    /**
+     * Renderiza en el contenedor central la sección seleccionada en el menú lateral.
+     * Las subclases de rol sobreescriben este método para montar sus vistas especializadas.
+     */
     protected void mostrarSeccion(String seccion) {
 
         contenido.getChildren().clear();
@@ -134,6 +141,9 @@ public class PanelBaseView extends BorderPane {
         contenido.getChildren().addAll(tarjetas, actividad);
     }
 
+    /**
+     * Determina los encabezados de las tarjetas KPI por defecto según el rol de sesión.
+     */
     private String[] obtenerTitulosTarjetas() {
 
         switch (nombreRol) {
@@ -179,4 +189,3 @@ public class PanelBaseView extends BorderPane {
         contenido.getChildren().add(tarjeta);
     }
 }
-

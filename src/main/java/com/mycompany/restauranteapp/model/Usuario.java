@@ -1,65 +1,75 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.restauranteapp.model;
 
-import java.io.Serializable; 
+import java.io.Serializable;
 
 /**
+ * Entidad de seguridad que encapsula las credenciales y el estado de acceso de un actor del sistema.
  *
- * @author roita
+ * <p>Intención: Separar la identidad de autenticación (correo, contraseña, rol y bandera
+ * de habilitación) de los datos específicos de negocio de {@code Cliente} o {@code Mesero},
+ * permitiendo habilitar o revocar acceso sin perder integridad referencial en pedidos
+ * o facturas históricas.</p>
  */
 public class Usuario implements Serializable {
+
     private static final long serialVersionUID = 1L;
     private int id;
     private String correo;
     private String contrasena;
     private Rol rol;
     private boolean activo;
-    
-    //contructor con parametros
-    public Usuario(int id, String correo, String contrasena, Rol rol, boolean activo){
+
+    public Usuario(int id, String correo, String contrasena, Rol rol, boolean activo) {
         this.id = id;
         this.correo = correo;
         this.contrasena = contrasena;
         this.rol = rol;
         this.activo = activo;
     }
-    
-    public int getId(){
+
+    public int getId() {
         return id;
     }
-    
-    public String getCorreo(){
+
+    public String getCorreo() {
         return correo;
     }
-    
-    public String getContrasena(){
+
+    public String getContrasena() {
         return contrasena;
     }
-    
-    public Rol getRol(){
+
+    public Rol getRol() {
         return rol;
     }
-    
-    public boolean isActivo(){
+
+    public boolean isActivo() {
         return activo;
     }
-    
-    public void cambiarContrasena(String nuevaContrasena){
+
+    /**
+     * Actualiza la clave de acceso del usuario manteniendo intactos su identificador y rol.
+     */
+    public void cambiarContrasena(String nuevaContrasena) {
         this.contrasena = nuevaContrasena;
     }
-    
-    public void activarCuenta(){
+
+    /**
+     * Habilita el inicio de sesión para esta cuenta.
+     */
+    public void activarCuenta() {
         activo = true;
     }
-    
-    public void desactivarCuenta(){
+
+    /**
+     * Deshabilita lógicamente la cuenta (borrado lógico) para impedir futuros accesos
+     * conservando la trazabilidad histórica de las operaciones realizadas por el usuario.
+     */
+    public void desactivarCuenta() {
         activo = false;
     }
-    
-    public boolean verificarEstado(){
+
+    public boolean verificarEstado() {
         return activo;
     }
 }

@@ -1,20 +1,19 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.restauranteapp.model;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-
 /**
+ * Entidad raíz (Aggregate Root) que representa la totalidad del negocio Restaurante Antojados.
  *
- * @author johan
+ * <p>Intención: Centralizar y coordinar todas las colecciones maestras del sistema
+ * ({@code Menu}, mesas, pedidos históricos y activos, clientes, meseros, reservas,
+ * políticas de descuento y localidades de cobertura), actuando además como objeto raíz
+ * único serializado por {@code ArchivoPersistencia}.</p>
  */
-public class Restaurante implements Serializable
-{
-    //Atributos
+public class Restaurante implements Serializable {
+
     private static final long serialVersionUID = 1L;
     private String nombre;
     private Menu menu;
@@ -26,10 +25,12 @@ public class Restaurante implements Serializable
     private GestionDescuento gestionDescuentos;
     private String rutaLogo;
     private ArrayList<Localidad> localidades;
-    
-    //Constructor 
-    public Restaurante(String nombre, String rutaLogo) 
-    {
+
+    /**
+     * Inicializa el restaurante con todas sus colecciones y gestores instanciados
+     * para prevenir excepciones {@code NullPointerException} en operaciones iniciales.
+     */
+    public Restaurante(String nombre, String rutaLogo) {
         this.nombre = nombre;
         this.rutaLogo = rutaLogo;
         this.menu = new Menu();
@@ -41,67 +42,66 @@ public class Restaurante implements Serializable
         this.gestionDescuentos = new GestionDescuento();
         this.localidades = new ArrayList<>();
     }
-    
-    //Método #1 (AGREGAR MESA)
-    public void agregarMesa(Mesa mesa) 
-    {
-        if (mesa != null && !this.mesas.contains(mesa)) 
-        {
+
+    /**
+     * Registra una mesa en el inventario del salón evitando referencias nulas o duplicadas.
+     */
+    public void agregarMesa(Mesa mesa) {
+        if (mesa != null && !this.mesas.contains(mesa)) {
             this.mesas.add(mesa);
         }
     }
-    
-    //Método #2 (AGREGAR CLIENTE)
-    public void agregarCliente(Cliente cliente) 
-    {
-        if (cliente != null && !this.clientes.contains(cliente)) 
-        {
+
+    /**
+     * Incorpora un cliente registrado al directorio maestro del restaurante.
+     */
+    public void agregarCliente(Cliente cliente) {
+        if (cliente != null && !this.clientes.contains(cliente)) {
             this.clientes.add(cliente);
         }
     }
-    
-    //Método #3 (AGREGAR MESEROS)
-    public void agregarMeseros (Mesero mesero)
-    {
-        if (mesero != null && !this.meseros.contains(mesero))
-        {
-            this.meseros.add(mesero); 
+
+    /**
+     * Registra un miembro del equipo de atención en salón dentro de la nómina operativa.
+     */
+    public void agregarMeseros(Mesero mesero) {
+        if (mesero != null && !this.meseros.contains(mesero)) {
+            this.meseros.add(mesero);
         }
     }
-    
-    //Método #4 (AGREGAR PEDIDO)
-    public void agregarPedido(Pedido pedido) 
-    {
-        if (pedido != null && !this.pedidos.contains(pedido)) 
-        {
+
+    /**
+     * Almacena una orden (de salón o domicilio) en el registro general de operaciones.
+     */
+    public void agregarPedido(Pedido pedido) {
+        if (pedido != null && !this.pedidos.contains(pedido)) {
             this.pedidos.add(pedido);
         }
     }
-    
-    //Método #5 (AGREGAR RESERVA)
-    public void agregarReserva(Reserva reserva) 
-    {
-        if (reserva != null && !this.reservas.contains(reserva)) 
-        {
+
+    /**
+     * Registra una reserva programada en la agenda del establecimiento.
+     */
+    public void agregarReserva(Reserva reserva) {
+        if (reserva != null && !this.reservas.contains(reserva)) {
             this.reservas.add(reserva);
         }
     }
-    
-    //Método #6 (CONSULTAR MESA DISPONIBLE)
-    public List<Mesa> consultarMesaDisponible() 
-    {
+
+    /**
+     * Filtra y retorna únicamente las mesas cuyo estado actual es {@code EstadoMesa.Libre}
+     * para asignar nuevos comensales en el módulo de Mesero.
+     */
+    public List<Mesa> consultarMesaDisponible() {
         List<Mesa> disponibles = new ArrayList<>();
-        for (Mesa m : this.mesas) 
-        {
-            if (m.getEstado() == EstadoMesa.Libre) 
-            {
+        for (Mesa m : this.mesas) {
+            if (m.getEstado() == EstadoMesa.Libre) {
                 disponibles.add(m);
             }
         }
         return disponibles;
     }
-    
-    // Getters and Setters
+
     public String getNombre() {
         return nombre;
     }
@@ -153,13 +153,17 @@ public class Restaurante implements Serializable
     public void setRutaLogo(String rutaLogo) {
         this.rutaLogo = rutaLogo;
     }
-    
+
+    /**
+     * Retorna la lista de localidades aplicando inicialización perezosa ({@code lazy init}).
+     *
+     * <p>Justificación: Garantiza retrocompatibilidad al deserializar archivos {@code .dat}
+     * antiguos generados antes de incorporar el atributo {@code localidades}.</p>
+     */
     public ArrayList<Localidad> getLocalidades() {
-
-    if (localidades == null) {
-        localidades = new ArrayList<>();
+        if (localidades == null) {
+            localidades = new ArrayList<>();
+        }
+        return localidades;
     }
-
-    return localidades;
-}
 }

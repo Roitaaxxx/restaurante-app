@@ -1,8 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
 package com.mycompany.restauranteapp.view.componentes;
 
 import java.util.ArrayList;
@@ -15,6 +10,14 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
+/**
+ * Componente de barra lateral fija de navegación reutilizable entre los paneles de rol.
+ *
+ * <p>Intención: Construir dinámicamente el menú vertical de la aplicación ("ANTOJADOS")
+ * a partir de una lista variable de opciones, gestionar el estado visual activo mediante
+ * la clase CSS {@code opcion-seleccionada}, notificar la selección al contenedor padre
+ * mediante un {@code Consumer<String>} y mostrar en el pie el rol de la sesión activa.</p>
+ */
 public class MenuLateral extends VBox {
 
     private final List<Button> botones;
@@ -81,6 +84,10 @@ public class MenuLateral extends VBox {
         getChildren().add(etiquetaRol);
     }
 
+    /**
+     * Actualiza el estilo CSS de los botones laterales para resaltar únicamente
+     * la opción ubicada en el índice especificado.
+     */
     private void seleccionarBoton(int seleccionado) {
 
         for (int i = 0; i < botones.size(); i++) {
@@ -95,4 +102,3 @@ public class MenuLateral extends VBox {
         }
     }
 }
-

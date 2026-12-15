@@ -1,18 +1,22 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.restauranteapp.model;
 
-import java.io.Serializable; 
+import java.io.Serializable;
 
 /**
+ * Entidad del dominio que modela un punto físico de entrega asociado a un {@code Cliente}.
  *
- * @author LaMar
+ * <p>Intención: Descomponer la ubicación del cliente en una nomenclatura textual libre
+ * ({@code descripcion}) y una asociación con {@code Localidad}, permitiendo determinar
+ * automáticamente la tarifa de envío correspondiente en los pedidos a domicilio.</p>
  */
 public class Direccion implements Serializable {
+
     private int id;
     private String descripcion;
+
+    /**
+     * Asociación con la zona geográfica de cobertura que define el costo del domicilio.
+     */
     private Localidad localidad;
 
     public Direccion() {
@@ -47,16 +51,17 @@ public class Direccion implements Serializable {
     public void setLocalidad(Localidad localidad) {
         this.localidad = localidad;
     }
-    
-    
-    public void actualizarDescripcion(String nuevaDescripcion){
+
+    /**
+     * Actualiza la nomenclatura física de la dirección manteniendo intacta su asociación
+     * con la localidad e identificador histórico.
+     */
+    public void actualizarDescripcion(String nuevaDescripcion) {
         descripcion = nuevaDescripcion;
     }
-    
-    
+
     @Override
-    public String toString(){
-        return "ID de direccion: "+ id + "\nDescripcion: "+ descripcion + "\nLocalidad: "+ localidad;
+    public String toString() {
+        return "ID de direccion: " + id + "\nDescripcion: " + descripcion + "\nLocalidad: " + localidad;
     }
-    
 }

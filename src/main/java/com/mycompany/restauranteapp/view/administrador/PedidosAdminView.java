@@ -1,8 +1,3 @@
-
-/**
- *
- * @author johan
- */
 package com.mycompany.restauranteapp.view.administrador;
 
 import com.mycompany.restauranteapp.model.ArchivoPersistencia;
@@ -24,6 +19,14 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.SVGPath;
 
+/**
+ * Vista administrativa para supervisar comandas, filtrar pedidos por estado y cerrar cuentas.
+ *
+ * <p>Intención: Consolidar el flujo de órdenes ({@code PedidoMesa}, {@code PedidoDomicilio},
+ * {@code PedidoRecoger}) en una vista maestro-detalle que permite filtrar por estado
+ * ({@code ABIERTO}/{@code CERRADO}), inspeccionar el desglose de productos con descuentos
+ * aplicados mediante {@code GestionDescuento} y ejecutar el cierre de pedidos en curso.</p>
+ */
 public class PedidosAdminView extends VBox {
 
     private final Restaurante restaurante;
@@ -279,6 +282,10 @@ public class PedidosAdminView extends VBox {
         return tarjeta;
     }
 
+    /**
+     * Formatea la comanda en texto monoespaciado mostrando modalidad, estado,
+     * líneas de productos y el resumen financiero con descuentos aplicados.
+     */
     private void mostrarDetallePedido(Pedido p) {
         if (p == null) {
             lblCodigoDetalle.setText("Comanda del pedido");
@@ -323,6 +330,10 @@ public class PedidosAdminView extends VBox {
         }
     }
 
+    /**
+     * Transiciona el pedido seleccionado a {@code EstadoPedido.CERRADO}, persiste los cambios
+     * y actualiza los indicadores de recaudo.
+     */
     private void cerrarPedidoSeleccionado() {
         if (pedidoSeleccionado == null) return;
         try {

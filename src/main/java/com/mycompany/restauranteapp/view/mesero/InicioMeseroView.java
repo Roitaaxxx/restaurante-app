@@ -37,6 +37,13 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
 
+/**
+ * Tablero de control inicial (Dashboard) para el personal de salón.
+ *
+ * <p>Intención: Consolidar en tiempo real los indicadores de ocupación de mesas,
+ * ofrecer accesos directos para abrir o modificar comandas desde un mapa rápido
+ * y listar las cuentas activas agrupadas por mesa para agilizar su cobro.</p>
+ */
 public class InicioMeseroView extends VBox {
 
     private final Restaurante restaurante;
@@ -67,6 +74,10 @@ public class InicioMeseroView extends VBox {
         );
     }
 
+    /**
+     * Construye el banner operativo superior con recorte redondeado dinámico (Rectangle clip),
+     * respaldo automático de mosaico fotográfico de productos y botones de acción inmediata.
+     */
     private StackPane crearBannerBienvenida() {
         StackPane banner = new StackPane();
         banner.setPrefHeight(150);
@@ -77,6 +88,7 @@ public class InicioMeseroView extends VBox {
             + "-fx-effect: dropshadow(gaussian, rgba(35, 20, 10, 0.12), 10, 0, 0, 3);"
         );
 
+        // El clip garantiza que las imágenes internas respeten las esquinas redondeadas al redimensionar
         Rectangle clip = new Rectangle();
         clip.widthProperty().bind(banner.widthProperty());
         clip.heightProperty().bind(banner.heightProperty());
@@ -105,6 +117,7 @@ public class InicioMeseroView extends VBox {
             }
         }
 
+        // Si no existe una imagen panorámica estática, compone un collage con fotos reales del menú
         if (!tieneImagenFondo) {
             HBox mosaico = crearMosaicoFotosProductos();
             if (mosaico != null) {
@@ -176,6 +189,10 @@ public class InicioMeseroView extends VBox {
         return banner;
     }
 
+    /**
+     * Recorre la jerarquía Menu -> Categoria -> Producto (respetando la composición
+     * del modelo) para recolectar hasta 4 fotografías reales de platos disponibles.
+     */
     private HBox crearMosaicoFotosProductos() {
         if (restaurante == null || restaurante.getMenu() == null) return null;
 
@@ -209,6 +226,11 @@ public class InicioMeseroView extends VBox {
         return fila;
     }
 
+    /**
+     * Filtra y indexa los pedidos de salón abiertos por código de mesa mediante LinkedHashMap.
+     * Justificación: Garantiza la regla de negocio de una única cuenta activa por mesa,
+     * evitando que un mesero duplique órdenes o facture parcialmente una misma mesa.
+     */
     private Map<Integer, PedidoMesa> obtenerCuentasPorMesa() {
         Map<Integer, PedidoMesa> porMesa = new LinkedHashMap<>();
         if (restaurante != null && restaurante.getPedidos() != null) {
@@ -223,6 +245,10 @@ public class InicioMeseroView extends VBox {
         return porMesa;
     }
 
+    /**
+     * Calcula los indicadores clave del turno (mesas libres, ocupadas, por facturar
+     * y cuentas activas) directamente desde el estado actual de las entidades del modelo.
+     */
     private HBox crearFilaKpis() {
         int totalMesas = (restaurante != null && restaurante.getMesas() != null) ? restaurante.getMesas().size() : 0;
         long libres = 0;
@@ -268,6 +294,11 @@ public class InicioMeseroView extends VBox {
         return card;
     }
 
+    /**
+     * Divide el área operativa en dos paneles complementarios:
+     * 1) Mapa visual de mesas codificado por color de estado con acceso directo a comanda.
+     * 2) Tabla de cuentas abiertas con cálculo polimórfico del total y botón de cobro inmediato.
+     */
     private HBox crearSeccionInferior() {
         HBox fila = new HBox(16);
 
@@ -331,6 +362,7 @@ public class InicioMeseroView extends VBox {
         tabla.setPrefHeight(220);
         tabla.setPlaceholder(new Label("No hay cuentas abiertas en este momento."));
 
+        // Se valida nulidad en getMesa() para prevenir NullPointerException en renderizado JavaFX
         TableColumn<PedidoMesa, String> colMesa = new TableColumn<>("Mesa");
         colMesa.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().getMesa() != null ? "Mesa #" + c.getValue().getMesa().getCodigo() : "Mesa"
